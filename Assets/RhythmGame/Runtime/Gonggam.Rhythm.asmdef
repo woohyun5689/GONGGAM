@@ -1,0 +1,4 @@
+{
+  "name": "Gonggam.Rhythm",
+  "references": ["Unity.InputSystem", "Unity.ugui"]
+}

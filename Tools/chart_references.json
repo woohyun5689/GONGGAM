@@ -1,0 +1,41 @@
+{
+  "checked_date": "2026-10-13",
+  "scope": "Publicly visible score previews and chord information. No purchased full score, MIDI import or isolated stems.",
+  "MarinoImSorryMom": [
+    {
+      "instrument": "electric bass arrangement",
+      "url": "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-bass-tab-s5603244",
+      "access": "Rendered public tab inspected in browser, opening measures and chorus opening",
+      "observed": "120 BPM, 4/4; opening rests, short separated notes, then eighth/sixteenth motion and rests. The labelled bass arrangement carries a melodic part; it is not proof of the original recording's bass stem.",
+      "applied": "Retain quieter low/mid-band attacks and a few clearly supported sixteenth responses; preserve unvoiced gaps. Do not copy tablature fret numbers into lanes."
+    },
+    {
+      "instrument": "guitar chords",
+      "url": "https://www.cifraclub.com.br/marino/im-sorry-mom/",
+      "access": "Search-indexed chord page; direct page fetch returned 403",
+      "observed": "Capo-one guitar shapes E, G#, C#m, A correspond to concert F, A, Dm, Bb; repeating four-chord accompaniment.",
+      "applied": "Use repeating accompaniment roles and low-plus-upper accent pairs, with transient evidence from the local audio. No claim to have read a complete guitar rhythm score."
+    }
+  ],
+  "TakPppp": [
+    {
+      "instrument": "fingerstyle acoustic guitar",
+      "url": "https://www.mymusic5.com/ko/u3danchou/322758",
+      "access": "Public score introduction and unblurred opening preview inspected in browser",
+      "observed": "152 BPM, 4/4, capo 5. Opening preview separates sustained low accompaniment and shorter upper notes, including a dotted/sixteenth figure. Remaining notation is purchase-gated.",
+      "applied": "Differentiate low pulse and upper attack lane preferences, add limited verified sixteenth attacks, pair only supported low-plus-upper accents. No full-score transcription."
+    },
+    {
+      "instrument": "drum kit",
+      "url": "https://drumtab.co.kr/shop/display/score_detail.php?num=127715",
+      "access": "Publisher detail page and public first-page preview inspected in browser",
+      "observed": "152 BPM; first four bars are rests, followed by a simple quarter pulse. Listing is a three-page drum-and-lyrics arrangement. Only the public opening notation was examined.",
+      "applied": "Suppress percussion-role assignment in the first 16 beats (about 6.37 seconds using the local audio phase). Keep melodic/low accompaniment notes there. Afterward let percussive audio evidence support accents; do not invent drum hits in silent sections."
+    }
+  ],
+  "interpretation_limits": [
+    "Frequency bands cannot reliably distinguish bass from kick, or guitar from voice; role_hints are design estimates.",
+    "Beat phase was measured from the bundled WAV. The four-bar intro alignment is a score-informed draft assumption, not a sample-accurate original stem alignment.",
+    "Every note time remains a detected local audio attack. No score PDF, tab image, lyric text or external MIDI is redistributed."
+  ]
+}

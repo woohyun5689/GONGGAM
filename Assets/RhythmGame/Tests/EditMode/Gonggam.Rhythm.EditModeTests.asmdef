@@ -1,0 +1,6 @@
+{
+  "name": "Gonggam.Rhythm.EditModeTests",
+  "references": ["Gonggam.Rhythm"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

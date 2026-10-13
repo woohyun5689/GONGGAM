@@ -1,0 +1,5 @@
+{
+  "name": "Gonggam.Rhythm.PlayModeTests",
+  "references": ["Gonggam.Rhythm", "Unity.InputSystem", "Unity.ugui"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}
