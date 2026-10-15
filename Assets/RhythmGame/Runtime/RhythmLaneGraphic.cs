@@ -60,9 +60,9 @@ namespace Gonggam.Rhythm
             tint.a = .95f;
             Rect rect = rectTransform.rect;
             RhythmCircleMesh.Disc(mesh, rect, center, radius, new Color(.015f, .02f, .03f, .78f));
-            RhythmCircleMesh.Ring(mesh, rect, center, radius, 3, tint);
-            RhythmCircleMesh.Ring(mesh, rect, center, radius * .78f, 1.5f, new Color(tint.r, tint.g, tint.b, .32f));
-            RhythmCircleMesh.Disc(mesh, rect, center, 3, new Color(1, 1, 1, .6f), 16);
+            RhythmCircleMesh.Ring(mesh, rect, center, radius, 4.5f, tint);
+            RhythmCircleMesh.Ring(mesh, rect, center, radius * .78f, 2.25f, new Color(tint.r, tint.g, tint.b, .5f));
+            RhythmCircleMesh.Disc(mesh, rect, center, 4.5f, new Color(1, 1, 1, .8f), 16);
         }
 
         private static Vector2 Boundary(int index, float y) => new Vector2(PerspectiveLaneGeometry.BoundaryX(index, y), y);

@@ -180,7 +180,7 @@ namespace Gonggam.Rhythm.Tests
                 var menu = root.transform.Find("Rhythm Canvas/Video-first menu");
                 Assert.That(game.State, Is.EqualTo(PlayState.Paused));
                 Assert.That(menu.gameObject.activeInHierarchy, Is.True);
-                Assert.That(menu.GetComponentInChildren<RawImage>(true).gameObject.activeSelf, Is.False);
+                Assert.That(menu.GetComponentInChildren<RawImage>(true).gameObject.activeInHierarchy, Is.False);
                 Assert.That(menu.Find("Safe Area/Content/Page/Title").GetComponent<Text>().text, Is.EqualTo("PAUSE"));
                 yield return null; // Let the newly created controls enter the canvas raycast registry.
                 Canvas.ForceUpdateCanvases();
@@ -213,7 +213,7 @@ namespace Gonggam.Rhythm.Tests
                 game.PauseSong();
                 menu.Find("Safe Area/Content/Page/Song select").GetComponent<Button>().onClick.Invoke();
                 Assert.That(game.State, Is.EqualTo(PlayState.Ready));
-                Assert.That(menu.GetComponentInChildren<RawImage>(true).gameObject.activeSelf, Is.True);
+                Assert.That(menu.GetComponentInChildren<RawImage>(true).gameObject.activeInHierarchy, Is.True);
                 Assert.That(root.GetComponent<AudioSource>().isPlaying, Is.False);
             }
             finally { InputSystem.RemoveDevice(keyboard); }
@@ -449,11 +449,11 @@ namespace Gonggam.Rhythm.Tests
         }
 
         [UnityTest]
-        public IEnumerator PointerRaycastReachesEveryLaneWithinCharacterArea()
+        public IEnumerator PointerRaycastReachesEveryLaneFromReceiverBandToPads()
         {
             var lanes = root.GetComponentsInChildren<LaneTouchArea>();
             foreach (var lane in lanes)
-            foreach (float y in new[] { 740.1f, 850f, 940f })
+            foreach (float y in new[] { 618.1f, 654f, 740.1f, 850f, 940f })
             {
                 game.StartSong();
                 Canvas.ForceUpdateCanvases();
@@ -647,7 +647,7 @@ namespace Gonggam.Rhythm.Tests
         }
 
         [UnityTest]
-        public IEnumerator NativeTouchesHitEveryLaneInCharacterAreaWithoutGraphicRaycasts()
+        public IEnumerator NativeTouchesHitEveryLaneFromReceiverBandToPadsWithoutGraphicRaycasts()
         {
             var touchscreen = InputSystem.AddDevice<Touchscreen>();
             try
@@ -657,7 +657,7 @@ namespace Gonggam.Rhythm.Tests
                 yield return null;
                 // A culled transparent input graphic must not stop gameplay on mobile.
                 root.GetComponentInChildren<GraphicRaycaster>().enabled = false;
-                foreach (float y in new[] { 740.1f, 850f, 940f })
+                foreach (float y in new[] { 618.1f, 654f, 740.1f, 850f, 940f })
                 {
                     game.StartSong();
                     Canvas.ForceUpdateCanvases();
@@ -933,7 +933,7 @@ namespace Gonggam.Rhythm.Tests
         }
 
         [UnityTest]
-        public IEnumerator UpperRoadAndJudgementLineRejectMouseAndNativeTouch()
+        public IEnumerator RoadAboveReceiverBandRejectsMouseAndNativeTouch()
         {
             var touchscreen = InputSystem.AddDevice<Touchscreen>();
             try
@@ -944,7 +944,7 @@ namespace Gonggam.Rhythm.Tests
                 Canvas.ForceUpdateCanvases();
                 var lane = root.GetComponentsInChildren<LaneTouchArea>()[2];
                 Vector2 c = ReferenceScreenPoint(new Vector2(834, 850));
-                foreach (float y in new[] { 100f, 400f, 654f, 739f })
+                foreach (float y in new[] { 100f, 400f, 617.9f })
                 {
                     game.StartSong();
                     Vector2 point = ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.CenterX(2, y), y));
@@ -974,7 +974,7 @@ namespace Gonggam.Rhythm.Tests
         }
 
         [UnityTest]
-        public IEnumerator DraggingOutOfCharacterAreaBreaksHoldAfterGrace()
+        public IEnumerator DraggingAboveReceiverBandBreaksHoldAfterGrace()
         {
             UseChart(new ChartNote(2, 2, 1), new ChartNote(2, 3, 1));
             game.StartSong();
@@ -983,9 +983,9 @@ namespace Gonggam.Rhythm.Tests
             game.BeginPointer(7, ReferenceScreenPoint(new Vector2(834, 850)));
             Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(1));
             SetSongTime(2.1);
-            game.MovePointer(7, ReferenceScreenPoint(new Vector2(834, 654)));
+            game.MovePointer(7, ReferenceScreenPoint(new Vector2(834, 600)));
             SetSongTime(2.25);
-            game.MovePointer(7, ReferenceScreenPoint(new Vector2(834, 654)));
+            game.MovePointer(7, ReferenceScreenPoint(new Vector2(834, 600)));
             Assert.That(game.Session.Count(Judgement.Miss), Is.EqualTo(1));
         }
 
@@ -1383,6 +1383,67 @@ namespace Gonggam.Rhythm.Tests
                     CaptureCanvas(screenshot, 1672, 941);
                     CaptureCanvas(System.IO.Path.ChangeExtension(screenshot, null) + "-portrait.png", 900, 1200);
                 }
+            }
+            finally { InputSystem.RemoveDevice(touchscreen); }
+        }
+
+        [UnityTest]
+        public IEnumerator NativeCentrePadDragMovesRenderedCharacterAndGuideTogether()
+        {
+            var touchscreen = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                UseChart(new ChartNote(2, 2, 1, true), new ChartNote(2, 3, 1, true, .3f),
+                    new ChartNote(4, 8));
+                game.StartSong();
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                var content = (RectTransform)root.transform.Find("Rhythm Canvas/Safe Area/Content");
+                var body = (RectTransform)content.Find("Animated characters/Character 3");
+                var guide = root.GetComponentInChildren<SpecialLaneGuideGraphic>();
+                Vector2 initial = RectTransformUtility.WorldToScreenPoint(null, body.TransformPoint(body.rect.center));
+                // Start on the visible pad below the body, where the old body-only hit test failed.
+                float grabX = PerspectiveLaneGeometry.PathX(2.2f, PerspectiveLaneGeometry.SpecialTouchY);
+                Vector2 grab = ReferenceScreenPoint(new Vector2(grabX, PerspectiveLaneGeometry.SpecialTouchY));
+                SetSongTime(1.5);
+                QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Began, grab);
+                InputSystem.Update();
+                Assert.That(game.IsCenterCharacterHeld, Is.True);
+                Assert.That(game.CenterControlPosition, Is.EqualTo(2), "An off-centre grab must not teleport the body.");
+
+                SetSongTime(2);
+                game.SendMessage("Update");
+                Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(1));
+                SetSongTime(2.5);
+                Vector2 moved = ReferenceScreenPoint(new Vector2(
+                    grabX + .15f * PerspectiveLaneGeometry.LaneWidth(2, 885), 800));
+                QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Moved, moved);
+                InputSystem.Update();
+                game.SendMessage("Update");
+                Canvas.ForceUpdateCanvases();
+                Vector2 actual = RectTransformUtility.WorldToScreenPoint(null, body.TransformPoint(body.rect.center));
+                Assert.That(actual.x - initial.x, Is.EqualTo(moved.x - grab.x).Within(.1f));
+                Assert.That(actual.y, Is.EqualTo(initial.y).Within(.1f), "Vertical thumb drift must not lift the body.");
+                Assert.That(game.CenterControlPosition, Is.EqualTo(2.15f).Within(.001f));
+                Assert.That(guide.CharacterPosition, Is.EqualTo(game.CenterControlPosition).Within(.001f));
+                Assert.That(guide.CharacterHeld, Is.True);
+
+                // A second centre contact must not take over or release the captured finger.
+                QueueTouch(touchscreen, 2, UnityEngine.InputSystem.TouchPhase.Began, grab);
+                InputSystem.Update();
+                QueueTouch(touchscreen, 2, UnityEngine.InputSystem.TouchPhase.Ended, grab);
+                InputSystem.Update();
+                Assert.That(game.IsCenterCharacterHeld, Is.True);
+                Assert.That(game.CenterControlPosition, Is.EqualTo(2.15f).Within(.001f));
+
+                QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Canceled, moved);
+                InputSystem.Update();
+                Canvas.ForceUpdateCanvases();
+                Assert.That(game.IsCenterCharacterHeld, Is.False);
+                Assert.That(game.CenterControlPosition, Is.EqualTo(2));
+                Assert.That(guide.CharacterPosition, Is.EqualTo(2));
+                Vector2 released = RectTransformUtility.WorldToScreenPoint(null, body.TransformPoint(body.rect.center));
+                Assert.That(Vector2.Distance(released, initial), Is.LessThan(.1f));
             }
             finally { InputSystem.RemoveDevice(touchscreen); }
         }

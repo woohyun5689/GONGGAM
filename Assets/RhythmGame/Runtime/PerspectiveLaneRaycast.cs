@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Gonggam.Rhythm
 {
-    /// <summary>Only the lower character area within the perspective rails accepts clicks.</summary>
+    /// <summary>The receiver band and lower pads share the perspective input boundaries.</summary>
     public sealed class PerspectiveLaneRaycast : MonoBehaviour, ICanvasRaycastFilter
     {
         public int Lane { get; set; }

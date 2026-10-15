@@ -19,7 +19,7 @@ namespace Gonggam.Rhythm
             {
                 Color tint = RhythmNoteGraphic.LaneColor(lane);
                 Vector2 center = new Vector2(lane == 2 ? PerspectiveLaneGeometry.PathX(CharacterPosition, 885) :
-                    PerspectiveLaneGeometry.CenterX(lane, 890), 890);
+                    PerspectiveLaneGeometry.CenterX(lane, 885), 850);
                 float width = lane == 2 ? 80 : 70;
                 for (int i = 0; i < 64; i++)
                 {

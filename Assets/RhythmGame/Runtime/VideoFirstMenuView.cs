@@ -81,7 +81,8 @@ namespace Gonggam.Rhythm
             root.gameObject.SetActive(false);
         }
 
-        private void Open(bool newVideo, bool pauseOverlay = false, bool useSelectedVideo = false, bool titleScreen = false)
+        private void Open(bool newVideo, bool pauseOverlay = false, bool useSelectedVideo = false, bool titleScreen = false,
+            bool resultScreen = false)
         {
             bool wasVisible = IsVisible;
             bool wasPaused = isPauseOverlay;
@@ -96,8 +97,8 @@ namespace Gonggam.Rhythm
             titleStage.gameObject.SetActive(isTitle);
             if (pauseOverlay || isTitle) StopPreview();
             // Pausing shows the frozen gameplay underneath, never a random menu video.
-            scrim.LeftOpacity = pauseOverlay ? 0.42f : 0.86f;
-            scrim.RightOpacity = pauseOverlay ? 0.42f : 0.18f;
+            scrim.LeftOpacity = pauseOverlay ? 0.42f : resultScreen ? 0.24f : 0.86f;
+            scrim.RightOpacity = pauseOverlay ? 0.42f : resultScreen ? 0.24f : 0.18f;
             scrim.SetVerticesDirty();
             if (!pauseOverlay && !isTitle)
             {
@@ -131,12 +132,12 @@ namespace Gonggam.Rhythm
             backgroundCaption = null;
             page = Stretch("Page", content);
             pageAnchor = ResponsiveUi.TopLeft;
-            if (!pauseOverlay && !isTitle)
+            if (!pauseOverlay && !isTitle && !resultScreen)
             {
                 Panel("Background credit panel", new Rect(1018, 30, 592, 54), charcoal, 27, ResponsiveUi.TopRight);
                 backgroundCaption = Label("Background credit", "", new Rect(1040, 42, 548, 30), 17, anchor: ResponsiveUi.TopRight);
                 backgroundCaption.alignment = TextAnchor.MiddleRight;
-                Label("Version", "GONGGAM  " + Application.version, new Rect(64, 893, 420, 24), 16, anchor: ResponsiveUi.BottomLeft);
+                Label("Version", "GONGGAM  " + Application.version, new Rect(64, 887, 420, 30), 16, anchor: ResponsiveUi.BottomLeft);
                 UpdateBackgroundCaption();
             }
             Tick();
@@ -147,18 +148,21 @@ namespace Gonggam.Rhythm
             Open(false, true);
             pageAnchor = ResponsiveUi.Center;
             Label("Title", "PAUSE", new Rect(496, 280, 680, 96), 76, true).alignment = TextAnchor.MiddleCenter;
-            var bounds = new Rect(516, 417, 640, 178);
+            var bounds = new Rect(516, 417, 640, 268);
             Panel("Pause panel", bounds, new Color(0.045f, 0.045f, 0.055f, 0.88f), 32);
             PauseAction("Song select", 548, PauseActionIconGraphic.Symbol.Back, game.ReturnToSelection);
             PauseAction("Restart", 748, PauseActionIconGraphic.Symbol.Restart, game.StartSong);
             PauseAction("Primary", 948, PauseActionIconGraphic.Symbol.Play, game.ResumeSong);
-            Label("Hint", "Esc / Enter 키로 이어하기", new Rect(496, 610, 680, 32), 20).alignment = TextAnchor.MiddleCenter;
+            Label("Hint", game.IsTutorial ? "이어하면 현재 연습 단계부터 다시 시작합니다" : "Esc / Enter 키로 이어하기",
+                new Rect(496, 710, 680, 44), 24).alignment = TextAnchor.MiddleCenter;
         }
 
         private void PauseAction(string name, float x, PauseActionIconGraphic.Symbol symbol, UnityAction action)
         {
-            MenuButtonStyle.Create(Rect(name, page, new Rect(x + 24, 442, 128, 128)), "", font, action,
+            MenuButtonStyle.Create(Rect(name, page, new Rect(x + 24, 442, 148, 148)), "", font, action,
                 symbol, name == "Primary");
+            Label(name + " label", name == "Song select" ? "곡 선택" : name == "Restart" ? "다시 시작" : "이어하기",
+                new Rect(x, 611, 196, 44), 24).alignment = TextAnchor.MiddleCenter;
         }
 
         public void ShowTitle()
@@ -179,16 +183,17 @@ namespace Gonggam.Rhythm
             SongChart song = game.SelectedSong;
             Button("Back", "타이틀", new Rect(64, 30, 208, 72), game.ReturnToTitle, symbol: PauseActionIconGraphic.Symbol.Back);
             Button("Settings", "설정", new Rect(292, 30, 240, 72), game.ShowSettings, symbol: PauseActionIconGraphic.Symbol.Settings);
+            if (game.HasChart) Button("Practice", "조작 연습", new Rect(552, 30, 250, 90), game.ReplayTutorial);
             Label("Eyebrow", "노래 선택", new Rect(68, 137, 720, 42), 26);
             Label("Title", song != null ? song.title : "NEON STEPS", new Rect(64, 185, 1150, 102), 76, true);
             float seconds = song != null && song.music != null ? song.music.length : 0;
             string length = TimeSpan.FromSeconds(seconds).ToString(@"m\:ss");
             string details = song != null ? song.artist + "   /   " + song.bpm.ToString("0") + " BPM   /   " + length : "Original synth demo / 120 BPM";
             Label("Subtitle", details, new Rect(70, 300, 1000, 48), 29);
-            Label("Chart", game.HasChart ? "TAP / HOLD / FLICK + CENTER TRACE   ·   NORMAL" : "MUSIC + VIDEO", new Rect(70, 386, 1100, 35), 23);
-            Label("Best", "BEST  " + game.SelectedBestScore.ToString("N0"), new Rect(70, 433, 550, 30), 22);
+            Label("Chart", game.HasChart ? "탭 · 홀드 · 플릭 · 중앙 드래그" : "MUSIC + VIDEO", new Rect(70, 365, 1000, 44), 26);
+            Label("Best", "BEST  " + game.SelectedBestScore.ToString("N0"), new Rect(70, 417, 550, 42), 24);
             if (game.HasChart)
-                Label("Controls", "좌우 레인: 탭 · 홀드 · 파랑 화살표 튕기기 / 중앙: 금색 따라가기\nPC: D / F / J / K 유지 + ← →로 플릭 · 중앙은 Space + ← →", new Rect(70, 466, 1100, 45), 18);
+                Label("Controls", "처음이라면 ‘조작 연습’에서 직접 익혀 보세요", new Rect(70, 466, 1050, 44), 26);
             Button("Primary", "플레이", new Rect(1182, 407, 420, 72), game.StartSong, true, PauseActionIconGraphic.Symbol.Play, ResponsiveUi.TopRight);
 
             var stripBounds = new Rect(58, 516, 1556, 217);
@@ -231,8 +236,8 @@ namespace Gonggam.Rhythm
                 border.BorderWidth = selected ? 3 : 1.5f;
                 AnchorSongCard(border.rectTransform, new Rect(x, 540, cardWidth, 165), x, cardWidth);
             }
-            Button("Previous song", "", new Rect(89, 583, 72, 72), () => game.ChangeSong(-1), symbol: PauseActionIconGraphic.Symbol.Previous, anchor: ResponsiveUi.BottomLeft).interactable = count > 1;
-            Button("Next song", "", new Rect(1511, 583, 72, 72), () => game.ChangeSong(1), symbol: PauseActionIconGraphic.Symbol.Next, anchor: ResponsiveUi.BottomRight).interactable = count > 1;
+            Button("Previous song", "", new Rect(80, 583, 90, 90), () => game.ChangeSong(-1), symbol: PauseActionIconGraphic.Symbol.Previous, anchor: ResponsiveUi.BottomLeft).interactable = count > 1;
+            Button("Next song", "", new Rect(1502, 583, 90, 90), () => game.ChangeSong(1), symbol: PauseActionIconGraphic.Symbol.Next, anchor: ResponsiveUi.BottomRight).interactable = count > 1;
             Label("Selection index", count > 0 ? (game.SelectedSongIndex + 1) + " / " + count : "DEMO",
                 new Rect(1497, 686, 94, 30), 18, anchor: ResponsiveUi.BottomRight).alignment = TextAnchor.MiddleCenter;
             Characters(new Rect(491, 694, 690, 230), MenuCharacterMood.Selection);
@@ -252,29 +257,140 @@ namespace Gonggam.Rhythm
             Characters(new Rect(816, 677, 768, 256), MenuCharacterMood.Loading, ResponsiveUi.BottomRight);
         }
 
-        public void ShowResults(RhythmSession session, int best)
+        public void ShowResults(RhythmSession session, int best, bool newRecord = false)
         {
-            Open(true, useSelectedVideo: true);
-            Button("Back", "노래 선택", new Rect(64, 30, 240, 72), game.ReturnToSelection, symbol: PauseActionIconGraphic.Symbol.Back);
-            pageAnchor = ResponsiveUi.CenterRight;
-            Panel("Results panel", new Rect(914, 119, 694, 735), charcoal, 32);
-            Label("Eyebrow", "플레이 결과", new Rect(964, 163, 570, 38), 25);
-            Label("Title", game.SelectedSong != null ? game.SelectedSong.title : "NEON STEPS", new Rect(964, 215, 590, 68), 42, true);
+            Open(true, useSelectedVideo: true, resultScreen: true);
+            SongChart song = game.SelectedSong;
+            Color gold = new Color(1f, .83f, .30f);
+            Color muted = new Color(.78f, .79f, .81f);
+            Color glass = new Color(.055f, .045f, .045f, .66f);
+
+            ResultBand("Results header", new Rect(0, 40, 1672, 306), new Color(.12f, .07f, .04f, .56f), false);
+            ResultBand("Header rule", new Rect(0, 350, 1672, 2), new Color(1, .78f, .32f, .65f), false);
+            Panel("Cover frame", new Rect(62, 80, 224, 224), new Color(1, 1, 1, .4f), 4);
+            Panel("Cover fallback", new Rect(64, 82, 220, 220), new Color(.12f, .10f, .09f), 2);
+            if (song != null && song.menuThumbnail != null)
+            {
+                var cover = Rect("Song cover", page, new Rect(64, 82, 220, 220)).gameObject.AddComponent<RawImage>();
+                cover.texture = song.menuThumbnail;
+                cover.raycastTarget = false;
+                cover.uvRect = Crop((float)cover.texture.width / cover.texture.height, 1);
+                thumbnails.Add(cover);
+            }
+            else ResultLabel("Cover initials", "GONGGAM", new Rect(80, 166, 188, 48), 24, gold, TextAnchor.MiddleCenter);
+            ResultLabel("Eyebrow", "플레이 결과", new Rect(316, 76, 438, 36), 22, gold);
+            var title = Label("Title", song != null ? song.title : "NEON STEPS", new Rect(312, 120, 448, 100), 36, true);
+            title.resizeTextMinSize = 22;
+            ResultLabel("Artist", song != null ? song.artist : "Original synth demo", new Rect(316, 228, 438, 34), 23, paper);
+            Panel("Chart badge", new Rect(316, 278, 210, 42), new Color(.04f, .36f, .52f, .94f), 8);
+            ResultLabel("Chart mode", session != null ? "5 KEY / RHYTHM" : "MUSIC + VIDEO",
+                new Rect(326, 281, 190, 36), 18, paper, TextAnchor.MiddleCenter);
+
+            Panel("Record badge", new Rect(878, 64, 434, 52),
+                newRecord ? new Color(.04f, .37f, .53f, .96f) : new Color(.12f, .12f, .13f, .76f), 8, ResponsiveUi.TopRight);
+            ResultLabel("Record", session == null ? "LISTENING COMPLETE" : newRecord ? "NEW RECORD!" : "TRACK COMPLETE",
+                new Rect(890, 66, 410, 46), 28, paper, TextAnchor.MiddleCenter, ResponsiveUi.TopRight);
+            ResultLabel("Score", session != null ? session.Score.ToString("N0") : "THANK YOU",
+                new Rect(792, 128, 528, 130), session != null ? 92 : 56, paper, TextAnchor.MiddleRight, ResponsiveUi.TopRight);
+            ResultLabel("Best", session != null ? "HIGH SCORE  " + best.ToString("N0") : "음악 감상 완료",
+                new Rect(800, 280, 520, 40), 26, muted, TextAnchor.MiddleRight, ResponsiveUi.TopRight);
+
+            Panel("Rank medallion", new Rect(1370, 78, 234, 234), new Color(.10f, .08f, .025f, .84f), 117, ResponsiveUi.TopRight);
+            Panel("Rank outer ring", new Rect(1370, 78, 234, 234), gold, 117, ResponsiveUi.TopRight).BorderWidth = 7;
+            Panel("Rank inner ring", new Rect(1382, 90, 210, 210), new Color(1, 1, .85f, .7f), 105, ResponsiveUi.TopRight).BorderWidth = 2;
+            string rank = session == null ? "—" : ResultRank(session);
+            var rankLabel = ResultLabel("Rank", rank, new Rect(1388, 91, 198, 180), 124, gold, TextAnchor.MiddleCenter, ResponsiveUi.TopRight);
+            rankLabel.fontStyle = FontStyle.BoldAndItalic;
+            ResultLabel("Rank caption", session == null ? "COMPLETE" : "RANK", new Rect(1400, 274, 174, 30), 18, gold,
+                TextAnchor.MiddleCenter, ResponsiveUi.TopRight);
+
+            pageAnchor = ResponsiveUi.BottomLeft;
+            Panel("Accuracy panel", new Rect(64, 390, 286, 354), glass, 12);
+            var statsBounds = new Rect(374, 390, 1234, 354);
+            var statsPanel = Panel("Results panel", statsBounds, glass, 12);
+            ResponsiveUi.Span(statsPanel.rectTransform, statsBounds, ResponsiveUi.BottomLeft, ResponsiveUi.BottomRight);
+            ResultLabel("Accuracy caption", "정확도", new Rect(88, 418, 238, 42), 25, gold);
+            ResultLabel("Accuracy", session != null ? session.Accuracy.ToString("F2") + "%" : "—",
+                new Rect(84, 470, 246, 72), 48, new Color(.70f, 1, .40f));
+            ResultLabel("Note count", session != null ? "판정 노트  " + session.JudgedNotes.ToString("N0") : "감상해 주셔서 감사합니다",
+                new Rect(88, 556, 238, 38), 18, muted);
+
             if (session != null)
             {
-                Label("Score", session.Score.ToString("N0"), new Rect(964, 305, 590, 95), 78, true);
-                Label("Accuracy", "정확도  " + session.Accuracy.ToString("F2") + "%", new Rect(968, 410, 540, 40), 26);
-                Label("Max combo", "최대 콤보  " + session.MaxCombo + " / " + session.TotalNotes, new Rect(968, 461, 540, 37), 24);
-                Label("Judgements", "PERFECT   " + session.Count(Judgement.Perfect) + "     GREAT   " + session.Count(Judgement.Great) +
-                    "\nGOOD         " + session.Count(Judgement.Good) + "     MISS       " + session.Count(Judgement.Miss),
-                    new Rect(968, 522, 572, 90), 23);
-                Label("Best", "BEST  " + best.ToString("N0"), new Rect(968, 635, 540, 34), 24);
+                ResultLabel("Combo caption", "MAX COMBO", new Rect(416, 458, 366, 44), 28, muted);
+                ResultLabel("Max combo", session.MaxCombo.ToString("N0"), new Rect(410, 508, 372, 94), 68, paper);
+                ResultLabel("Combo total", "/ " + session.TotalNotes.ToString("N0") + " NOTES", new Rect(416, 620, 366, 36), 23, muted);
+                ResultJudgement(session, Judgement.Perfect, 414, gold);
+                ResultJudgement(session, Judgement.Great, 492, new Color(.56f, .88f, 1));
+                ResultJudgement(session, Judgement.Good, 570, paper);
+                ResultJudgement(session, Judgement.Miss, 648, new Color(1, .52f, .48f));
             }
-            else Label("Preview complete", "음악 감상이 끝났습니다.\n다른 곡도 감상해 보세요.", new Rect(968, 354, 540, 160), 28);
-            Button("Primary", "다시 플레이", new Rect(964, 722, 283, 72), game.StartSong, true, PauseActionIconGraphic.Symbol.Restart);
-            Button("Song select", "노래 선택", new Rect(1268, 722, 282, 72), game.ReturnToSelection, symbol: PauseActionIconGraphic.Symbol.Back);
-            Characters(new Rect(50, 605, 820, 273), MenuCharacterMood.Results, ResponsiveUi.BottomLeft);
+            else
+            {
+                ResultLabel("Preview complete", "음악 감상이 끝났습니다.", new Rect(428, 458, 1080, 70), 42, paper);
+                ResultLabel("Preview hint", "다시 감상하거나 다른 곡을 선택해 보세요.", new Rect(432, 564, 1080, 58), 28, muted);
+            }
+            Characters(new Rect(72, 620, 270, 90), MenuCharacterMood.Results, ResponsiveUi.BottomLeft);
             characterView?.Celebrate();
+            string summary = session == null ? "MUSIC + VIDEO" : session.Complete && session.MaxCombo == session.TotalNotes
+                ? "FULL COMBO!" : "플레이 완료 · 수고하셨습니다!";
+            ResultLabel("Clear status", summary, new Rect(374, 752, 1234, 40), 23, gold,
+                TextAnchor.MiddleCenter, ResponsiveUi.BottomRight);
+            ResultBand("Navigation shade", new Rect(0, 804, 1672, 137), new Color(.035f, .025f, .025f, .76f), true);
+            ResultBand("Navigation rule", new Rect(0, 804, 1672, 2), new Color(1, .78f, .32f, .4f), true);
+            ResultButton("Back", "타이틀", new Rect(220, 830, 360, 90), game.ReturnToTitle, PauseActionIconGraphic.Symbol.Back);
+            ResultButton("Primary", session != null ? "다시 플레이" : "다시 감상", new Rect(656, 830, 360, 90),
+                game.StartSong, PauseActionIconGraphic.Symbol.Restart);
+            ResultButton("Song select", "곡 선택", new Rect(1092, 830, 360, 90), game.ReturnToSelection, PauseActionIconGraphic.Symbol.Next);
+        }
+
+        private static string ResultRank(RhythmSession session)
+        {
+            // Grades use weighted accuracy; an unplayed session must not show its default 100% as S.
+            double accuracy = session.JudgedNotes > 0 ? session.Accuracy : 0;
+            return accuracy >= 95 ? "S" : accuracy >= 90 ? "A" : accuracy >= 80 ? "B" : accuracy >= 70 ? "C" : "D";
+        }
+
+        private Text ResultLabel(string name, string text, Rect bounds, int size, Color color,
+            TextAnchor alignment = TextAnchor.MiddleLeft, Vector2? anchor = null)
+        {
+            var label = Label(name, text, bounds, size, true, anchor);
+            label.color = color;
+            label.alignment = alignment;
+            return label;
+        }
+
+        private void ResultBand(string name, Rect bounds, Color color, bool bottom)
+        {
+            var band = Panel(name, bounds, color, 0);
+            ResponsiveUi.Span(band.rectTransform, bounds, bottom ? ResponsiveUi.BottomLeft : ResponsiveUi.TopLeft,
+                bottom ? ResponsiveUi.BottomRight : ResponsiveUi.TopRight);
+        }
+
+        private void ResultJudgement(RhythmSession session, Judgement judgement, float y, Color color)
+        {
+            int count = session.Count(judgement);
+            double percent = session.JudgedNotes > 0 ? count * 100.0 / session.JudgedNotes : 0;
+            ResultLabel(judgement + " label", judgement.ToString().ToUpperInvariant(), new Rect(910, y, 238, 52), 27,
+                color, anchor: ResponsiveUi.BottomRight);
+            ResultLabel(judgement + " count", count.ToString("N0"), new Rect(1158, y - 4, 216, 60), 39,
+                paper, TextAnchor.MiddleRight, ResponsiveUi.BottomRight);
+            ResultLabel(judgement + " percent", "(" + percent.ToString("F2") + "%)", new Rect(1388, y + 6, 178, 40), 22,
+                new Color(.78f, .79f, .81f), TextAnchor.MiddleRight, ResponsiveUi.BottomRight);
+        }
+
+        private void ResultButton(string name, string caption, Rect bounds, UnityAction action, PauseActionIconGraphic.Symbol symbol)
+        {
+            var button = Button(name, caption, bounds, action, true, symbol, ResponsiveUi.BottomCenter);
+            var colors = button.colors;
+            colors.normalColor = new Color(.48f, .065f, .035f, .96f);
+            colors.highlightedColor = new Color(.68f, .15f, .075f, 1);
+            colors.pressedColor = new Color(.28f, .035f, .02f, 1);
+            colors.selectedColor = colors.highlightedColor;
+            button.colors = colors;
+            button.targetGraphic.CrossFadeColor(colors.normalColor, 0, true, true);
+            var frame = button.transform.Find("Frame").GetComponent<MenuSurfaceGraphic>();
+            frame.color = new Color(1, .78f, .44f, .8f);
         }
 
         public void ShowError(string message)
@@ -294,7 +410,7 @@ namespace Gonggam.Rhythm
             VolumeSlider("음악", 343, game.MusicVolume, game.SetMusicVolume);
             VolumeSlider("타격음", 493, game.HitSoundVolume, game.SetHitSoundVolume);
             Button("Back", "완료", new Rect(72, 674, 320, 72), game.CloseSettings, true, PauseActionIconGraphic.Symbol.Check);
-            var timingRect = Rect("Timing calibration", page, new Rect(900, 188, 700, 650), ResponsiveUi.CenterRight);
+            var timingRect = Rect("Timing calibration", page, new Rect(900, 140, 700, 760), ResponsiveUi.CenterRight);
             var timing = timingRect.gameObject.AddComponent<TimingCalibrationView>();
             timing.Initialize(game, font, muted => { if (previewAudio != null) previewAudio.mute = muted; });
             Characters(new Rect(414, 683, 380, 127), MenuCharacterMood.Settings, ResponsiveUi.BottomLeft);
@@ -305,7 +421,7 @@ namespace Gonggam.Rhythm
         {
             Label(caption, caption, new Rect(72, y, 250, 40), 28);
             Text reading = Label(caption + " value", Mathf.RoundToInt(value * 100) + "%", new Rect(687, y, 120, 40), 26);
-            var rect = Rect("Slider " + caption, page, new Rect(72, y + 54, 700, 54));
+            var rect = Rect("Slider " + caption, page, new Rect(72, y + 54, 700, 72));
             var hit = rect.gameObject.AddComponent<Image>();
             hit.color = Color.clear;
             var track = Stretch("Track", rect).gameObject.AddComponent<Image>();
@@ -321,7 +437,7 @@ namespace Gonggam.Rhythm
             handle.color = paper;
             handle.Radius = MenuButtonStyle.Radius;
             handle.rectTransform.anchorMin = handle.rectTransform.anchorMax = new Vector2(0, 0.5f);
-            handle.rectTransform.sizeDelta = new Vector2(36, 36);
+            handle.rectTransform.sizeDelta = new Vector2(48, 48);
             var slider = rect.gameObject.AddComponent<Slider>();
             slider.handleRect = handle.rectTransform;
             slider.targetGraphic = handle;
@@ -478,6 +594,8 @@ namespace Gonggam.Rhythm
 
         private Text Label(string name, string text, Rect bounds, int size, bool bold = false, Vector2? anchor = null)
         {
+            size = ResponsiveUi.ReadableFontSize(size);
+            bounds.height = Mathf.Max(bounds.height, size * (text.Contains("\n") ? 2.6f : 1.3f));
             var label = Rect(name, page, bounds, anchor).gameObject.AddComponent<Text>();
             label.font = font;
             label.text = text;
@@ -487,7 +605,7 @@ namespace Gonggam.Rhythm
             label.alignment = TextAnchor.MiddleLeft;
             label.raycastTarget = false;
             label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = Math.Max(16, size / 2);
+            label.resizeTextMinSize = Math.Min(size, Math.Max(20, Mathf.RoundToInt(size * .8f)));
             label.resizeTextMaxSize = size;
             return label;
         }

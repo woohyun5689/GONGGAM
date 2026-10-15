@@ -141,11 +141,11 @@ namespace Gonggam.Rhythm.Tests
                     var page = (RectTransform)root.transform.Find("Rhythm Canvas/Video-first menu/Safe Area/Content/Page");
                     if (screen == "selection")
                     {
-                        AssertInset(page, "Back", left: 64, top: 30, width: 208, height: 72);
-                        AssertInset(page, "Settings", left: 292, top: 30, width: 240, height: 72);
-                        AssertInset(page, "Primary", right: 70, top: 407, width: 420, height: 72);
-                        AssertInset(page, "Previous song", left: 89, bottom: 286, width: 72, height: 72);
-                        AssertInset(page, "Next song", right: 89, bottom: 286, width: 72, height: 72);
+                        AssertInset(page, "Back", left: 64, top: 30, width: 208, height: 90);
+                        AssertInset(page, "Settings", left: 292, top: 30, width: 240, height: 90);
+                        AssertInset(page, "Primary", right: 70, top: 407, width: 420, height: 90);
+                        AssertInset(page, "Previous song", left: 80, bottom: 268, width: 90, height: 90);
+                        AssertInset(page, "Next song", right: 80, bottom: 268, width: 90, height: 90);
                         AssertInset(page, "Filmstrip", left: 58, right: 58, bottom: 208, height: 217);
                         AssertInset(page, "Version", left: 64, bottom: 24);
                         for (int i = 0; i < game.SongCount; i++)
@@ -163,28 +163,33 @@ namespace Gonggam.Rhythm.Tests
                     {
                         Rect panel = RelativeBounds((RectTransform)page.Find("Pause panel"), page);
                         Assert.That(panel.center.x - page.rect.center.x, Is.EqualTo(0).Within(.1));
-                        Assert.That(panel.center.y - page.rect.center.y, Is.EqualTo(-35.5f).Within(.1));
-                        Assert.That(Vector2.Distance(panel.size, new Vector2(640, 178)), Is.LessThan(.1));
+                        Assert.That(panel.center.y - page.rect.center.y, Is.EqualTo(-80.5f).Within(.1));
+                        Assert.That(Vector2.Distance(panel.size, new Vector2(640, 268)), Is.LessThan(.1));
                         foreach (string button in new[] { "Song select", "Restart", "Primary" })
                         {
                             Rect bounds = RelativeBounds((RectTransform)page.Find(button), page);
-                            Assert.That(bounds.width, Is.EqualTo(128).Within(.1));
-                            Assert.That(bounds.height, Is.EqualTo(128).Within(.1));
+                            Assert.That(bounds.width, Is.EqualTo(148).Within(.1));
+                            Assert.That(bounds.height, Is.EqualTo(148).Within(.1));
                             Assert.That(panel.Contains(bounds.min) && panel.Contains(bounds.max), Is.True);
                         }
                     }
                     else if (screen == "settings")
                     {
-                        AssertInset(page, "Timing calibration", right: 72, width: 700, height: 650);
-                        AssertInset(page, "Slider 음악", left: 72, width: 700, height: 54);
+                        AssertInset(page, "Timing calibration", right: 72, width: 700, height: 760);
+                        AssertInset(page, "Slider 음악", left: 72, width: 700, height: 72);
                     }
                     else if (screen == "results")
                     {
-                        AssertInset(page, "Results panel", right: 64, width: 694, height: 735);
-                        Rect panel = RelativeBounds((RectTransform)page.Find("Results panel"), page);
+                        AssertInset(page, "Results panel", left: 374, right: 64, bottom: 197, height: 354);
+                        AssertInset(page, "Cover frame", left: 62, top: 80, width: 224, height: 224);
+                        AssertInset(page, "Rank medallion", right: 68, top: 78, width: 234, height: 234);
+                        AssertInset(page, "Primary", bottom: 21, width: 360, height: 90);
                         Rect replay = RelativeBounds((RectTransform)page.Find("Primary"), page);
-                        Assert.That(replay.xMin - panel.xMin, Is.EqualTo(50).Within(.1));
-                        Assert.That(replay.yMin - panel.yMin, Is.EqualTo(60).Within(.1));
+                        Assert.That(replay.center.x, Is.EqualTo(page.rect.center.x).Within(.1));
+                        Rect back = RelativeBounds((RectTransform)page.Find("Back"), page);
+                        Rect select = RelativeBounds((RectTransform)page.Find("Song select"), page);
+                        Assert.That(replay.xMin - back.xMax, Is.EqualTo(76).Within(.1));
+                        Assert.That(select.xMin - replay.xMax, Is.EqualTo(76).Within(.1));
                     }
                     else
                     {
@@ -235,7 +240,7 @@ namespace Gonggam.Rhythm.Tests
                 Canvas.ForceUpdateCanvases();
                 Rect expected = ScreenBounds(safe);
                 var page = (RectTransform)root.transform.Find("Rhythm Canvas/Video-first menu/Safe Area/Content/Page");
-                AssertInset(page, "Timing calibration", right: 72, width: 700, height: 650);
+                AssertInset(page, "Timing calibration", right: 72, width: 700, height: 760);
                 AssertInset(page, "Background credit panel", top: 30, right: 62, width: 592, height: 54);
                 foreach (string path in new[] { "Rhythm Canvas/Video-first menu/Safe Area", "Rhythm Canvas/Scene transition/Safe Area" })
                 {

@@ -74,7 +74,7 @@ namespace Gonggam.Rhythm
             ResponsiveUi.Pin(promptRect, new Rect(534, 805, 600, 90), ResponsiveUi.BottomCenter);
             startPrompt = promptRect.gameObject.AddComponent<Text>();
             startPrompt.font = font;
-            startPrompt.fontSize = 32;
+            startPrompt.fontSize = 40;
             startPrompt.fontStyle = FontStyle.Bold;
             startPrompt.alignment = TextAnchor.MiddleCenter;
             startPrompt.text = "화면을 터치해 시작";
@@ -88,7 +88,7 @@ namespace Gonggam.Rhythm
             versionRect.sizeDelta = new Vector2(210, 28);
             var version = versionRect.gameObject.AddComponent<Text>();
             version.font = font;
-            version.fontSize = 16;
+            version.fontSize = 20;
             version.alignment = TextAnchor.MiddleRight;
             version.text = "v" + Application.version;
             version.color = new Color(1, .93f, .8f, .65f);

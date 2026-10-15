@@ -46,8 +46,8 @@ namespace Gonggam.Rhythm
             {
                 Vector2 idle = new Vector2(PerspectiveLaneGeometry.CenterX(2, y), y);
                 RhythmCircleMesh.Disc(mesh, rect, idle, radius, dark);
-                RhythmCircleMesh.Ring(mesh, rect, idle, radius, 3, gold);
-                RhythmCircleMesh.Ring(mesh, rect, idle, radius * .78f, 1.5f, new Color(1, .84f, .12f, .32f));
+                RhythmCircleMesh.Ring(mesh, rect, idle, radius, 4.5f, gold);
+                RhythmCircleMesh.Ring(mesh, rect, idle, radius * .78f, 2.25f, new Color(1, .84f, .12f, .5f));
                 return;
             }
 
@@ -56,27 +56,27 @@ namespace Gonggam.Rhythm
                 float a = PerspectiveLaneGeometry.PathX(Active ? Mathf.Max(1.66f, TargetPosition - RhythmSession.SpecialTolerance) : 1.66f, y);
                 float b = PerspectiveLaneGeometry.PathX(Active ? Mathf.Min(2.34f, TargetPosition + RhythmSession.SpecialTolerance) : 2.34f, y);
                 float x = PerspectiveLaneGeometry.PathX(TargetPosition, y);
-                // The subtle round-ended guide still shows the true horizontal tolerance.
-                Color range = new Color(gold.r, gold.g, gold.b, .2f);
-                Line(mesh, new Vector2(a, y), new Vector2(b, y), 10, range);
-                RhythmCircleMesh.Disc(mesh, rect, new Vector2(a, y), 5, range, 24);
-                RhythmCircleMesh.Disc(mesh, rect, new Vector2(b, y), 5, range, 24);
+                // Thicken the guide while retaining the true horizontal tolerance.
+                Color range = new Color(gold.r, gold.g, gold.b, .35f);
+                Line(mesh, new Vector2(a, y), new Vector2(b, y), 15, range);
+                RhythmCircleMesh.Disc(mesh, rect, new Vector2(a, y), 7.5f, range, 24);
+                RhythmCircleMesh.Disc(mesh, rect, new Vector2(b, y), 7.5f, range, 24);
                 Vector2 target = new Vector2(x, y);
                 RhythmCircleMesh.Disc(mesh, rect, target, radius, new Color(.025f, .045f, .06f, .65f));
-                RhythmCircleMesh.Ring(mesh, rect, target, radius, 3, gold);
-                RhythmCircleMesh.Ring(mesh, rect, target, radius * .78f, 1.5f, range);
+                RhythmCircleMesh.Ring(mesh, rect, target, radius, 4.5f, gold);
+                RhythmCircleMesh.Ring(mesh, rect, target, radius * .78f, 2.25f, range);
             }
 
             float playerX = PerspectiveLaneGeometry.PathX(PlayerPosition, y);
             // A thin tether ties the white cursor to the held body without hiding the note path.
             Line(mesh, new Vector2(playerX, y + radius),
-                new Vector2(PerspectiveLaneGeometry.PathX(PlayerPosition, 885), 885),
+                new Vector2(PerspectiveLaneGeometry.PathX(PlayerPosition, 885), 850),
                 2, new Color(1, 1, 1, Holding ? .42f : .18f));
             Vector2 p = new Vector2(playerX, y);
-            RhythmCircleMesh.Ring(mesh, rect, p, radius, 6, dark);
-            RhythmCircleMesh.Ring(mesh, rect, p, radius - 2, 3, FeedbackColor);
-            RhythmCircleMesh.Ring(mesh, rect, p, radius * .5f, 2, Color.white);
-            RhythmCircleMesh.Disc(mesh, rect, p, 4, Color.white, 24);
+            RhythmCircleMesh.Ring(mesh, rect, p, radius, 9, dark);
+            RhythmCircleMesh.Ring(mesh, rect, p, radius - 3, 4.5f, FeedbackColor);
+            RhythmCircleMesh.Ring(mesh, rect, p, radius * .5f, 3, Color.white);
+            RhythmCircleMesh.Disc(mesh, rect, p, 6, Color.white, 24);
 
             if (HasTarget && Active && Holding && !InRange)
             {

@@ -26,14 +26,14 @@ namespace Gonggam.Rhythm
             game = controller; font = labelFont; mutePreview = setPreviewMuted;
             var panel = gameObject.AddComponent<MenuSurfaceGraphic>();
             panel.color = new Color(.035f, .04f, .05f, .92f); panel.Radius = 24; panel.raycastTarget = false;
-            Label("Timing title", "판정 싱크", new Rect(30, 22, 620, 42), 32);
-            valueLabel = Label("Offset value", "", new Rect(30, 76, 620, 48), 38);
-            Label("Offset help", "늦게 인식되면 + / 빠르게 인식되면 −\n노트 표시와 판정 시간을 함께 조절합니다.", new Rect(30, 132, 620, 64), 21);
-            var track = Rect("Offset slider", new Rect(36, 211, 604, 48));
+            Label("Timing title", "판정 싱크", new Rect(30, 22, 620, 52), 32);
+            valueLabel = Label("Offset value", "", new Rect(30, 80, 620, 58), 38);
+            Label("Offset help", "늦게 인식되면 + / 빠르게 인식되면 −\n노트 표시와 판정 시간을 함께 조절합니다.", new Rect(30, 148, 620, 76), 21);
+            var track = Rect("Offset slider", new Rect(36, 242, 604, 64));
             var hit = track.gameObject.AddComponent<Image>(); hit.color = Color.clear;
-            Rect("Track", new Rect(0, 21, 604, 6), track).gameObject.AddComponent<Image>().color = new Color(1, 1, 1, .3f);
-            var handleArea = Rect("Handle area", new Rect(18, 24, 568, 0), track);
-            var handle = Rect("Handle", new Rect(0, 0, 36, 36), handleArea).gameObject.AddComponent<MenuSurfaceGraphic>();
+            Rect("Track", new Rect(0, 29, 604, 6), track).gameObject.AddComponent<Image>().color = new Color(1, 1, 1, .3f);
+            var handleArea = Rect("Handle area", new Rect(24, 32, 556, 0), track);
+            var handle = Rect("Handle", new Rect(0, 0, 48, 48), handleArea).gameObject.AddComponent<MenuSurfaceGraphic>();
             handle.color = Color.white; handle.Radius = 18;
             handle.rectTransform.pivot = new Vector2(.5f, .5f);
             handle.rectTransform.anchoredPosition = Vector2.zero;
@@ -42,14 +42,14 @@ namespace Gonggam.Rhythm
             slider.minValue = -TimingCalibration.MaxOffsetMs; slider.maxValue = TimingCalibration.MaxOffsetMs;
             slider.wholeNumbers = true; slider.navigation = new Navigation { mode = Navigation.Mode.None };
             slider.onValueChanged.AddListener(SetOffset);
-            Button("Offset minus", "−10 ms", new Rect(30, 277, 194, 60), () => SetOffset(game.InputOffsetMs - 10));
-            Button("Offset reset", "0으로 초기화", new Rect(241, 277, 194, 60), () => SetOffset(0));
-            Button("Offset plus", "+10 ms", new Rect(452, 277, 194, 60), () => SetOffset(game.InputOffsetMs + 10));
-            status = Label("Calibration status", "느린 클릭 4박 준비 후, 8박 동안 아래를 누르세요.\n약 15초 · 사용할 스피커·이어폰으로 측정하세요.", new Rect(30, 359, 620, 80), 21);
-            start = Button("Calibration start", "소리로 자동 측정", new Rect(30, 459, 300, 66), StartCalibration);
-            apply = Button("Calibration apply", "측정값 적용", new Rect(346, 459, 300, 66), ApplyRecommendation);
+            Button("Offset minus", "−10 ms", new Rect(30, 322, 194, 78), () => SetOffset(game.InputOffsetMs - 10));
+            Button("Offset reset", "초기화", new Rect(241, 322, 194, 78), () => SetOffset(0));
+            Button("Offset plus", "+10 ms", new Rect(452, 322, 194, 78), () => SetOffset(game.InputOffsetMs + 10));
+            status = Label("Calibration status", "느린 클릭 4박 준비 후, 8박 동안 아래를 누르세요.\n약 15초 · 사용할 스피커·이어폰으로 측정하세요.", new Rect(30, 422, 620, 84), 21);
+            start = Button("Calibration start", "소리로 자동 측정", new Rect(30, 526, 300, 90), StartCalibration);
+            apply = Button("Calibration apply", "측정값 적용", new Rect(346, 526, 300, 90), ApplyRecommendation);
             apply.interactable = false;
-            var tap = Button("Calibration tap", "박자에 맞춰 누르기 / Space", new Rect(30, 543, 616, 78), () => { });
+            var tap = Button("Calibration tap", "박자에 맞춰 누르기 / Space", new Rect(30, 638, 616, 90), () => { });
             var trigger = tap.gameObject.AddComponent<EventTrigger>();
             var down = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
             down.callback.AddListener(data => { if (data is PointerEventData pointer && pointer.button == PointerEventData.InputButton.Left) RegisterTap(); });
@@ -155,7 +155,7 @@ namespace Gonggam.Rhythm
         private Text Label(string name, string value, Rect bounds, int size)
         {
             var label = Rect(name, bounds).gameObject.AddComponent<Text>();
-            label.font = font; label.fontSize = size; label.color = Color.white; label.text = value;
+            label.font = font; label.fontSize = ResponsiveUi.ReadableFontSize(size); label.color = Color.white; label.text = value;
             label.alignment = TextAnchor.MiddleLeft; label.raycastTarget = false;
             return label;
         }

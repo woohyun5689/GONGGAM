@@ -8,7 +8,7 @@ namespace Gonggam.Rhythm
     public static class MenuButtonStyle
     {
         public const float Radius = 16;
-        public const float Height = 72;
+        public const float Height = 90;
         public static readonly Color Ink = new Color(.97f, .96f, .94f);
 
         public static Button Create(RectTransform rect, string caption, Font font, UnityAction action,
@@ -57,13 +57,13 @@ namespace Gonggam.Rhythm
                 var label = Child("Caption", rect).gameObject.AddComponent<Text>();
                 label.font = font;
                 label.text = caption;
-                label.fontSize = 26;
+                label.fontSize = 32;
                 label.color = Ink;
                 label.alignment = symbol.HasValue ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter;
                 label.raycastTarget = false;
                 label.resizeTextForBestFit = true;
-                label.resizeTextMinSize = 20;
-                label.resizeTextMaxSize = 26;
+                label.resizeTextMinSize = 26;
+                label.resizeTextMaxSize = 32;
                 label.rectTransform.offsetMin = new Vector2(symbol.HasValue ? 72 : 20, 8);
                 label.rectTransform.offsetMax = new Vector2(-20, -8);
             }

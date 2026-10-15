@@ -19,7 +19,11 @@ namespace Gonggam.Rhythm.Tests
                 var backdrop = root.AddComponent<VideoBackdrop>();
                 backdrop.Initialize(root.transform);
 
-                var background = root.transform.GetChild(0).GetComponent<RawImage>();
+                var surface = root.transform.GetChild(0).GetComponent<Image>();
+                Assert.That(surface, Is.Not.Null);
+                Assert.That(surface.color, Is.EqualTo(Color.black));
+                Assert.That(surface.raycastTarget, Is.False);
+                var background = surface.GetComponentInChildren<RawImage>();
                 Assert.That(background, Is.Not.Null, "The black background must remain behind the gameplay.");
                 Assert.That(background.raycastTarget, Is.False, "Background must not intercept lane taps.");
                 Assert.That(background.rectTransform.anchorMin, Is.EqualTo(Vector2.zero));

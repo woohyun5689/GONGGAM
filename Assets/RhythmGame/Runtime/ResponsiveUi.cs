@@ -15,6 +15,10 @@ namespace Gonggam.Rhythm
         public static readonly Vector2 BottomCenter = new Vector2(.5f, 0);
         private static readonly Vector2 ReferenceSize = new Vector2(1672, 941);
 
+        // Increase readable UI independently of the lane/input coordinate system.
+        public static int ReadableFontSize(int authored) => authored >= 90 ? authored :
+            Mathf.RoundToInt(authored * (authored <= 32 ? 1.2f : 1.1f));
+
         // Keep reference-sized controls at a semantic anchor, with a stable inset from that anchor.
         public static void Pin(RectTransform rect, Rect bounds, Vector2 anchor)
         {

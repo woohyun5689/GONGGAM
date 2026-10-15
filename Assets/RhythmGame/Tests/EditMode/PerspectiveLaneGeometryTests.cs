@@ -63,17 +63,17 @@ namespace Gonggam.Rhythm.Tests
         }
 
         [Test]
-        public void OnlyCharacterAreaAcceptsTouchWhileRoadGeometryStillCoversTheWholeScreen()
+        public void ReceiverBandAndLowerPadsAcceptTouchWhileUpperRoadRemainsNonInteractive()
         {
             for (int lane = 0; lane < 5; lane++)
             {
-                foreach (float y in new[] { 0f, 400f, 654f, 739.99f, 740f, 850f, 941f })
+                foreach (float y in new[] { 0f, 400f, 617.99f, 618f, 654f, 739.99f, 740f, 850f, 941f })
                 {
                     var point = new Vector2(PerspectiveLaneGeometry.CenterX(lane, y), y);
                     Assert.That(PerspectiveLaneGeometry.LaneAt(point), Is.EqualTo(lane), "Rendering geometry must not change.");
-                    Assert.That(PerspectiveLaneGeometry.TouchLaneAt(point), Is.EqualTo(y >= 740 ? lane : -1));
+                    Assert.That(PerspectiveLaneGeometry.TouchLaneAt(point), Is.EqualTo(y >= 618 ? lane : -1));
                     float position = PerspectiveLaneGeometry.TouchLanePositionAt(point);
-                    if (y < 740) Assert.That(float.IsNaN(position), Is.True);
+                    if (y < 618) Assert.That(float.IsNaN(position), Is.True);
                     else Assert.That(position, Is.EqualTo(lane).Within(0.0001f));
                 }
             }

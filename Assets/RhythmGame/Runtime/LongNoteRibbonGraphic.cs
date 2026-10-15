@@ -29,7 +29,12 @@ namespace Gonggam.Rhythm
                 int endIndex = session.NextInChain(i);
                 if (endIndex < 0 || session.IsResolved(endIndex)) continue;
                 ChartNote start = session.GetNote(i), end = session.GetNote(endIndex);
-                double from = Math.Max(start.time, songTime);
+                // An unresolved special head/checkpoint is still visible at the judgement
+                // row. Keep its outgoing path attached during the late/recovery window.
+                // Only trim a consumed start; trimming every start to now detaches the
+                // ribbon from the checkpoint that the judgement engine is waiting for.
+                double from = start.special && !session.IsResolved(i)
+                    ? start.time : Math.Max(start.time, songTime);
                 double to = Math.Min(end.time, songTime + approach);
                 if (to <= from) continue;
                 bool active = session.IsChainActive(i);
@@ -78,13 +83,13 @@ namespace Gonggam.Rhythm
                         (float)((songTime - start.time) / (end.time - start.time))) * .5f;
                     // The held head stays round and aligned with the receiver throughout the path.
                     RhythmCircleMesh.Disc(mesh, rectTransform.rect, p, radius * .8f, WithAlpha(tint, .28f));
-                    RhythmCircleMesh.Ring(mesh, rectTransform.rect, p, radius * .8f, 3, Color.white);
+                    RhythmCircleMesh.Ring(mesh, rectTransform.rect, p, radius * .8f, 4.5f, Color.white);
                     RhythmCircleMesh.Disc(mesh, rectTransform.rect, p, radius * .2f, Color.white);
                     // Project the same round marker into the character touch area.
                     Vector2 touch = new Vector2(PerspectiveLaneGeometry.PathX(lane, PerspectiveLaneGeometry.TouchFeedbackY),
                         PerspectiveLaneGeometry.TouchFeedbackY);
-                    RhythmCircleMesh.Disc(mesh, rectTransform.rect, touch, 18, WithAlpha(tint, .3f));
-                    RhythmCircleMesh.Ring(mesh, rectTransform.rect, touch, 18, 2.5f, Color.white);
+                    RhythmCircleMesh.Disc(mesh, rectTransform.rect, touch, 27, WithAlpha(tint, .4f));
+                    RhythmCircleMesh.Ring(mesh, rectTransform.rect, touch, 27, 3.75f, Color.white);
                 }
             }
         }
@@ -93,26 +98,38 @@ namespace Gonggam.Rhythm
         {
             float t = (float)((time - start.time) / (end.time - start.time));
             float lane = Mathf.Lerp(start.Position, end.Position, t);
-            float travel = Mathf.Clamp01((float)(1 - (time - songTime) / approach));
-            float y = PerspectiveLaneGeometry.JudgementY * Mathf.Pow(travel, 1.65f);
-            return new Vector2(PerspectiveLaneGeometry.PathX(lane, y), y);
+            return PerspectiveLaneGeometry.TravellingPoint(lane, time, songTime, approach, true);
         }
 
         private static float Width(ChartNote start, ChartNote end, double time, float y)
         {
             float lane = Mathf.Lerp(start.lane, end.lane, (float)((time - start.time) / (end.time - start.time)));
-            return PerspectiveLaneGeometry.PathX(lane + 0.16f, y) - PerspectiveLaneGeometry.PathX(lane - 0.16f, y);
+            return (PerspectiveLaneGeometry.PathX(lane + 0.16f, y) - PerspectiveLaneGeometry.PathX(lane - 0.16f, y))
+                * PerspectiveLaneGeometry.NoteVisualScale;
         }
 
         private void DrawSpecial(VertexHelper mesh, ChartNote start, ChartNote end, double from, double to, bool active, bool tracking)
         {
             Color tint = active && !tracking ? new Color(1, 0.65f, 0.2f) : RhythmNoteGraphic.Gold;
+            // Sample the judgement-row corner exactly. A straddling sample otherwise
+            // cuts diagonally between the retained checkpoint and the approaching path.
+            if (from < songTime && songTime < to)
+            {
+                DrawSpecialSection(mesh, start, end, from, songTime, tint);
+                DrawSpecialSection(mesh, start, end, songTime, to, tint);
+            }
+            else DrawSpecialSection(mesh, start, end, from, to, tint);
+        }
+
+        private void DrawSpecialSection(VertexHelper mesh, ChartNote start, ChartNote end, double from, double to, Color tint)
+        {
             Vector2 prior = Point(start, end, from);
             const int samples = 28;
             for (int step = 1; step <= samples; step++)
             {
                 Vector2 p = Point(start, end, from + (to - from) * step / samples);
-                float width = Mathf.Max(1.5f, PerspectiveLaneGeometry.LaneWidth(start.lane, p.y) * .028f);
+                float width = Mathf.Max(1.5f, PerspectiveLaneGeometry.LaneWidth(start.lane, p.y) * .028f)
+                    * PerspectiveLaneGeometry.NoteVisualScale;
                 Stroke(mesh, prior, p, width * 2.8f, WithAlpha(tint, 0.12f));
                 Stroke(mesh, prior, p, width * 1.35f, new Color(0.22f, 0.12f, 0.015f, 0.9f));
                 Stroke(mesh, prior, p, width, tint);

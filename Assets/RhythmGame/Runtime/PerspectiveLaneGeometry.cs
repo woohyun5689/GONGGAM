@@ -13,10 +13,11 @@ namespace Gonggam.Rhythm
         public const float ReferenceWidth = 1672f;
         public const float ReferenceHeight = 941f;
         public const float JudgementY = 654f;
-        // The C region: only the lower character area accepts pointer input.
-        public const float TouchAreaTopY = 740f;
+        public const float NoteVisualScale = 1.5f;
+        // The visible receiver and the lower pad are one continuous input area.
+        public const float TouchAreaTopY = JudgementY - 36f;
         public const float TouchFeedbackY = 850f;
-        public const float SpecialTouchY = 918f;
+        public const float SpecialTouchY = 858f;
 
         // Extra rows follow the gently curved rails in the supplied artwork.
         private static readonly float[] Rows = { 0f, 200f, 400f, JudgementY, 800f, ReferenceHeight };
@@ -102,6 +103,18 @@ namespace Gonggam.Rhythm
 
         public static Vector2 NoteCenter(int lane, float topY) => new Vector2(CenterX(lane, topY), topY);
 
+        // Heads and ribbon samples must use the same clock, travel curve and projection.
+        // Special checkpoints stay on the judgement row until the session resolves them;
+        // ordinary notes can still pass the row during their late-hit window.
+        public static Vector2 TravellingPoint(float position, double noteTime, double displayTime,
+            float approach, bool stopAtJudgement)
+        {
+            float travel = Mathf.Max(0, (float)(1 - (noteTime - displayTime) / Mathf.Max(.5f, approach)));
+            if (stopAtJudgement) travel = Mathf.Min(1, travel);
+            float y = JudgementY * Mathf.Pow(travel, 1.65f);
+            return new Vector2(PathX(position, y), y);
+        }
+
         public static float NoteWidth(int lane, float topY, float widthFraction = 0.82f)
         {
             if (!IsFinite(widthFraction)) throw new ArgumentOutOfRangeException(nameof(widthFraction));
@@ -110,7 +123,7 @@ namespace Gonggam.Rhythm
 
         // Note heads and their receivers share a diameter at the judgement row.
         public static float NoteDiameter(int lane, float topY) =>
-            Mathf.Max(2, NoteWidth(lane, topY, lane == 2 ? .16f : .52f));
+            Mathf.Max(2, NoteWidth(lane, topY, lane == 2 ? .16f : .52f)) * NoteVisualScale;
 
         public static Vector2 ReferenceToNormalized(Vector2 referencePoint) =>
             new Vector2(referencePoint.x / ReferenceWidth, 1f - referencePoint.y / ReferenceHeight);

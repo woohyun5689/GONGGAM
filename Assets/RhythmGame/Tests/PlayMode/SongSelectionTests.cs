@@ -198,7 +198,7 @@ namespace Gonggam.Rhythm.Tests
                 Assert.That(source.isPlaying, Is.False);
                 Assert.That(video.isPlaying, Is.False);
                 Assert.That(menuRoot.gameObject.activeSelf, Is.True);
-                Assert.That(menuRoot.GetComponentInChildren<RawImage>(true).gameObject.activeSelf, Is.False);
+                Assert.That(menuRoot.GetComponentInChildren<RawImage>(true).gameObject.activeInHierarchy, Is.False);
                 Assert.That(ambientPlayer.isPlaying, Is.False, "A pause must retain the gameplay video, not start a random clip.");
                 Assert.That(ambientAudio.isPlaying, Is.False, "The pause overlay must not play a menu highlight.");
                 Assert.That(MenuButton("Primary").gameObject.activeInHierarchy, Is.True);

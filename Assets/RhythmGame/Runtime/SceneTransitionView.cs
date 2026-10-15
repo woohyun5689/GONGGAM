@@ -34,7 +34,7 @@ namespace Gonggam.Rhythm
             var bar = indicator.gameObject.AddComponent<MenuSurfaceGraphic>();
             bar.color = new Color(0.96f, 0.95f, 0.92f);
             bar.raycastTarget = false;
-            var cancelRect = At("Cancel", content, new Rect(716, 606, 240, 72));
+            var cancelRect = At("Cancel", content, new Rect(716, 590, 240, MenuButtonStyle.Height));
             cancel = MenuButtonStyle.Create(cancelRect, "취소", font, () => { }, PauseActionIconGraphic.Symbol.Close);
             var characterTexture = Resources.Load<Texture2D>("Rhythm/Menu/Characters");
             if (characterTexture != null)
@@ -78,6 +78,8 @@ namespace Gonggam.Rhythm
 
         private static Text Label(Transform parent, Font font, string name, string text, Rect bounds, int size)
         {
+            size = ResponsiveUi.ReadableFontSize(size);
+            bounds.height = Mathf.Max(bounds.height, size * 1.3f);
             var label = At(name, parent, bounds).gameObject.AddComponent<Text>();
             label.font = font;
             label.text = text;

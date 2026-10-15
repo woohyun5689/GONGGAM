@@ -7,7 +7,7 @@ namespace Gonggam.Rhythm
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class NoteHitBurstGraphic : MaskableGraphic
     {
-        public const float Duration = 0.4f;
+        public const float Duration = 0.55f;
         private struct Burst
         {
             public int Lane;
@@ -65,28 +65,31 @@ namespace Gonggam.Rhythm
                 float t = Mathf.Clamp01((Time.unscaledTime - burst.Started) / Duration);
                 if (t >= 1) continue;
                 float spread = 1 - Mathf.Pow(1 - t, 3);
-                float alpha = (1 - t) * (1 - t) * burst.Strength;
-                Color tint = RhythmNoteGraphic.LaneColor(burst.Lane);
+                float alpha = Mathf.Pow(1 - t, 1.35f) * burst.Strength;
+                Color tint = Color.Lerp(RhythmNoteGraphic.LaneColor(burst.Lane), Color.white, .18f);
                 Vector2 hit = new Vector2(PerspectiveLaneGeometry.PathX(burst.Position, PerspectiveLaneGeometry.JudgementY), PerspectiveLaneGeometry.JudgementY);
                 float radius = PerspectiveLaneGeometry.NoteDiameter(burst.Lane, hit.y) * .5f;
                 Rect rect = rectTransform.rect;
 
-                // Two true circular waves grow from the note rim, with a brief soft core.
+                // A dark rim preserves contrast against bright movie frames.
+                RhythmCircleMesh.Ring(mesh, rect, hit, radius * (.8f + spread * .9f) + 2,
+                    10 * (1 - t) + 3, new Color(.015f, .025f, .04f, alpha * .8f));
+                // Two circular waves grow from the note rim, with a longer bright core.
                 RhythmCircleMesh.Ring(mesh, rect, hit, radius * (.8f + spread * .9f),
-                    5 * (1 - t) + 1, WithAlpha(tint, alpha));
+                    8 * (1 - t) + 1.5f, WithAlpha(tint, alpha));
                 RhythmCircleMesh.Ring(mesh, rect, hit, radius * (.62f + spread * .65f),
-                    2.5f * (1 - t) + .5f, WithAlpha(Color.white, alpha * .85f));
-                float flash = Mathf.Clamp01(1 - t * 4);
-                RhythmCircleMesh.Disc(mesh, rect, hit, radius * (.6f + spread * .3f), WithAlpha(tint, flash * .22f));
-                RhythmCircleMesh.Disc(mesh, rect, hit, radius * .38f * (1 - t), WithAlpha(Color.white, flash * burst.Strength));
+                    4 * (1 - t) + 1, WithAlpha(Color.white, alpha));
+                float flash = Mathf.Clamp01(1 - t * 3);
+                RhythmCircleMesh.Disc(mesh, rect, hit, radius * (.6f + spread * .3f), WithAlpha(tint, flash * .4f * burst.Strength));
+                RhythmCircleMesh.Disc(mesh, rect, hit, radius * .45f * (1 - t), WithAlpha(Color.white, flash * burst.Strength));
                 for (int particle = 0; particle < 10; particle++)
                 {
                     float angle = particle * Mathf.PI * 2 / 10 + burst.Lane * .27f;
                     Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
                     float distance = radius * (.55f + spread * (particle % 2 == 0 ? 1.3f : 1f));
                     Vector2 position = hit + direction * distance;
-                    float dotRadius = (3 + particle % 3) * (1 - t) * burst.Strength;
-                    RhythmCircleMesh.Disc(mesh, rect, position, dotRadius * 1.8f, WithAlpha(tint, alpha * .15f), 16);
+                    float dotRadius = (4.5f + particle % 3 * 1.5f) * (1 - t) * burst.Strength;
+                    RhythmCircleMesh.Disc(mesh, rect, position, dotRadius * 1.8f, WithAlpha(tint, alpha * .3f), 16);
                     RhythmCircleMesh.Disc(mesh, rect, position, dotRadius,
                         WithAlpha(particle % 3 == 0 ? Color.white : tint, alpha), 16);
                 }
@@ -95,8 +98,8 @@ namespace Gonggam.Rhythm
                 // their feet sit at Y=870. Keep the pulse aligned with the artwork.
                 Vector2 touch = new Vector2(PerspectiveLaneGeometry.PathX(burst.Position, 885f),
                     PerspectiveLaneGeometry.TouchFeedbackY + 20);
-                RhythmCircleMesh.Ring(mesh, rect, touch, 16 + spread * 18,
-                    3 * (1 - t) + 1, WithAlpha(tint, alpha * .65f));
+                RhythmCircleMesh.Ring(mesh, rect, touch, 24 + spread * 27,
+                    4.5f * (1 - t) + 1.5f, WithAlpha(tint, alpha * .85f));
             }
         }
 

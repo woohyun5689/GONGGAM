@@ -58,6 +58,9 @@ namespace Gonggam.Rhythm
             for (int lane = 0; lane < graphics.Length; lane++)
             {
                 Rect bounds = CharacterArtworkGraphic.GameplayBounds[lane];
+                // Leave a dedicated caption row below the characters inside the touch pads.
+                bounds.height *= lane == 2 ? .72f : .85f;
+                bounds.y = 850 - bounds.height;
                 Rect source = FrontBounds[lane];
                 // Preserve the artwork's aspect, original lane centre and planted ground position.
                 float width = bounds.height * source.width / source.height;

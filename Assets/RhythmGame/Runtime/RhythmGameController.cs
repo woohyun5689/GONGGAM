@@ -37,6 +37,10 @@ namespace Gonggam.Rhythm
         private float approach, duration;
         private string trackTitle, bestKey;
         private bool configured;
+        public bool IsTutorial { get; private set; }
+        private bool tutorialStartsSong, tutorialPassed;
+        private int tutorialStep;
+        private double tutorialAdvanceAt = -1;
         private UnityEngine.Video.VideoClip defaultBackground;
         private Coroutine pendingStart;
         private PlayState settingsReturnState = PlayState.Title;
@@ -169,7 +173,7 @@ namespace Gonggam.Rhythm
             BeginPointer(id, state.position);
         }
 
-        private double InputTime => SongTime - inputOffsetMs / 1000.0;
+        private double InputTime => SongTime - (IsTutorial ? 0 : inputOffsetMs / 1000.0);
         public double JudgementTime => InputTime;
         public bool IsCenterInputHeld => IsCenterCharacterHeld || (Keyboard.current != null && Keyboard.current.spaceKey.isPressed &&
             (Session == null || !Session.PointerNeedsGrab(-102)));
@@ -183,20 +187,13 @@ namespace Gonggam.Rhythm
                 centerCharacterPointer = pointer;
                 centerGrabX = point.x;
                 centerGrabPosition = CenterControlPosition;
+                view.PressPad(pointer, 2);
                 Session?.Press(pointer, CenterControlPosition, InputTime);
                 view.SetCenterControl(CenterControlPosition, true);
                 return;
             }
             float lane = view.LanePositionAtScreenPoint(screenPoint);
-            // New gesture heads can also be grabbed at their visible judgement
-            // line. Ordinary taps retain their established bottom input region.
-            if (float.IsNaN(lane) && view.TryReferencePoint(screenPoint, out Vector2 headPoint) &&
-                headPoint.y >= PerspectiveLaneGeometry.JudgementY - 36 && headPoint.y < PerspectiveLaneGeometry.TouchAreaTopY)
-            {
-                int headLane = PerspectiveLaneGeometry.LaneAt(headPoint);
-                if (Session != null && Session.CanBeginSideGesture(headLane, InputTime))
-                    lane = PerspectiveLaneGeometry.LanePositionAt(headPoint);
-            }
+            if (!float.IsNaN(lane)) view.PressPad(pointer, Mathf.Clamp(Mathf.FloorToInt(lane + .5f), 0, 4));
             if (IsCenterCharacterHeld && lane >= 1.5f && lane <= 2.5f) return;
             if (!float.IsNaN(lane) && (lane < 1.5f || lane > 2.5f) && view.TryReferencePoint(screenPoint, out Vector2 sidePoint))
                 sideGestureGrabs[pointer] = new Vector3(sidePoint.x, lane,
@@ -230,6 +227,7 @@ namespace Gonggam.Rhythm
 
         public void EndPointer(int pointer)
         {
+            view.ReleasePad(pointer);
             sideGestureGrabs.Remove(pointer);
             if (State == PlayState.Playing) Session?.Release(pointer, InputTime);
             if (centerCharacterPointer == pointer) ResetCenterControl();
@@ -244,6 +242,10 @@ namespace Gonggam.Rhythm
 
         private void ConfigureSong(bool showMenu = true)
         {
+            IsTutorial = false;
+            tutorialAdvanceAt = -1;
+            heldTouches.Clear();
+            view.ShowLesson(false);
             sideGestureGrabs.Clear();
             ResetCenterControl();
             configured = false;
@@ -284,6 +286,12 @@ namespace Gonggam.Rhythm
         public void StartSong()
         {
             if (!configured || IsTransitioning || State == PlayState.Loading) return;
+            if (IsTutorial) { BeginTutorialStep(); return; }
+            if (State == PlayState.Ready && HasChart && PlayerPrefs.GetInt(FirstPlayLesson.SeenKey, 0) == 0)
+            {
+                BeginTutorial(true);
+                return;
+            }
             BeginTransition("플레이 준비", () =>
             {
                 source.Stop();
@@ -293,6 +301,78 @@ namespace Gonggam.Rhythm
                 view.ShowLoading(trackTitle);
                 menus.ShowLoading(trackTitle);
             }, () => backdrop.ReadyToStart, BeginPlayback, true);
+        }
+
+        public void ReplayTutorial()
+        {
+            if (configured && HasChart && State == PlayState.Ready && !IsTransitioning) BeginTutorial(false);
+        }
+
+        private void BeginTutorial(bool startSongAfter)
+        {
+            IsTutorial = true;
+            tutorialStartsSong = startSongAfter;
+            tutorialStep = 0;
+            source.Stop();
+            backdrop.StopAndClear();
+            BeginTutorialStep();
+        }
+
+        private void BeginTutorialStep()
+        {
+            heldTouches.Clear();
+            sideGestureGrabs.Clear();
+            ResetCenterControl();
+            hitSounds.Stop();
+            tutorialAdvanceAt = -1;
+            tutorialPassed = false;
+            ChartNote[] lesson = FirstPlayLesson.Notes(tutorialStep);
+            view.CreateNotes(lesson);
+            Session = new RhythmSession(lesson);
+            Session.Judged += OnJudged;
+            startDsp = AudioSettings.dspTime;
+            State = PlayState.Playing;
+            menus.Hide();
+            view.BeginRun(Session);
+            UpdateTutorialCaption("빛나는 패드에서 연습하세요");
+        }
+
+        private void UpdateTutorialCaption(string status)
+        {
+            bool keyboard = !Application.isMobilePlatform && Keyboard.current != null;
+            view.SetLesson(tutorialStep, FirstPlayLesson.Instruction(tutorialStep, keyboard), status);
+        }
+
+        private void TickTutorial(double time)
+        {
+            if (tutorialAdvanceAt < 0 && Session.Complete)
+            {
+                tutorialPassed = Session.Count(Judgement.Miss) == 0;
+                tutorialAdvanceAt = time + 1.3;
+                UpdateTutorialCaption(tutorialPassed ? (tutorialStep == 3 ? "좋아요! 연습을 마쳤어요" : "성공! 다음 동작으로 넘어가요") :
+                    "괜찮아요. 같은 동작을 다시 연습해요");
+            }
+            if (tutorialAdvanceAt < 0 || time < tutorialAdvanceAt) return;
+            if (tutorialPassed) tutorialStep++;
+            if (tutorialStep == FirstPlayLesson.Count) FinishTutorial(true);
+            else BeginTutorialStep();
+        }
+
+        public void SkipTutorial()
+        {
+            if (IsTutorial && State == PlayState.Playing) FinishTutorial(false);
+        }
+
+        private void FinishTutorial(bool completed)
+        {
+            bool startSongAfter = tutorialStartsSong;
+            PlayerPrefs.SetInt(FirstPlayLesson.SeenKey, 1);
+            if (completed) PlayerPrefs.SetInt(FirstPlayLesson.CompletedKey, 1);
+            PlayerPrefs.Save();
+            // Restore the selected chart before any scheduled music or score-saving path.
+            ConfigureSong(false);
+            if (startSongAfter) StartSong();
+            else menus.ShowSelection();
         }
 
         private void BeginTransition(string title, Action prepare, Func<bool> ready = null, Action completed = null, bool canCancel = false)
@@ -466,7 +546,10 @@ namespace Gonggam.Rhythm
         {
             if (lane == 2 && IsCenterCharacterHeld) return;
             if (State == PlayState.Playing && lane >= 0 && lane < 5)
+            {
+                view.PressPad(-100 - lane, lane);
                 Session?.Press(-100 - lane, lane == 2 ? CenterKeyboardPosition : lane, InputTime);
+            }
         }
 
         private void Update()
@@ -510,6 +593,9 @@ namespace Gonggam.Rhythm
             }
             if (State == PlayState.Playing)
             {
+                if (keyboard != null)
+                    for (int lane = 0; lane < 5; lane++)
+                        if (!keyboard[keys[lane]].isPressed) view.ReleasePad(-100 - lane);
                 if (keyboard != null && !IsCenterCharacterHeld && (keyboard.spaceKey.isPressed ||
                     !(keyboard.dKey.isPressed || keyboard.fKey.isPressed || keyboard.jKey.isPressed || keyboard.kKey.isPressed)))
                 {
@@ -557,16 +643,20 @@ namespace Gonggam.Rhythm
                         float position = Session.PointerIsSpecial(pointer) ? CenterKeyboardPosition : target;
                         Session.Move(pointer, keyboard != null && keyboard[keys[key]].isPressed ? position : float.NaN, InputTime);
                     }
-                Session?.Advance(time - inputOffsetMs / 1000.0);
+                Session?.Advance(time - (IsTutorial ? 0 : inputOffsetMs / 1000.0));
                 hitSounds.UpdateSpecial(Session, InputTime, hitSoundVolume, Time.unscaledDeltaTime);
                 RenderNotes(time);
-                backdrop.Synchronize(time, true);
-                if (time >= duration && (Session == null || Session.Complete)) FinishSong();
+                if (IsTutorial) TickTutorial(time);
+                else
+                {
+                    backdrop.Synchronize(time, true);
+                    if (time >= duration && (Session == null || Session.Complete)) FinishSong();
+                }
             }
             else if (State == PlayState.Paused)
             {
                 RenderNotes(pausedTime);
-                backdrop.Synchronize(pausedTime, false);
+                if (!IsTutorial) backdrop.Synchronize(pausedTime, false);
             }
             view.Tick(State == PlayState.Playing);
         }
@@ -577,7 +667,8 @@ namespace Gonggam.Rhythm
             menus?.RefreshLayout();
             transition?.RefreshLayout();
         }
-        private void RenderNotes(double time) => view.RenderNotes(Session, time - inputOffsetMs / 1000.0, approach);
+        private void RenderNotes(double time) => view.RenderNotes(Session, time - (IsTutorial ? 0 : inputOffsetMs / 1000.0),
+            IsTutorial ? FirstPlayLesson.Approach : approach);
 
         public void TogglePause()
         {
@@ -606,6 +697,8 @@ namespace Gonggam.Rhythm
         public void ResumeSong()
         {
             if (State != PlayState.Paused) return;
+            // Restart only the current practice step after focus loss or a pause.
+            if (IsTutorial) { BeginTutorialStep(); return; }
             startDsp = AudioSettings.dspTime - pausedTime;
             if (pausedTime < 0) source.PlayScheduled(startDsp);
             else source.UnPause();
@@ -628,10 +721,12 @@ namespace Gonggam.Rhythm
                 BeginTransition("플레이 결과", () => { view.ShowPreviewComplete(trackTitle); menus.ShowResults(null, 0); }, () => menus.BackgroundReady);
                 return;
             }
-            int best = Mathf.Max(Session.Score, PlayerPrefs.GetInt(bestKey, 0));
+            int previousBest = PlayerPrefs.GetInt(bestKey, 0);
+            bool newRecord = Session.Score > previousBest;
+            int best = Mathf.Max(Session.Score, previousBest);
             PlayerPrefs.SetInt(bestKey, best);
             PlayerPrefs.Save();
-            BeginTransition("플레이 결과", () => { view.ShowResults(Session, best); menus.ShowResults(Session, best); }, () => menus.BackgroundReady);
+            BeginTransition("플레이 결과", () => { view.ShowResults(Session, best); menus.ShowResults(Session, best, newRecord); }, () => menus.BackgroundReady);
         }
 
         private void OnApplicationPause(bool paused) { if (paused) PauseSong(); menus?.Suspend(paused); }

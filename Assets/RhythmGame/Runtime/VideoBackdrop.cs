@@ -13,6 +13,7 @@ namespace Gonggam.Rhythm
         private VideoClip backgroundVideo;
         [SerializeField] private bool loop = true;
 
+        private Image blackBackground;
         private RawImage image;
         private VideoPlayer player;
         private RenderTexture texture;
@@ -35,12 +36,21 @@ namespace Gonggam.Rhythm
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             if (image == null)
             {
+                var surface = new GameObject("Letterboxed Video Background", typeof(RectTransform), typeof(Image));
+                blackBackground = surface.GetComponent<Image>();
+                blackBackground.color = Color.black;
+                blackBackground.raycastTarget = false;
                 var backdrop = new GameObject("Black / Video Background", typeof(RectTransform), typeof(RawImage));
                 image = backdrop.GetComponent<RawImage>();
                 image.raycastTarget = false;
+                image.transform.SetParent(surface.transform, false);
             }
-            image.transform.SetParent(parent, false);
-            image.transform.SetAsFirstSibling();
+            blackBackground.transform.SetParent(parent, false);
+            blackBackground.transform.SetAsFirstSibling();
+            var surfaceRect = blackBackground.rectTransform;
+            surfaceRect.anchorMin = Vector2.zero;
+            surfaceRect.anchorMax = Vector2.one;
+            surfaceRect.offsetMin = surfaceRect.offsetMax = Vector2.zero;
             var rect = image.rectTransform;
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
@@ -79,7 +89,7 @@ namespace Gonggam.Rhythm
             requestedTime = songTime;
             wantsPlayback = playing;
             EnsurePrepared();
-            UpdateCrop();
+            UpdateLetterbox();
             if (!IsPrepared) return;
             if (songTime < 0)
             {
@@ -133,6 +143,8 @@ namespace Gonggam.Rhythm
                 player.source = VideoSource.VideoClip;
                 player.audioOutputMode = VideoAudioOutputMode.None;
                 player.renderMode = VideoRenderMode.RenderTexture;
+                // The UI applies the source display aspect; retain all source pixels in the target.
+                player.aspectRatio = VideoAspectRatio.Stretch;
                 player.timeReference = VideoTimeReference.ExternalTime;
                 player.timeUpdateMode = VideoTimeUpdateMode.DSPTime;
                 player.waitForFirstFrame = true;
@@ -169,7 +181,7 @@ namespace Gonggam.Rhythm
             texture.Create();
             Graphics.Blit(Texture2D.blackTexture, texture);
             player.targetTexture = texture;
-            UpdateCrop();
+            UpdateLetterbox();
             if (wantsPlayback) ApplyClock();
         }
 
@@ -225,24 +237,32 @@ namespace Gonggam.Rhythm
             image.color = Color.black;
         }
 
-        private void UpdateCrop()
+        private void UpdateLetterbox()
         {
-            if (image == null || texture == null) return;
-            var size = image.rectTransform.rect.size;
+            if (image == null || blackBackground == null || texture == null) return;
+            var size = blackBackground.rectTransform.rect.size;
             if (size.x <= 0 || size.y <= 0) return;
             float viewAspect = size.x / size.y;
-            float videoAspect = (float)texture.width / texture.height;
-            // Fill the screen without distorting the video, cropping equally from both sides.
+            float videoAspect = player != null && player.width > 0 && player.height > 0
+                ? (float)player.width / player.height : (float)texture.width / texture.height;
+            if (player != null && player.pixelAspectRatioNumerator > 0 && player.pixelAspectRatioDenominator > 0)
+                videoAspect *= (float)player.pixelAspectRatioNumerator / player.pixelAspectRatioDenominator;
+            // Fit the entire source inside the black surface without cropping or stretching.
+            var rect = image.rectTransform;
             if (videoAspect > viewAspect)
             {
-                float width = viewAspect / videoAspect;
-                image.uvRect = new Rect((1 - width) * 0.5f, 0, width, 1);
+                float height = viewAspect / videoAspect;
+                rect.anchorMin = new Vector2(0, (1 - height) * 0.5f);
+                rect.anchorMax = new Vector2(1, (1 + height) * 0.5f);
             }
             else
             {
-                float height = videoAspect / viewAspect;
-                image.uvRect = new Rect(0, (1 - height) * 0.5f, 1, height);
+                float width = videoAspect / viewAspect;
+                rect.anchorMin = new Vector2((1 - width) * 0.5f, 0);
+                rect.anchorMax = new Vector2((1 + width) * 0.5f, 1);
             }
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            image.uvRect = new Rect(0, 0, 1, 1);
             if (hasFrame) image.color = Color.white;
         }
 
@@ -270,12 +290,12 @@ namespace Gonggam.Rhythm
         {
             // Keep the last visible frame fitted when a window is resized on
             // the results screen, where the playback clock is no longer updated.
-            Canvas.preWillRenderCanvases += UpdateCrop;
+            Canvas.preWillRenderCanvases += UpdateLetterbox;
         }
 
         private void OnDisable()
         {
-            Canvas.preWillRenderCanvases -= UpdateCrop;
+            Canvas.preWillRenderCanvases -= UpdateLetterbox;
             if (player != null && player.isActiveAndEnabled) player.Pause();
         }
 
@@ -291,7 +311,7 @@ namespace Gonggam.Rhythm
             }
             ReleaseTexture();
             if (player != null) Destroy(player.gameObject);
-            if (image != null) Destroy(image.gameObject);
+            if (blackBackground != null) Destroy(blackBackground.gameObject);
         }
     }
 }
