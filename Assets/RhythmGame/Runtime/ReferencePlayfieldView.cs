@@ -62,9 +62,8 @@ namespace Gonggam.Rhythm
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
             safeRoot = FullRect("Safe Area", canvasObject.transform);
             content = FullRect("Content", safeRoot);
-            content.anchorMin = content.anchorMax = new Vector2(0.5f, 0.5f);
-            content.sizeDelta = new Vector2(PerspectiveLaneGeometry.ReferenceWidth, PerspectiveLaneGeometry.ReferenceHeight);
-            content.anchoredPosition = Vector2.zero;
+            // Spread the lanes across the available screen instead of letterboxing a 16:9 composition.
+            ResponsiveUi.Fill(content);
 
             var road = FullRect("Empty highway", content).gameObject.AddComponent<RhythmLaneGraphic>();
             road.raycastTarget = false;
@@ -95,11 +94,14 @@ namespace Gonggam.Rhythm
                 laneJudgements[lane].gameObject.AddComponent<Outline>().effectColor = new Color(0, 0, 0, .9f);
             }
             var pauseRect = FullRect("Pause", content);
-            Place(pauseRect, new Rect(47, 14, 80, 80));
+            ResponsiveUi.PinTop(pauseRect, new Rect(47, 14, 80, 80), false);
             pause = MenuButtonStyle.Create(pauseRect, "", font, game.TogglePause, PauseActionIconGraphic.Symbol.Pause);
-            Artwork("Score card", content, clean, new Rect(1454, 20, 190, 136));
+            var scoreCard = Artwork("Score card", content, clean, new Rect(1454, 20, 190, 136));
+            ResponsiveUi.PinTop(scoreCard.rectTransform, new Rect(1454, 20, 190, 136), true);
             score = Label("Score", content, "0", new Rect(1468, 26, 166, 50), 40, Color.white);
             combo = Label("Combo", content, "0", new Rect(1490, 96, 127, 55), 52, Color.white);
+            ResponsiveUi.PinTop(score.rectTransform, new Rect(1468, 26, 166, 50), true);
+            ResponsiveUi.PinTop(combo.rectTransform, new Rect(1490, 96, 127, 55), true);
             var glow = combo.gameObject.AddComponent<Outline>();
             glow.effectColor = new Color(0, 0.6f, 1, 1);
             glow.effectDistance = new Vector2(2.5f, -2.5f);
@@ -110,7 +112,7 @@ namespace Gonggam.Rhythm
             judgement.fontStyle = FontStyle.BoldAndItalic;
             judgement.transform.localRotation = Quaternion.Euler(0, 0, 9);
             perfect = Artwork("Original PERFECT lettering", content, original, new Rect(753, 510, 170, 77));
-            Place(perfect.rectTransform, new Rect(1110, 370, 170, 77));
+            ResponsiveUi.PlaceFixed(perfect.rectTransform, new Rect(1110, 370, 170, 77));
             perfect.material = noteMaterial;
             // Exclude the baked rails at both edges of the feedback crop.
             perfect.NormalizedOutline = new[] {
@@ -192,7 +194,8 @@ namespace Gonggam.Rhythm
                 float x = PerspectiveLaneGeometry.PathX(note.Position, y);
                 Place(notes[i].rectTransform, new Rect(x - diameter / 2, y - diameter / 2, diameter, diameter));
             }
-            countdown.text = time < 0 ? Math.Ceiling(-time).ToString() : "";
+            // Calibration moves notes, but the countdown still follows audio playback start.
+            countdown.text = game.SongTime < 0 ? Math.Ceiling(-game.SongTime).ToString() : "";
         }
 
         public int LaneAtScreenPoint(Vector2 screenPoint)
@@ -246,11 +249,7 @@ namespace Gonggam.Rhythm
             if (rendersToScreen)
             {
                 Rect screenSafe = Screen.safeArea;
-                safe = Rect.MinMaxRect(Mathf.Max(viewport.xMin, screenSafe.xMin),
-                    Mathf.Max(viewport.yMin, screenSafe.yMin),
-                    Mathf.Min(viewport.xMax, screenSafe.xMax),
-                    Mathf.Min(viewport.yMax, screenSafe.yMax));
-                if (safe.width <= 0 || safe.height <= 0) safe = viewport;
+                safe = ResponsiveUi.SafeRect(viewport, screenSafe);
             }
             float scale = Mathf.Min(safe.width / PerspectiveLaneGeometry.ReferenceWidth,
                 safe.height / PerspectiveLaneGeometry.ReferenceHeight);

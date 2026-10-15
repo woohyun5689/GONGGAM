@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace Gonggam.Rhythm
 {
@@ -13,13 +14,14 @@ namespace Gonggam.Rhythm
     [RequireComponent(typeof(VideoBackdrop))]
     public sealed class RhythmGameController : MonoBehaviour
     {
+        public const string InputOffsetPreferenceKey = "Gonggam.InputOffsetMs";
         [SerializeField] private SongChart song;
         [SerializeField] private SongChart[] songLibrary = Array.Empty<SongChart>();
         [SerializeField, Range(0, 1)] private float musicVolume = 0.7f;
         [Tooltip("Volume of successful note hits. Set to 0 to mute hit sounds.")]
         [SerializeField, Range(0, 1)] private float hitSoundVolume = 0.65f;
         [Tooltip("Positive values compensate for late input, in milliseconds.")]
-        [SerializeField, Range(-200, 200)] private float inputOffsetMs;
+        [SerializeField, Range(-TimingCalibration.MaxOffsetMs, TimingCalibration.MaxOffsetMs)] private float inputOffsetMs;
         [Tooltip("Minimum time for loading between screens. Zero disables decorative menu transitions.")]
         [SerializeField, Range(0, 2)] private float sceneTransitionSeconds = 0.45f;
         private readonly Key[] keys = { Key.D, Key.F, Key.Space, Key.J, Key.K };
@@ -37,10 +39,15 @@ namespace Gonggam.Rhythm
         private bool configured;
         private UnityEngine.Video.VideoClip defaultBackground;
         private Coroutine pendingStart;
-        private InputAction touchPress;
-        private readonly Dictionary<TouchControl, int> heldTouches = new Dictionary<TouchControl, int>();
+        private PlayState settingsReturnState = PlayState.Title;
+        private InputAction touchInput;
+        private readonly struct TouchContact
+        {
+            public readonly int TouchId, Pointer;
+            public TouchContact(int touchId, int pointer) { TouchId = touchId; Pointer = pointer; }
+        }
+        private readonly Dictionary<TouchControl, TouchContact> heldTouches = new Dictionary<TouchControl, TouchContact>();
         private int nextTouchPointer = 1;
-        private InputAction touchPosition;
         private int? centerCharacterPointer;
         private float centerGrabX, centerGrabPosition;
         // x = reference grab X, y = initial lane position, z = lane width at grab height.
@@ -55,6 +62,7 @@ namespace Gonggam.Rhythm
         public int SelectedBestScore => string.IsNullOrEmpty(bestKey) ? 0 : PlayerPrefs.GetInt(bestKey, 0);
         public float MusicVolume => musicVolume;
         public float HitSoundVolume => hitSoundVolume;
+        public float InputOffsetMs => inputOffsetMs;
         public UnityEngine.Video.VideoClip MenuBackgroundClip => menus?.BackgroundClip;
         public SongChart SongAt(int index) => index >= 0 && index < songLibrary.Length ? songLibrary[index] : null;
 
@@ -68,6 +76,7 @@ namespace Gonggam.Rhythm
             source = gameObject.AddComponent<AudioSource>();
             musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat("Gonggam.MusicVolume", musicVolume));
             hitSoundVolume = Mathf.Clamp01(PlayerPrefs.GetFloat("Gonggam.HitSoundVolume", hitSoundVolume));
+            inputOffsetMs = TimingCalibration.ClampOffset(PlayerPrefs.GetFloat(InputOffsetPreferenceKey, inputOffsetMs));
             source.playOnAwake = false;
             source.volume = musicVolume;
             source.spatialBlend = 0;
@@ -92,17 +101,16 @@ namespace Gonggam.Rhythm
                 menus.ShowTitle();
             }
             // Each finger reaches gameplay independently of transparent UI graphics and UI update order.
-            touchPress = new InputAction("Rhythm lane touch", InputActionType.PassThrough, "<Touchscreen>/touch*/press");
-            touchPress.performed += OnTouchPress;
-            touchPosition = new InputAction("Rhythm hold movement", InputActionType.PassThrough, "<Touchscreen>/touch*/position");
-            touchPosition.performed += OnTouchPosition;
+            // Observe the whole contact, including identity and phase. Separate press/position
+            // actions can miss a new finger reusing a still-pressed slot at the same position.
+            touchInput = new InputAction("Rhythm contacts", InputActionType.PassThrough, "<Touchscreen>/touch*");
+            touchInput.performed += OnTouchChanged;
         }
 
         private void OnEnable()
         {
             menus?.Suspend(false);
-            touchPress?.Enable();
-            touchPosition?.Enable();
+            touchInput?.Enable();
         }
 
         private void OnDisable()
@@ -114,39 +122,51 @@ namespace Gonggam.Rhythm
                 State = PlayState.Ready;
                 menus?.ShowSelection();
             }
-            touchPress?.Disable();
-            touchPosition?.Disable();
+            touchInput?.Disable();
             heldTouches.Clear();
             sideGestureGrabs.Clear();
             hitSounds?.Stop();
             menus?.Suspend(true);
         }
 
-        private void OnTouchPress(InputAction.CallbackContext context)
+        private void OnTouchChanged(InputAction.CallbackContext context)
         {
-            if (!(context.control.parent is TouchControl touch)) return;
-            if (context.ReadValue<float>() < 0.5f)
+            if (!(context.control is TouchControl touch)) return;
+            TouchState state = context.ReadValue<TouchState>();
+            bool tracked = heldTouches.TryGetValue(touch, out TouchContact contact);
+            if (tracked && contact.TouchId != state.touchId)
             {
-                if (heldTouches.TryGetValue(touch, out int pointer))
+                // Slots are reusable; ownership belongs to a touch identity, not its array index.
+                EndPointer(contact.Pointer);
+                heldTouches.Remove(touch);
+                tracked = false;
+            }
+            if (!state.isInProgress)
+            {
+                if (tracked)
                 {
-                    if (touch.phase.ReadValue() != UnityEngine.InputSystem.TouchPhase.Canceled)
-                        MovePointer(pointer, touch.position.ReadValue());
-                    EndPointer(pointer);
+                    if (state.phase == UnityEngine.InputSystem.TouchPhase.Ended)
+                        MovePointer(contact.Pointer, state.position);
+                    EndPointer(contact.Pointer);
                 }
                 heldTouches.Remove(touch);
                 return;
             }
-            if (heldTouches.ContainsKey(touch) || touch.phase.ReadValue() != UnityEngine.InputSystem.TouchPhase.Began) return;
+            if (tracked)
+            {
+                if (state.phase != UnityEngine.InputSystem.TouchPhase.Began)
+                    MovePointer(contact.Pointer, state.position);
+                return;
+            }
+            if (state.phase != UnityEngine.InputSystem.TouchPhase.Began) return;
+            if (State == PlayState.Title)
+            {
+                ContinueFromTitle(state.position);
+                return;
+            }
             int id = nextTouchPointer++;
-            heldTouches.Add(touch, id);
-            BeginPointer(id, touch.position.ReadValue());
-        }
-
-        private void OnTouchPosition(InputAction.CallbackContext context)
-        {
-            if (context.control.parent is TouchControl touch && touch.phase.ReadValue() != UnityEngine.InputSystem.TouchPhase.Canceled &&
-                heldTouches.TryGetValue(touch, out int pointer))
-                MovePointer(pointer, touch.position.ReadValue());
+            heldTouches.Add(touch, new TouchContact(state.touchId, id));
+            BeginPointer(id, state.position);
         }
 
         private double InputTime => SongTime - inputOffsetMs / 1000.0;
@@ -326,6 +346,7 @@ namespace Gonggam.Rhythm
             IsTransitioning = false;
             transition?.Hide();
             menus?.SetPageVisible(true);
+            menus?.CancelTitleExit();
         }
 
         private void BeginPlayback()
@@ -377,10 +398,35 @@ namespace Gonggam.Rhythm
             }, () => menus.BackgroundReady);
         }
 
+        public void ContinueFromTitle(Vector2 screenPoint)
+        {
+            if (!isActiveAndEnabled || State != PlayState.Title || IsTransitioning) return;
+            IsTransitioning = true;
+            menus.PlayTitleExit(screenPoint);
+            pendingStart = StartCoroutine(WaitForTitleExit());
+        }
+
+        private IEnumerator WaitForTitleExit()
+        {
+            // The menu's unscaled clock pauses on focus loss, so the response is never skipped.
+            while (!menus.TitleExitComplete) yield return null;
+            pendingStart = null;
+            IsTransitioning = false;
+            ReturnToSelection();
+        }
+
         public void ShowSettings()
         {
-            if (State != PlayState.Title || IsTransitioning) return;
+            if ((State != PlayState.Title && State != PlayState.Ready) || IsTransitioning) return;
+            settingsReturnState = State;
             BeginTransition("설정", () => { State = PlayState.Settings; menus.ShowSettings(); }, () => menus.BackgroundReady);
+        }
+
+        public void CloseSettings()
+        {
+            if (State != PlayState.Settings || IsTransitioning) return;
+            if (settingsReturnState == PlayState.Ready) ReturnToSelection();
+            else ReturnToTitle();
         }
 
         public void SetMusicVolume(float value)
@@ -396,6 +442,15 @@ namespace Gonggam.Rhythm
             hitSoundVolume = Mathf.Clamp01(value);
             if (hitSoundVolume == 0) hitSounds.Stop();
             PlayerPrefs.SetFloat("Gonggam.HitSoundVolume", hitSoundVolume);
+        }
+
+        public void SetInputOffsetMs(float value)
+        {
+            // Changing the clock under an active hold would invalidate its samples.
+            if (State == PlayState.Playing || State == PlayState.Paused || State == PlayState.Loading) return;
+            inputOffsetMs = TimingCalibration.ClampOffset(value);
+            PlayerPrefs.SetFloat(InputOffsetPreferenceKey, inputOffsetMs);
+            PlayerPrefs.Save();
         }
 
         public void ReturnToSelection()
@@ -426,6 +481,15 @@ namespace Gonggam.Rhythm
                 if (State == PlayState.Loading && keyboard != null && keyboard.escapeKey.wasPressedThisFrame) ReturnToSelection();
                 return;
             }
+            if (State == PlayState.Title)
+            {
+                Mouse mouse = Mouse.current;
+                if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+                    ContinueFromTitle(mouse.position.ReadValue());
+                else if (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame))
+                    ContinueFromTitle(new Vector2(Screen.width * .5f, Screen.height * .35f));
+                return;
+            }
             if (keyboard != null && State == PlayState.Ready)
             {
                 if (keyboard.leftArrowKey.wasPressedThisFrame) ChangeSong(-1);
@@ -433,14 +497,14 @@ namespace Gonggam.Rhythm
             }
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
             {
-                if (State == PlayState.Ready || State == PlayState.Settings) ReturnToTitle();
+                if (State == PlayState.Ready) ReturnToTitle();
+                else if (State == PlayState.Settings) CloseSettings();
                 else if (State == PlayState.Loading || State == PlayState.Results) ReturnToSelection();
                 else TogglePause();
             }
             if (keyboard != null && keyboard.enterKey.wasPressedThisFrame)
             {
-                if (State == PlayState.Title) ReturnToSelection();
-                else if (State == PlayState.Settings) ReturnToTitle();
+                if (State == PlayState.Settings) CloseSettings();
                 else if (State == PlayState.Paused) ResumeSong();
                 else if (State == PlayState.Ready || State == PlayState.Results) StartSong();
             }
@@ -470,7 +534,7 @@ namespace Gonggam.Rhythm
                 }
                 double time = SongTime;
                 foreach (var contact in heldTouches)
-                    if (contact.Key.press.isPressed) MovePointer(contact.Value, contact.Key.position.ReadValue());
+                    if (contact.Key.press.isPressed) MovePointer(contact.Value.Pointer, contact.Key.position.ReadValue());
                 if (centerCharacterPointer.HasValue)
                     Session?.SustainSpecial(centerCharacterPointer.Value, CenterControlPosition, InputTime);
                 else
@@ -507,8 +571,13 @@ namespace Gonggam.Rhythm
             view.Tick(State == PlayState.Playing);
         }
 
-        private void RefreshLayout() => view?.RefreshLayout();
-        private void RenderNotes(double time) => view.RenderNotes(Session, time, approach);
+        private void RefreshLayout()
+        {
+            view?.RefreshLayout();
+            menus?.RefreshLayout();
+            transition?.RefreshLayout();
+        }
+        private void RenderNotes(double time) => view.RenderNotes(Session, time - inputOffsetMs / 1000.0, approach);
 
         public void TogglePause()
         {
@@ -569,10 +638,10 @@ namespace Gonggam.Rhythm
         private void OnApplicationFocus(bool focused) { if (!focused) PauseSong(); menus?.Suspend(!focused); }
         private void OnDestroy()
         {
-            touchPress?.Dispose();
-            touchPosition?.Dispose();
+            touchInput?.Dispose();
             hitSounds?.Dispose();
             menus?.Dispose();
+            transition?.Dispose();
             view?.Dispose();
             if (generatedClip != null) Destroy(generatedClip);
         }

@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace Gonggam.Rhythm
 {
     /// <summary>A blocking loading layer shared by screen changes, independent of either video player.</summary>
-    public sealed class SceneTransitionView
+    public sealed class SceneTransitionView : System.IDisposable
     {
         private readonly RectTransform root, safeArea, referenceSafeArea, indicator;
         private readonly Text destination;
@@ -22,8 +22,7 @@ namespace Gonggam.Rhythm
             fill.color = new Color(0.015f, 0.015f, 0.02f, 0.65f);
             safeArea = Stretch("Safe Area", root);
             var content = Stretch("Content", safeArea);
-            content.anchorMin = content.anchorMax = new Vector2(0.5f, 0.5f);
-            content.sizeDelta = new Vector2(1672, 941);
+            ResponsiveUi.Fill(content);
             Font font = Resources.Load<Font>("Rhythm/Fonts/NanumGothic-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             Label(content, font, "Eyebrow", "GONGGAM", new Rect(336, 245, 1000, 45), 25);
             destination = Label(content, font, "Destination", "", new Rect(236, 325, 1200, 92), 56);
@@ -42,7 +41,9 @@ namespace Gonggam.Rhythm
             {
                 characters = new MenuCharacterView(content, characterTexture,
                     new Rect(486, 696, 700, 233), MenuCharacterMood.Loading);
+                ResponsiveUi.Pin(characters.Root, new Rect(486, 696, 700, 233), ResponsiveUi.BottomCenter);
             }
+            Canvas.preWillRenderCanvases += RefreshLayout;
             root.gameObject.SetActive(false);
         }
 
@@ -61,13 +62,19 @@ namespace Gonggam.Rhythm
         {
             if (!root.gameObject.activeSelf) return;
             root.SetAsLastSibling();
-            safeArea.anchorMin = referenceSafeArea.anchorMin;
-            safeArea.anchorMax = referenceSafeArea.anchorMax;
-            indicator.anchoredPosition = new Vector2(536 + Mathf.PingPong((Time.unscaledTime - started) * 360, 440), -535);
+            RefreshLayout();
+            ResponsiveUi.Pin(indicator, new Rect(536 + Mathf.PingPong((Time.unscaledTime - started) * 360, 440), 535, 160, 7), ResponsiveUi.Center);
             characters?.SetElapsedTime(Time.unscaledTime - started);
         }
 
         public void Hide() => root.gameObject.SetActive(false);
+
+        public void Dispose() => Canvas.preWillRenderCanvases -= RefreshLayout;
+
+        public void RefreshLayout()
+        {
+            if (root != null) ResponsiveUi.MirrorSafeArea(safeArea, referenceSafeArea);
+        }
 
         private static Text Label(Transform parent, Font font, string name, string text, Rect bounds, int size)
         {
@@ -97,9 +104,7 @@ namespace Gonggam.Rhythm
         private static RectTransform At(string name, Transform parent, Rect bounds)
         {
             var rect = Stretch(name, parent);
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
-            rect.anchoredPosition = new Vector2(bounds.x, -bounds.y);
-            rect.sizeDelta = bounds.size;
+            ResponsiveUi.Pin(rect, bounds, ResponsiveUi.Center);
             return rect;
         }
     }

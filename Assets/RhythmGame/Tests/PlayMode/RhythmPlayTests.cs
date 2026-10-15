@@ -127,6 +127,16 @@ namespace Gonggam.Rhythm.Tests
             Assert.That(root.GetComponent<AudioSource>().isPlaying, Is.False);
         }
 
+        private Vector2 CenterCharacterReferencePoint(float x, float y)
+        {
+            Canvas.ForceUpdateCanvases();
+            var content = (RectTransform)root.transform.Find("Rhythm Canvas/Safe Area/Content");
+            var body = (RectTransform)content.Find("Animated characters/Character 3");
+            Vector2 local = new Vector2(Mathf.Lerp(body.rect.xMin, body.rect.xMax, x),
+                Mathf.Lerp(body.rect.yMin, body.rect.yMax, y));
+            return PerspectiveLaneGeometry.LocalToReference(content.InverseTransformPoint(body.TransformPoint(local)), content.rect);
+        }
+
         private Vector2 ReferenceScreenPoint(Vector2 referencePoint)
         {
             var rect = (RectTransform)root.transform.Find("Rhythm Canvas/Safe Area/Content");
@@ -505,8 +515,8 @@ namespace Gonggam.Rhythm.Tests
             Assert.That(content.Find("Score").GetComponent<Text>().text, Is.EqualTo(game.Session.Score.ToString("N0")));
             Assert.That(content.Find("Combo").GetComponent<Text>().text, Does.Contain("1"));
             var rect = (RectTransform)content;
-            Assert.That(rect.rect.width / rect.rect.height, Is.EqualTo(1672f / 941f).Within(0.001f),
-                "The complete reference composition must retain its aspect ratio.");
+            Assert.That(rect.rect.size, Is.EqualTo(((RectTransform)rect.parent).rect.size),
+                "The playfield must use the complete safe area instead of a fixed 16:9 box.");
             yield return null;
         }
 
@@ -532,6 +542,8 @@ namespace Gonggam.Rhythm.Tests
             var touchscreen = InputSystem.AddDevice<Touchscreen>();
             try
             {
+                // Exercise simultaneous left/right input independently of demo arrangement changes.
+                UseChart(new ChartNote(1, 13.5f), new ChartNote(3, 13.5f));
                 game.StartSong();
                 // Let textures and the first UI mesh upload before measuring input timing.
                 yield return null;
@@ -1332,11 +1344,12 @@ namespace Gonggam.Rhythm.Tests
                 game.StartSong();
                 yield return null;
                 Canvas.ForceUpdateCanvases();
-                float grabX = PerspectiveLaneGeometry.CenterX(2, 885) + 40;
+                Vector2 head = CenterCharacterReferencePoint(.75f, .88f);
+                float grabX = head.x;
                 SetSongTime(1.5);
-                QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Began, ReferenceScreenPoint(new Vector2(grabX, 710)));
+                QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Began, ReferenceScreenPoint(head));
                 InputSystem.Update();
-                Assert.That(game.IsCenterCharacterHeld, Is.True, "The head above C is part of the character.");
+                Assert.That(game.IsCenterCharacterHeld, Is.True, "The rendered head must be grabbable at every aspect ratio.");
                 Assert.That(game.CenterControlPosition, Is.EqualTo(2), "Grabbing the edge must not make the body jump.");
                 Assert.That(game.Session.JudgedNotes, Is.Zero);
                 for (int step = 0; step <= 120; step++)
@@ -1388,7 +1401,7 @@ namespace Gonggam.Rhythm.Tests
                 SetSongTime(1);
                 game.BeginPointer(99, ReferenceScreenPoint(new Vector2(x, 400)));
                 Assert.That(game.IsCenterCharacterHeld, Is.False, "The road itself is not the character.");
-                Vector2 grab = ReferenceScreenPoint(new Vector2(x, 710));
+                Vector2 grab = ReferenceScreenPoint(CenterCharacterReferencePoint(.5f, .88f));
                 QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Began, grab);
                 InputSystem.Update();
                 Assert.That(game.IsCenterCharacterHeld, Is.True);

@@ -73,7 +73,11 @@ namespace Gonggam.Rhythm.Tests
             Assert.That(game.State, Is.EqualTo(PlayState.Title));
             var menuRoot = root.transform.Find("Rhythm Canvas/Video-first menu");
             var ambient = menuRoot.GetComponent<VideoBackdrop>();
-            Assert.That(ambient.Clip, Is.EqualTo(songs[0].backgroundVideo).Or.EqualTo(songs[1].backgroundVideo));
+            Assert.That(menuRoot.GetComponentInChildren<TitleStageView>(), Is.Not.Null);
+            Assert.That(menuRoot.GetComponent<AudioSource>().isPlaying, Is.False);
+            Capture("stage-title.png");
+            game.ReturnToSelection();
+            Assert.That(ambient.Clip, Is.SameAs(songs[0].backgroundVideo));
             yield return WaitForMenuVideo(ambient, ambient.Clip);
             var ambientPlayer = menuRoot.GetComponentInChildren<VideoPlayer>();
             var ambientAudio = menuRoot.GetComponent<AudioSource>();
@@ -88,8 +92,6 @@ namespace Gonggam.Rhythm.Tests
                 Assert.That(surface.canvasRenderer, Is.Not.Null, surface.name + " must have a renderer.");
                 Assert.That(surface.canvasRenderer.GetMesh().vertexCount, Is.GreaterThan(0), surface.name + " must render over bright video.");
             }
-            var firstBackground = ambient.Clip;
-            Capture("video-first-title.png");
             var firstMusic = ambientAudio.clip;
             float beforeSettings = ambientAudio.time;
             double settingsOpened = AudioSettings.dspTime;
@@ -103,9 +105,6 @@ namespace Gonggam.Rhythm.Tests
                 "Opening settings must continue the current highlight without restarting it.");
             Capture("video-first-settings.png");
             MenuButton("Back").onClick.Invoke();
-            Assert.That(game.State, Is.EqualTo(PlayState.Title));
-            Assert.That(ambient.Clip, Is.Not.SameAs(firstBackground));
-            MenuButton("Primary").onClick.Invoke();
             Assert.That(game.State, Is.EqualTo(PlayState.Ready));
             var menu = root.transform.Find("Rhythm Canvas/Safe Area/Content/Menu overlay");
             yield return WaitForMenuVideo(ambient, songs[0].backgroundVideo);
@@ -222,7 +221,14 @@ namespace Gonggam.Rhythm.Tests
                 yield return null;
                 Assert.That(game.State, Is.EqualTo(PlayState.Results));
                 Assert.That(root.transform.Find("Rhythm Canvas/Video-first menu").gameObject.activeSelf, Is.True);
-                yield return WaitForMenuVideo(ambient, ambient.Clip);
+                Assert.That(game.SelectedSong, Is.SameAs(songs[index]));
+                yield return WaitForMenuVideo(ambient, songs[index].backgroundVideo);
+                Assert.That(ambientAudio.clip, Is.SameAs(songs[index].music),
+                    "Results must replay the finished song, not another menu track.");
+                var resultsPage = menuRoot.Find("Safe Area/Content/Page");
+                Assert.That(resultsPage.Find("Title").GetComponent<Text>().text, Is.EqualTo(songs[index].title));
+                Assert.That(resultsPage.Find("Background credit").GetComponent<Text>().text,
+                    Is.EqualTo("지금 재생 중  ·  " + songs[index].artist + " — " + songs[index].title));
                 Assert.That(ambientPlayer.isPlaying, Is.True);
                 Capture("video-first-results-" + index + ".png");
                 Assert.That(menu.Find("Title").GetComponent<Text>().text,
@@ -414,6 +420,7 @@ namespace Gonggam.Rhythm.Tests
             typeof(RhythmGameController).GetField("songLibrary", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(game, new[] { song });
             root.SetActive(true);
             typeof(RhythmGameController).GetField("sceneTransitionSeconds", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(game, 0f);
+            game.ReturnToSelection();
         }
 
         private IEnumerator WaitForMenuAudio(SongChart expected, double expectedStart, double startTolerance = 2)

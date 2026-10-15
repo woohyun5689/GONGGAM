@@ -64,10 +64,10 @@ namespace Gonggam.Rhythm
                 bounds = new Rect(PerspectiveLaneGeometry.CenterX(lane, 885) - width * 0.5f, bounds.y, width, bounds.height);
                 var rect = new GameObject("Character " + (lane + 1), typeof(RectTransform)).GetComponent<RectTransform>();
                 rect.SetParent(Root, false);
-                rect.anchorMin = new Vector2(bounds.xMin / 1672f, 1 - bounds.yMax / 941f);
-                rect.anchorMax = new Vector2(bounds.xMax / 1672f, 1 - bounds.yMin / 941f);
-                rect.offsetMin = rect.offsetMax = Vector2.zero;
                 rect.pivot = new Vector2(0.5f, 0);
+                rect.anchorMin = rect.anchorMax = new Vector2(bounds.center.x / 1672, 1 - bounds.yMax / 941);
+                rect.anchoredPosition = Vector2.zero;
+                rect.sizeDelta = bounds.size;
                 var graphic = rect.gameObject.AddComponent<CharacterArtworkGraphic>();
                 graphic.Texture = texture;
                 graphic.SourceRect = new Rect(source.x / 2172f * texture.width,
@@ -101,8 +101,11 @@ namespace Gonggam.Rhythm
             get
             {
                 RectTransform rect = graphics[2].rectTransform;
-                return Rect.MinMaxRect(rect.anchorMin.x * 1672 - 8, (1 - rect.anchorMax.y) * 941 - 8,
-                    rect.anchorMax.x * 1672 + 8, (1 - rect.anchorMin.y) * 941 + 8);
+                Vector2 min = PerspectiveLaneGeometry.LocalToReference(
+                    Root.InverseTransformPoint(rect.TransformPoint(rect.rect.min)), Root.rect);
+                Vector2 max = PerspectiveLaneGeometry.LocalToReference(
+                    Root.InverseTransformPoint(rect.TransformPoint(rect.rect.max)), Root.rect);
+                return Rect.MinMaxRect(min.x - 8, max.y - 8, max.x + 8, min.y + 8);
             }
         }
 

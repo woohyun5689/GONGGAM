@@ -50,12 +50,12 @@ public static class AndroidApkBuild
 
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outputPath)));
         PlayerSettings.productName = $"Gonggam {version}";
-        // Fix the launch activity's orientation before Unity or its splash screen starts.
-        // Auto Rotation follows the device settings and can launch in portrait.
-        PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+        // Generate sensorLandscape for the launch activity, including the splash screen.
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+        PlayerSettings.Android.autoRotationBehavior = AndroidAutoRotationBehavior.Sensor;
         PlayerSettings.allowedAutorotateToPortrait = false;
         PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
-        PlayerSettings.allowedAutorotateToLandscapeRight = false;
+        PlayerSettings.allowedAutorotateToLandscapeRight = true;
         PlayerSettings.allowedAutorotateToLandscapeLeft = true;
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.gonggam.rhythm");
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);

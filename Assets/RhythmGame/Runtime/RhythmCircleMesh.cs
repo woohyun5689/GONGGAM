@@ -14,7 +14,7 @@ namespace Gonggam.Rhythm
             for (int i = 0; i <= segments; i++)
             {
                 float angle = i * Mathf.PI * 2 / segments;
-                Add(mesh, rect, center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius, tint);
+                AddOffset(mesh, rect, center, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius, tint);
                 if (i > 0) mesh.AddTriangle(start, start + i, start + i + 1);
             }
         }
@@ -29,8 +29,8 @@ namespace Gonggam.Rhythm
             {
                 float angle = i * Mathf.PI * 2 / segments;
                 Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-                Add(mesh, rect, center + direction * radius, tint);
-                Add(mesh, rect, center + direction * inner, tint);
+                AddOffset(mesh, rect, center, direction * radius, tint);
+                AddOffset(mesh, rect, center, direction * inner, tint);
                 if (i == 0) continue;
                 int index = start + i * 2;
                 mesh.AddTriangle(index - 2, index, index + 1);
@@ -40,5 +40,12 @@ namespace Gonggam.Rhythm
 
         private static void Add(VertexHelper mesh, Rect rect, Vector2 point, Color tint) =>
             mesh.AddVert(PerspectiveLaneGeometry.ReferenceToLocal(point, rect), tint, Vector2.zero);
+
+        private static void AddOffset(VertexHelper mesh, Rect rect, Vector2 center, Vector2 offset, Color tint)
+        {
+            float scale = Mathf.Min(rect.width / 1672, rect.height / 941);
+            Vector2 local = PerspectiveLaneGeometry.ReferenceToLocal(center, rect);
+            mesh.AddVert(local + new Vector2(offset.x, -offset.y) * scale, tint, Vector2.zero);
+        }
     }
 }

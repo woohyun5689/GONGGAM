@@ -1,5 +1,11 @@
 # 첨부 플레이 화면 에셋
 
+## 승인된 무대 커튼 타이틀 — 2026-10-15
+
+사용자가 선택해 다시 첨부한 `codex-clipboard-cb99d14d-b2da-4f87-bfd7-4570be202cf7.png`를 `Resources/Rhythm/Menu/StageTitle.png`에 수정 없이 복사했습니다. 1672×941 PNG이며 SHA256은 `6B0EB31A321D5BC02FF97315F7CF174922112225BA768C028DB6FA844B4347B7`입니다. NPOT 크기 변환·밉맵·텍스처 압축 없이 가져옵니다. 기존 후보와 첨부 원본은 보존합니다.
+
+이미지 안의 로고·캐릭터·커튼·안내 문구는 그대로 유지합니다. `TitleStage.shader`가 로고의 밝은 크림색 부분에만 약 7.5초 주기의 광택을 더하고, 하단의 흰 안내 글자를 약 3초 주기로 밝기 변화시킵니다. `TitleStageEffectsGraphic`이 별도 투명 UI 메시로 조명·42개 금빛 입자·입력 위치의 원형 파동을 그립니다. 래스터 이미지를 다시 생성하거나 캐릭터 외형을 교체하지 않았습니다. 화면 전체 입력은 실제 컨트롤러의 노래 선택 전환에 연결합니다.
+
 - `Resources/Rhythm/GameplayReference.png`: 사용자 첨부 원본의 수정 없는 복사본. SHA256 `3DA97CFD888B412F499C0985ACB41206B22A592C6F2CAE4646619CE80765C951`.
 - `Resources/Rhythm/GameplayClean.png`: 내장 `image_gen` 편집 도구로 공연장 배경을 검정으로 바꾸고 예시 노트·판정·점수 숫자를 제거한 정리 레이어.
 
