@@ -1,7 +1,7 @@
 {
   "song": "MarinoImSorryMom",
   "draft": true,
-  "chart_version": 8,
+  "chart_version": 9,
   "special_paths": [
     {
       "chainId": 23,
@@ -271,12 +271,18 @@
         {
           "lane": 4,
           "time": 2.035356,
-          "chainId": 1
+          "chainId": 1,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 4,
           "time": 2.542585,
-          "chainId": 1
+          "chainId": 1,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -311,12 +317,18 @@
         {
           "lane": 1,
           "time": 6.040798,
-          "chainId": 2
+          "chainId": 2,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 1,
           "time": 6.548027,
-          "chainId": 2
+          "chainId": 2,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -351,12 +363,18 @@
         {
           "lane": 1,
           "time": 8.043519,
-          "chainId": 3
+          "chainId": 3,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 1,
           "time": 8.602993,
-          "chainId": 3
+          "chainId": 3,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -391,12 +409,18 @@
         {
           "lane": 1,
           "time": 10.040435,
-          "chainId": 4
+          "chainId": 4,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 1,
           "time": 10.541859,
-          "chainId": 4
+          "chainId": 4,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -431,12 +455,18 @@
         {
           "lane": 1,
           "time": 19.043973,
-          "chainId": 6
+          "chainId": 6,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 1,
           "time": 19.574422,
-          "chainId": 6
+          "chainId": 6,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -471,12 +501,18 @@
         {
           "lane": 3,
           "time": 23.04361,
-          "chainId": 7
+          "chainId": 7,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 3,
           "time": 23.579864,
-          "chainId": 7
+          "chainId": 7,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -511,12 +547,18 @@
         {
           "lane": 0,
           "time": 27.043247,
-          "chainId": 8
+          "chainId": 8,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 0,
           "time": 27.573696,
-          "chainId": 8
+          "chainId": 8,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -551,12 +593,18 @@
         {
           "lane": 1,
           "time": 35.042522,
-          "chainId": 9
+          "chainId": 9,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 1,
           "time": 35.549751,
-          "chainId": 9
+          "chainId": 9,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -591,12 +639,18 @@
         {
           "lane": 0,
           "time": 49.049959,
-          "chainId": 13
+          "chainId": 13,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 0,
           "time": 49.562993,
-          "chainId": 13
+          "chainId": 13,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -631,12 +685,18 @@
         {
           "lane": 4,
           "time": 51.05268,
-          "chainId": 14
+          "chainId": 14,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 4,
           "time": 51.559909,
-          "chainId": 14
+          "chainId": 14,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -671,12 +731,18 @@
         {
           "lane": 0,
           "time": 54.274449,
-          "chainId": 15
+          "chainId": 15,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 0,
           "time": 54.833923,
-          "chainId": 15
+          "chainId": 15,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -711,12 +777,18 @@
         {
           "lane": 0,
           "time": 56.039166,
-          "chainId": 16
+          "chainId": 16,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 0,
           "time": 56.5522,
-          "chainId": 16
+          "chainId": 16,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -751,12 +823,18 @@
         {
           "lane": 4,
           "time": 59.05776,
-          "chainId": 17
+          "chainId": 17,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 4,
           "time": 59.547574,
-          "chainId": 17
+          "chainId": 17,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -791,12 +869,18 @@
         {
           "lane": 1,
           "time": 75.056308,
-          "chainId": 19
+          "chainId": 19,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 1,
           "time": 75.592562,
-          "chainId": 19
+          "chainId": 19,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -831,12 +915,18 @@
         {
           "lane": 3,
           "time": 79.050141,
-          "chainId": 20
+          "chainId": 20,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 3,
           "time": 79.574785,
-          "chainId": 20
+          "chainId": 20,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -871,12 +961,18 @@
         {
           "lane": 4,
           "time": 85.569143,
-          "chainId": 21
+          "chainId": 21,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 4,
           "time": 86.064762,
-          "chainId": 21
+          "chainId": 21,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -911,12 +1007,18 @@
         {
           "lane": 1,
           "time": 100.04098,
-          "chainId": 22
+          "chainId": 22,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 1,
           "time": 100.554014,
-          "chainId": 22
+          "chainId": 22,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -981,20 +1083,20 @@
     "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-bass-tab-s5603244",
     "https://www.cifraclub.com.br/marino/im-sorry-mom/"
   ],
-  "note_count": 427,
+  "note_count": 422,
   "special_path_count": 21,
   "hold_path_count": 38,
   "lane_counts": [
     102,
-    84,
+    81,
     91,
-    72,
-    78
+    71,
+    77
   ],
   "first_note_seconds": 1.541932,
   "last_note_seconds": 107.293723,
   "median_grid_error_ms": 4.99,
-  "notes_sha256": "a12653da596fa8e84254624f0487b80c4c02aedf6ed9571318f4093c9ce2bb70",
+  "notes_sha256": "c2a54df0a689d0d37696165af8a7da09c59a5058951c846052baddb2cc6afbe0",
   "events": [
     {
       "time": 1.541932,
@@ -7868,6 +7970,66 @@
     }
   ],
   "flick_note_count": 21,
-  "song_id": "marino-im-sorry-mom-normal-v8-flicks",
-  "side_gesture_basis": "Flicks replace isolated side attacks outside hold/centre intervals. Side holds remain ordinary holds. All note times and centre traces are preserved."
+  "song_id": "marino-im-sorry-mom-normal-v9-two-thumbs",
+  "side_gesture_basis": "Flicks replace isolated side attacks outside hold/centre intervals. Side holds remain ordinary holds. All note times and centre traces are preserved.",
+  "two_thumb_arrangement": {
+    "same_hand_conflicts": 0,
+    "minimum_hand_gap_seconds": 0.18937,
+    "required_hand_gap_seconds": 0.18,
+    "required_same_lane_gap_seconds": 0.3,
+    "moved_note_count": 1,
+    "removed_note_count": 5,
+    "lane_changes": [
+      {
+        "time": 94.038621,
+        "from_lane": 1,
+        "to_lane": 4,
+        "chainId": 0,
+        "gesture": 0
+      }
+    ],
+    "removed_notes": [
+      {
+        "lane": 4,
+        "time": 30.044426,
+        "chainId": 0,
+        "special": 0,
+        "offset": 0.0,
+        "gesture": 0
+      },
+      {
+        "lane": 1,
+        "time": 39.047964,
+        "chainId": 0,
+        "special": 0,
+        "offset": 0.0,
+        "gesture": 0
+      },
+      {
+        "lane": 3,
+        "time": 48.039891,
+        "chainId": 0,
+        "special": 0,
+        "offset": 0.0,
+        "gesture": 0
+      },
+      {
+        "lane": 1,
+        "time": 51.946649,
+        "chainId": 0,
+        "special": 0,
+        "offset": 0.0,
+        "gesture": 0
+      },
+      {
+        "lane": 4,
+        "time": 94.038621,
+        "chainId": 0,
+        "special": 0,
+        "offset": 0.0,
+        "gesture": 0
+      }
+    ],
+    "previous_same_hand_conflicts": 5
+  }
 }

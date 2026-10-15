@@ -1,7 +1,7 @@
 {
   "song": "TakPppp",
   "draft": true,
-  "chart_version": 8,
+  "chart_version": 9,
   "special_paths": [
     {
       "chainId": 20,
@@ -452,12 +452,18 @@
         {
           "lane": 1,
           "time": 1.634812,
-          "chainId": 1
+          "chainId": 1,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 1,
           "time": 2.263946,
-          "chainId": 1
+          "chainId": 1,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -492,12 +498,18 @@
         {
           "lane": 3,
           "time": 3.614313,
-          "chainId": 2
+          "chainId": 2,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 3,
           "time": 4.063492,
-          "chainId": 2
+          "chainId": 2,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -532,12 +544,18 @@
         {
           "lane": 0,
           "time": 8.745923,
-          "chainId": 3
+          "chainId": 3,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 0,
           "time": 9.160272,
-          "chainId": 3
+          "chainId": 3,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -572,12 +590,18 @@
         {
           "lane": 4,
           "time": 15.851229,
-          "chainId": 4
+          "chainId": 4,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 4,
           "time": 16.300408,
-          "chainId": 4
+          "chainId": 4,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -612,12 +636,18 @@
         {
           "lane": 0,
           "time": 33.21395,
-          "chainId": 5
+          "chainId": 5,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 0,
           "time": 33.634104,
-          "chainId": 5
+          "chainId": 5,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -652,12 +682,18 @@
         {
           "lane": 1,
           "time": 40.319256,
-          "chainId": 6
+          "chainId": 6,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 1,
           "time": 40.71619,
-          "chainId": 6
+          "chainId": 6,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -692,12 +728,18 @@
         {
           "lane": 0,
           "time": 46.838259,
-          "chainId": 7
+          "chainId": 7,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 0,
           "time": 47.310658,
-          "chainId": 7
+          "chainId": 7,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -732,12 +774,18 @@
         {
           "lane": 0,
           "time": 51.37776,
-          "chainId": 8
+          "chainId": 8,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 0,
           "time": 51.780499,
-          "chainId": 8
+          "chainId": 8,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -772,12 +820,18 @@
         {
           "lane": 0,
           "time": 56.11463,
-          "chainId": 9
+          "chainId": 9,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 0,
           "time": 56.656689,
-          "chainId": 9
+          "chainId": 9,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -812,12 +866,18 @@
         {
           "lane": 1,
           "time": 66.37785,
-          "chainId": 10
+          "chainId": 10,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 1,
           "time": 66.81542,
-          "chainId": 10
+          "chainId": 10,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -852,12 +912,18 @@
         {
           "lane": 4,
           "time": 69.535764,
-          "chainId": 11
+          "chainId": 11,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 4,
           "time": 69.984943,
-          "chainId": 11
+          "chainId": 11,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -892,12 +958,18 @@
         {
           "lane": 3,
           "time": 97.956989,
-          "chainId": 13
+          "chainId": 13,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 3,
           "time": 98.568707,
-          "chainId": 13
+          "chainId": 13,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -932,12 +1004,18 @@
         {
           "lane": 0,
           "time": 103.076989,
-          "chainId": 14
+          "chainId": 14,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 0,
           "time": 103.491338,
-          "chainId": 14
+          "chainId": 14,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -972,12 +1050,18 @@
         {
           "lane": 0,
           "time": 107.436535,
-          "chainId": 15
+          "chainId": 15,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 0,
           "time": 107.856689,
-          "chainId": 15
+          "chainId": 15,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -1012,12 +1096,18 @@
         {
           "lane": 3,
           "time": 123.214494,
-          "chainId": 16
+          "chainId": 16,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 3,
           "time": 123.669478,
-          "chainId": 16
+          "chainId": 16,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -1052,12 +1142,18 @@
         {
           "lane": 0,
           "time": 130.923519,
-          "chainId": 17
+          "chainId": 17,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 0,
           "time": 131.517823,
-          "chainId": 17
+          "chainId": 17,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -1092,12 +1188,18 @@
         {
           "lane": 1,
           "time": 138.214585,
-          "chainId": 18
+          "chainId": 18,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 1,
           "time": 138.623129,
-          "chainId": 18
+          "chainId": 18,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -1132,12 +1234,18 @@
         {
           "lane": 1,
           "time": 142.951456,
-          "chainId": 19
+          "chainId": 19,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         },
         {
           "lane": 1,
           "time": 143.37161,
-          "chainId": 19
+          "chainId": 19,
+          "special": 0,
+          "offset": 0.0,
+          "gesture": 0
         }
       ],
       "shape": "straight",
@@ -1201,12 +1309,12 @@
     "https://www.mymusic5.com/ko/u3danchou/322758",
     "https://drumtab.co.kr/shop/display/score_detail.php?num=127715"
   ],
-  "note_count": 758,
+  "note_count": 756,
   "special_path_count": 37,
   "hold_path_count": 55,
   "lane_counts": [
     169,
-    149,
+    147,
     160,
     138,
     142
@@ -1214,7 +1322,7 @@
   "first_note_seconds": 1.634812,
   "last_note_seconds": 152.63417,
   "median_grid_error_ms": 3.98,
-  "notes_sha256": "83deb3ff84782d86a298662336b628e598c17aa3c182b9e232c43429e4948023",
+  "notes_sha256": "0d80be9436d485c0293021b7c3ff0a36e50e98d4c88895459ebdf4e72c11d338",
   "events": [
     {
       "time": 1.634812,
@@ -13016,6 +13124,98 @@
     }
   ],
   "flick_note_count": 38,
-  "song_id": "tak-pppp-normal-v8-flicks",
-  "side_gesture_basis": "Flicks replace isolated side attacks outside hold/centre intervals. Side holds remain ordinary holds. All note times and centre traces are preserved."
+  "song_id": "tak-pppp-normal-v9-two-thumbs",
+  "side_gesture_basis": "Flicks replace isolated side attacks outside hold/centre intervals. Side holds remain ordinary holds. All note times and centre traces are preserved.",
+  "two_thumb_arrangement": {
+    "same_hand_conflicts": 0,
+    "minimum_hand_gap_seconds": 0.179954,
+    "required_hand_gap_seconds": 0.18,
+    "required_same_lane_gap_seconds": 0.3,
+    "moved_note_count": 9,
+    "removed_note_count": 2,
+    "lane_changes": [
+      {
+        "time": 3.213769,
+        "from_lane": 1,
+        "to_lane": 4,
+        "chainId": 0,
+        "gesture": 0
+      },
+      {
+        "time": 68.740481,
+        "from_lane": 0,
+        "to_lane": 4,
+        "chainId": 0,
+        "gesture": 0
+      },
+      {
+        "time": 84.53005,
+        "from_lane": 4,
+        "to_lane": 0,
+        "chainId": 0,
+        "gesture": 0
+      },
+      {
+        "time": 86.898485,
+        "from_lane": 1,
+        "to_lane": 3,
+        "chainId": 0,
+        "gesture": 0
+      },
+      {
+        "time": 90.845878,
+        "from_lane": 4,
+        "to_lane": 0,
+        "chainId": 0,
+        "gesture": 0
+      },
+      {
+        "time": 94.799075,
+        "from_lane": 3,
+        "to_lane": 1,
+        "chainId": 0,
+        "gesture": 0
+      },
+      {
+        "time": 96.174857,
+        "from_lane": 4,
+        "to_lane": 0,
+        "chainId": 0,
+        "gesture": 0
+      },
+      {
+        "time": 96.378032,
+        "from_lane": 0,
+        "to_lane": 4,
+        "chainId": 0,
+        "gesture": 0
+      },
+      {
+        "time": 99.530141,
+        "from_lane": 0,
+        "to_lane": 4,
+        "chainId": 0,
+        "gesture": 0
+      }
+    ],
+    "removed_notes": [
+      {
+        "lane": 4,
+        "time": 14.661206,
+        "chainId": 0,
+        "special": 0,
+        "offset": 0.0,
+        "gesture": 0
+      },
+      {
+        "lane": 1,
+        "time": 100.917533,
+        "chainId": 0,
+        "special": 0,
+        "offset": 0.0,
+        "gesture": 0
+      }
+    ],
+    "previous_same_hand_conflicts": 9
+  }
 }

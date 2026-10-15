@@ -27,12 +27,6 @@ namespace Gonggam.Rhythm
             // The broad centre is a continuous drag lane, so only its two edges are marked.
             Rail(mesh, 2, true, new Color(.86f, .8f, .59f));
             Rail(mesh, 3, true, new Color(.86f, .8f, .59f));
-            float left = PerspectiveLaneGeometry.BoundaryX(2, judgement);
-            float right = PerspectiveLaneGeometry.BoundaryX(3, judgement);
-            Line(mesh, new Vector2(left, judgement), new Vector2(right, judgement), 7,
-                new Color(.01f, .015f, .02f, .72f));
-            Line(mesh, new Vector2(left, judgement), new Vector2(right, judgement), 1.6f,
-                new Color(.86f, .8f, .59f, .8f));
         }
 
         private static Color Floor(float y)
@@ -61,17 +55,14 @@ namespace Gonggam.Rhythm
         private void Receiver(VertexHelper mesh, int lane, float y)
         {
             Vector2 center = new Vector2(PerspectiveLaneGeometry.CenterX(lane, y), y);
-            float radius = Mathf.Min(34, PerspectiveLaneGeometry.NoteWidth(lane, y, .2f));
-            Color tint = Color.Lerp(RhythmNoteGraphic.LaneColor(lane), Color.white, .58f);
+            float radius = PerspectiveLaneGeometry.NoteDiameter(lane, y) * .5f;
+            Color tint = Color.Lerp(RhythmNoteGraphic.LaneColor(lane), Color.white, .28f);
             tint.a = .95f;
-            for (int i = 0; i < 64; i++)
-            {
-                float a = i * Mathf.PI / 32, b = (i + 1) * Mathf.PI / 32;
-                Vector2 p = center + new Vector2(Mathf.Cos(a) * radius, Mathf.Sin(a) * 12);
-                Vector2 q = center + new Vector2(Mathf.Cos(b) * radius, Mathf.Sin(b) * 12);
-                Triangle(mesh, center, p, q, new Color(.015f, .02f, .03f, .7f));
-                Line(mesh, p, q, 2.5f, tint);
-            }
+            Rect rect = rectTransform.rect;
+            RhythmCircleMesh.Disc(mesh, rect, center, radius, new Color(.015f, .02f, .03f, .78f));
+            RhythmCircleMesh.Ring(mesh, rect, center, radius, 3, tint);
+            RhythmCircleMesh.Ring(mesh, rect, center, radius * .78f, 1.5f, new Color(tint.r, tint.g, tint.b, .32f));
+            RhythmCircleMesh.Disc(mesh, rect, center, 3, new Color(1, 1, 1, .6f), 16);
         }
 
         private static Vector2 Boundary(int index, float y) => new Vector2(PerspectiveLaneGeometry.BoundaryX(index, y), y);
@@ -81,13 +72,6 @@ namespace Gonggam.Rhythm
             Vector2 d = (b - a).normalized;
             Vector2 n = new Vector2(-d.y, d.x) * width * .5f;
             Quad(mesh, a - n, b - n, b + n, a + n, tint, tint);
-        }
-
-        private void Triangle(VertexHelper mesh, Vector2 a, Vector2 b, Vector2 c, Color tint)
-        {
-            int start = mesh.currentVertCount;
-            Add(mesh, a, tint); Add(mesh, b, tint); Add(mesh, c, tint);
-            mesh.AddTriangle(start, start + 1, start + 2);
         }
 
         private void Quad(VertexHelper mesh, Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color top, Color bottom)

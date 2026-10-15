@@ -72,25 +72,19 @@ namespace Gonggam.Rhythm
                 if (active && songTime >= start.time && songTime < end.time)
                 {
                     Vector2 p = Point(start, end, songTime);
-                    float width = Width(start, end, songTime, p.y);
-                    // The diamond stays on the judgement line as the player follows the path.
-                    Quad(mesh, p + Vector2.left * width * 0.64f, p + Vector2.up * 17,
-                        p + Vector2.right * width * 0.64f, p + Vector2.down * 17, WithAlpha(tint, 0.3f));
-                    Stroke(mesh, p + Vector2.left * width * 0.55f, p + Vector2.up * 10, 3, Color.white);
-                    Stroke(mesh, p + Vector2.up * 10, p + Vector2.right * width * 0.55f, 3, Color.white);
-                    Stroke(mesh, p + Vector2.right * width * 0.55f, p + Vector2.down * 10, 3, Color.white);
-                    Stroke(mesh, p + Vector2.down * 10, p + Vector2.left * width * 0.55f, 3, Color.white);
-                    // Project the hold target into the only area that now accepts touch.
                     float lane = Mathf.Lerp(start.lane, end.lane, (float)((songTime - start.time) / (end.time - start.time)));
+                    float radius = Mathf.Lerp(PerspectiveLaneGeometry.NoteDiameter(start.lane, p.y),
+                        PerspectiveLaneGeometry.NoteDiameter(end.lane, p.y),
+                        (float)((songTime - start.time) / (end.time - start.time))) * .5f;
+                    // The held head stays round and aligned with the receiver throughout the path.
+                    RhythmCircleMesh.Disc(mesh, rectTransform.rect, p, radius * .8f, WithAlpha(tint, .28f));
+                    RhythmCircleMesh.Ring(mesh, rectTransform.rect, p, radius * .8f, 3, Color.white);
+                    RhythmCircleMesh.Disc(mesh, rectTransform.rect, p, radius * .2f, Color.white);
+                    // Project the same round marker into the character touch area.
                     Vector2 touch = new Vector2(PerspectiveLaneGeometry.PathX(lane, PerspectiveLaneGeometry.TouchFeedbackY),
                         PerspectiveLaneGeometry.TouchFeedbackY);
-                    float padWidth = Width(start, end, songTime, touch.y) * 0.5f;
-                    Quad(mesh, touch + Vector2.left * padWidth, touch + Vector2.up * 15,
-                        touch + Vector2.right * padWidth, touch + Vector2.down * 15, WithAlpha(tint, 0.65f));
-                    Stroke(mesh, touch + Vector2.left * padWidth, touch + Vector2.up * 15, 3, Color.white);
-                    Stroke(mesh, touch + Vector2.up * 15, touch + Vector2.right * padWidth, 3, Color.white);
-                    Stroke(mesh, touch + Vector2.right * padWidth, touch + Vector2.down * 15, 3, Color.white);
-                    Stroke(mesh, touch + Vector2.down * 15, touch + Vector2.left * padWidth, 3, Color.white);
+                    RhythmCircleMesh.Disc(mesh, rectTransform.rect, touch, 18, WithAlpha(tint, .3f));
+                    RhythmCircleMesh.Ring(mesh, rectTransform.rect, touch, 18, 2.5f, Color.white);
                 }
             }
         }
@@ -107,7 +101,7 @@ namespace Gonggam.Rhythm
         private static float Width(ChartNote start, ChartNote end, double time, float y)
         {
             float lane = Mathf.Lerp(start.lane, end.lane, (float)((time - start.time) / (end.time - start.time)));
-            return PerspectiveLaneGeometry.PathX(lane + 0.22f, y) - PerspectiveLaneGeometry.PathX(lane - 0.22f, y);
+            return PerspectiveLaneGeometry.PathX(lane + 0.16f, y) - PerspectiveLaneGeometry.PathX(lane - 0.16f, y);
         }
 
         private void DrawSpecial(VertexHelper mesh, ChartNote start, ChartNote end, double from, double to, bool active, bool tracking)

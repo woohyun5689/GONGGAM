@@ -16,7 +16,7 @@ namespace Gonggam.Rhythm.Tests
             Assert.That(chart.music, Is.Not.Null);
             Assert.That(chart.backgroundVideo, Is.Not.Null);
             Assert.That(chart.notes.Count, Is.GreaterThan(100));
-            Assert.That(chart.songId, Does.Contain("normal-v8-flicks"));
+            Assert.That(chart.songId, Does.Contain("normal-v9-two-thumbs"));
             var session = new RhythmSession(chart.notes);
             var lanes = new HashSet<int>();
             var chainIds = new HashSet<int>();

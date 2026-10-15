@@ -18,6 +18,7 @@ import numpy as np
 
 from special_patterns import arrange_special, validate_arrangement
 from gesture_patterns import add_side_gestures, validate_side_gestures
+from two_thumb_patterns import arrange_two_thumbs, validate_two_thumbs
 
 from hold_phrasing import (arrange_holds, read_tonal_evidence, minimum_hold_seconds,
                           MAX_HOLD_SECONDS, EDGE_WINDOW)
@@ -29,7 +30,7 @@ HOP = 64
 WINDOW = 512
 PROFILES = {
     "MarinoImSorryMom": {
-        "bpm": 120.0, "song_id": "marino-im-sorry-mom-normal-v8-flicks",
+        "bpm": 120.0, "song_id": "marino-im-sorry-mom-normal-v9-two-thumbs",
         "offbeat_percentile": 60, "chord_percentile": 84,
         "role_weights": [1.0, 1.1, 0.75], "sixteenths_per_four_bars": 2,
         "percussion_intro_beats": 0,
@@ -41,7 +42,7 @@ PROFILES = {
         ],
     },
     "TakPppp": {
-        "bpm": 152.0, "song_id": "tak-pppp-normal-v8-flicks",
+        "bpm": 152.0, "song_id": "tak-pppp-normal-v9-two-thumbs",
         "offbeat_percentile": 50, "chord_percentile": 80,
         "role_weights": [1.0, 1.0, 1.05], "sixteenths_per_four_bars": 4,
         "percussion_intro_beats": 16,
@@ -321,6 +322,7 @@ def validate_notes(notes, duration, bpm=120):
 
 def write_asset(path, profile, notes):
     validate_side_gestures(notes)
+    validate_two_thumbs(notes)
     source = path.read_text(encoding="utf-8")
     # Only this known SongChart schema is supported; fail rather than drop fields.
     if not re.search(r"^  notes:(?: \[\])?\n(?:  - lane: \d+\n    time: [\d.]+\n(?:    chainId: \d+\n)?(?:    special: [01]\n    offset: [-\d.]+\n)?(?:    gesture: [0-3]\n)?)*\s*\Z", source, re.M):
@@ -348,9 +350,14 @@ def main():
         validate_notes(notes, duration, profile['bpm'])
         notes, special_paths = arrange_special(notes, profile['bpm'], duration)
         notes = add_side_gestures(notes, profile['bpm'])
+        notes, thumb_report = arrange_two_thumbs(notes)
         active_ids = {n.get('chainId') for n in notes if not n.get('special')}
         paths = [p for p in paths if p['points'][0].get('chainId') in active_ids]
-        summary = {"song": folder, "draft": True, "chart_version": 8,
+        by_chain = {n['chainId']: [p for p in notes if p.get('chainId') == n['chainId']]
+                    for n in notes if n.get('chainId') and not n.get('special')}
+        paths = [dict(p, points=by_chain[p['points'][0]['chainId']]) for p in paths]
+        summary = {"song": folder, "draft": True, "chart_version": 9,
+                   "two_thumb_arrangement": thumb_report,
                    "song_id": profile["song_id"],
                    **validate_side_gestures(notes),
                    "side_gesture_basis": "Flicks replace isolated side attacks outside hold/centre intervals. Side holds remain ordinary holds. All note times and centre traces are preserved.",

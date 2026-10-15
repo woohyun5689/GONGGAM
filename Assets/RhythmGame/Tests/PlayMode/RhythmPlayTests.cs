@@ -252,57 +252,112 @@ namespace Gonggam.Rhythm.Tests
         }
 
         [UnityTest]
-        public IEnumerator EachLaneRoutesToItsOwnDrumAndChordsKeepEarlierVoices()
+        public IEnumerator SideLanesUseDifferentSamplesSpecialPatternsStaySeparateAndChordsOverlap()
         {
             root.AddComponent<AudioListener>();
             UseChart(new ChartNote(0, 2), new ChartNote(1, 2), new ChartNote(2, 2),
                 new ChartNote(3, 2), new ChartNote(4, 2));
             var player = (HitSoundPlayer)typeof(RhythmGameController)
                 .GetField("hitSounds", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(game);
-            var drums = (AudioClip[])typeof(HitSoundPlayer)
-                .GetField("drums", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(player);
+            var laneHits = (AudioClip[])typeof(HitSoundPlayer)
+                .GetField("laneHits", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(player);
+            var originals = (AudioClip[])laneHits.Clone();
+            int[] sideLanes = { 0, 1, 3, 4 };
+            string[] paths = { "Lane1Kick", "Lane2Snare", null, "Lane4HiHat", "NormalHitClap" };
+            float[] lengths = { 0.16f, 0.16f, 0, 0.09f, 0.12f };
+            Assert.That(laneHits[2], Is.Null, "The centre must not receive a side-lane sample.");
+            foreach (int lane in sideLanes)
+            {
+                Assert.That(laneHits[lane], Is.Not.Null);
+                Assert.That(laneHits[lane], Is.SameAs(Resources.Load<AudioClip>("Rhythm/" + paths[lane])));
+                Assert.That(laneHits[lane].length, Is.EqualTo(lengths[lane]).Within(0.001f));
+                Assert.That(laneHits[lane].loadState, Is.EqualTo(AudioDataLoadState.Loaded));
+                Assert.That(laneHits[lane].loadType, Is.EqualTo(AudioClipLoadType.DecompressOnLoad));
+                foreach (int other in sideLanes)
+                    if (other != lane) Assert.That(laneHits[lane], Is.Not.SameAs(laneHits[other]));
+            }
             var hits = root.transform.Find("Note hit sounds").GetComponent<AudioSource>();
-            // Only the expected lane gets a long voice. This tests the clip actually played,
-            // rather than relying on AudioSource.clip (which PlayOneShot does not set).
-            var probe = AudioClip.Create("Lane routing probe", 44100, 1, 44100, false);
+            // Only the expected lane gets a long clip; PlayOneShot leaves source.clip unset.
+            var probe = AudioClip.Create("Lane sample routing probe", 44100, 1, 44100, false);
             try
             {
-                for (int lane = 0; lane < 5; lane++)
+                foreach (int lane in sideLanes)
                 {
-                    AudioClip original = drums[lane];
-                    drums[lane] = probe;
-                    try
-                    {
-                        game.StartSong();
-                        SetSongTime(2);
-                        game.PressLane(lane);
-                        Assert.That(game.Session.Combo, Is.EqualTo(1));
-                        yield return new WaitForSecondsRealtime(0.4f);
-                        Assert.That(hits.isPlaying, Is.True, "Wrong drum selected for lane " + lane);
-                        game.PauseSong();
-                        Assert.That(hits.isPlaying, Is.False);
-                    }
-                    finally { drums[lane] = original; }
-                }
-
-                AudioClip kick = drums[0];
-                drums[0] = probe;
-                try
-                {
+                    laneHits[lane] = probe;
                     game.StartSong();
                     SetSongTime(2);
-                    game.PressLane(0);
-                    game.PressLane(2);
-                    Assert.That(game.Session.Combo, Is.EqualTo(2));
+                    game.PressLane(lane);
+                    Assert.That(game.Session.Combo, Is.EqualTo(1));
                     yield return new WaitForSecondsRealtime(0.4f);
-                    Assert.That(hits.isPlaying, Is.True, "The hi-hat must not cut off the kick voice.");
+                    Assert.That(hits.isPlaying, Is.True, "Wrong sample selected for side lane " + lane);
+                    game.PauseSong();
+                    Assert.That(hits.isPlaying, Is.False);
+                    laneHits[lane] = originals[lane];
                 }
-                finally { drums[0] = kick; }
+
+                // Even a non-special note in the centre must not use a side-lane sample.
+                foreach (int lane in sideLanes) laneHits[lane] = probe;
+                game.StartSong();
+                SetSongTime(2);
+                game.PressLane(2);
+                Assert.That(game.Session.Combo, Is.EqualTo(1));
+                Assert.That(hits.isPlaying, Is.True);
+                yield return new WaitForSecondsRealtime(0.4f);
+                Assert.That(hits.isPlaying, Is.False, "The centre lane must keep its short generated sound regardless of note type.");
+                foreach (int lane in sideLanes) laneHits[lane] = originals[lane];
+
+                UseChart(new ChartNote(2, 2, 1, true), new ChartNote(2, 2.6f, 1, true));
+                game.StartSong();
+                SetSongTime(2);
+                game.Session.Press(99, 2, 2);
+                Assert.That(game.Session.Combo, Is.EqualTo(1));
+                var specialAccents = root.transform.Find("Special pattern accents").GetComponent<AudioSource>();
+                var specialShaker = root.transform.Find("Special pattern shaker").GetComponent<AudioSource>();
+                Assert.That(specialAccents.isPlaying, Is.True);
+                Assert.That(hits.isPlaying, Is.False);
+                yield return new WaitForSecondsRealtime(0.4f);
+                Assert.That(specialShaker.isPlaying, Is.True, "The controller updates progress audio during a held special.");
+                game.PauseSong();
+                Assert.That(specialShaker.isPlaying || specialAccents.isPlaying, Is.False);
+
+                UseChart(new ChartNote(0, 2), new ChartNote(1, 2), new ChartNote(0, 2.1f));
+                game.StartSong();
+                SetSongTime(2);
+                laneHits[0] = probe;
+                game.PressLane(0);
+                laneHits[0] = originals[0];
+                game.PressLane(1);
+                SetSongTime(2.1);
+                game.PressLane(0);
+                Assert.That(game.Session.Combo, Is.EqualTo(3));
+                yield return new WaitForSecondsRealtime(0.4f);
+                Assert.That(hits.isPlaying, Is.True, "Chords and repeated hits must not cut off earlier voices.");
             }
             finally
             {
+                foreach (int lane in sideLanes) laneHits[lane] = originals[lane];
                 hits.Stop();
                 Object.Destroy(probe);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ImportedLaneSamplesSurviveAnotherPlayersDisposal()
+        {
+            string[] paths = { "Lane1Kick", "Lane2Snare", "Lane4HiHat", "NormalHitClap" };
+            var clips = new AudioClip[paths.Length];
+            for (int i = 0; i < paths.Length; i++)
+            {
+                clips[i] = Resources.Load<AudioClip>("Rhythm/" + paths[i]);
+                Assert.That(clips[i], Is.Not.Null);
+            }
+            var anotherPlayer = new HitSoundPlayer(root.transform);
+            anotherPlayer.Dispose();
+            yield return null;
+            for (int i = 0; i < paths.Length; i++)
+            {
+                Assert.That(clips[i] != null, Is.True, "Imported clips are shared across player instances.");
+                Assert.That(Resources.Load<AudioClip>("Rhythm/" + paths[i]), Is.SameAs(clips[i]));
             }
         }
 
@@ -360,9 +415,13 @@ namespace Gonggam.Rhythm.Tests
             Assert.That(hits.isPlaying, Is.False, "Resume must not replay the previous hit.");
             SetSongTime(2.5);
             game.PressLane(2);
-            Assert.That(hits.isPlaying, Is.True);
+            var specialAccents = root.transform.Find("Special pattern accents").GetComponent<AudioSource>();
+            var specialShaker = root.transform.Find("Special pattern shaker").GetComponent<AudioSource>();
+            Assert.That(specialAccents.isPlaying, Is.True);
+            Assert.That(hits.isPlaying, Is.False);
             game.StartSong();
             Assert.That(hits.isPlaying, Is.False, "Restart must clear old hit audio.");
+            Assert.That(specialAccents.isPlaying || specialShaker.isPlaying, Is.False, "Restart clears special audio too.");
             SetSongTime(2);
             game.PressLane(0);
             game.ReturnToSelection();

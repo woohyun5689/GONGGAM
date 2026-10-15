@@ -1,0 +1,48 @@
+Side-lane drum samples - 99Sounds / 99 Drum Samples II
+Source folder supplied by the user; all original files are preserved.
+Product: https://99sounds.org/drum-samples/
+License: https://99sounds.org/license/
+Prepared 2026-10-15 by Tools/prepare_lane_audio.py.
+
+Display lane 1: Kick - Tight.wav -> Lane1Kick.wav, first 160 ms, gain 0.83.
+Display lane 2: Snare - Tight.wav -> Lane2Snare.wav, first 160 ms, gain 0.83.
+Display lane 4: Hats - Sweet.wav -> Lane4HiHat.wav, first 90 ms, gain 0.57.
+Display lane 5: clap.1.wav -> NormalHitClap.wav, first 120 ms, gain 0.75.
+The centre lane (3) retains its existing special-pattern sounds below.
+All excerpts end with a 15 ms cosine fade-out. No resampling or pitch change.
+Format: 44.1 kHz, 24-bit PCM WAV, original mono/stereo channel layout.
+Source sample levels are preserved; the above gains are applied at playback
+in addition to the player's hit-sound volume and judgement strength.
+Source/output hashes and processing details: output/hit-sounds/lane-samples.json
+(relative to the workspace containing the GONGGAM project).
+
+99Sounds permits royalty-free personal/commercial projects, including game
+development, and modifications. Attribution is optional. Audio files may
+not be sold or redistributed on their own or as separate attachments from
+the work. See the linked license for full terms.
+
+SpecialStart.wav / SpecialShakerLoop.wav / SpecialComplete.wav
+Prepared 2026-10-15 by Tools/prepare_special_audio.py.
+Format: 44.1 kHz, mono, 16-bit PCM WAV; decompressed and preloaded in Unity.
+
+Shaker source: "Shekere Strike.wav" by jonopodmore.
+https://freesound.org/people/jonopodmore/sounds/607221/
+License: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+Input: publicly available high-quality MP3 preview (not the login-only original WAV).
+https://cdn.freesound.org/previews/607/607221_541139-hq.mp3
+SHA256: 3368d2464a6cc72c9882caf33b8e5d87dd42fce5077415d44b62b24f2c606742
+Edits: high-pass at 1800 Hz, mono, trimmed/faded to a 140 ms strike;
+alternating strong/soft eighth notes form a 4-second loop at 120 BPM.
+Runtime playback rate follows the chart BPM; progress gain is 0.22 of hit volume.
+
+Cymbal source: Cymbale 16-inch #7 by Joseph SARDIN / BigSoundBank.
+https://bigsoundbank.com/cymbale-16-7-s2317.html
+License: CC0, https://creativecommons.org/publicdomain/zero/1.0/
+Input: original BWF WAV, https://bigsoundbank.com/UPLOAD/bwf-en/2317.wav
+SHA256: 81577ea6b359e8569c78978e0e6c169bb28abe20b64444531d1f2d51d18f3f7f
+Edits: high-pass at 700 Hz, mono, onset trim, short fade-out.
+SpecialComplete is a 550 ms cymbal accent; runtime gain is 0.78 of hit volume.
+SpecialStart layers a 420 ms cymbal cut with an original synthesized 62 Hz
+kick/pitch drop and snare-like noise transient, soft-saturated to a 0.92 peak.
+Both sampled sources are CC0 and permit commercial use and modification.
+The previously considered harrygeeves CC-BY shaker is not used in the game.

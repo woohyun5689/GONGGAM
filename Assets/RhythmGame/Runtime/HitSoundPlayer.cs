@@ -3,11 +3,15 @@ using UnityEngine;
 
 namespace Gonggam.Rhythm
 {
-    // Left to right: kick, snare, closed hi-hat, tom, clap. Generate once, then overlap one-shots.
+    // Side lanes use sampled kick/snare/hi-hat/clap; special chains keep their own lifecycle.
     public sealed class HitSoundPlayer : IDisposable
     {
         private readonly AudioSource source;
         private readonly AudioClip[] drums;
+        private readonly AudioClip[] laneHits;
+        // Samples peak near -0.3 dBFS. Keep bright hats/claps quieter and leave mixing headroom.
+        private static readonly float[] SampleGains = { 0.83f, 0.83f, 1f, 0.57f, 0.75f };
+        private readonly SpecialPatternSoundPlayer specialSounds;
 
         public HitSoundPlayer(Transform parent)
         {
@@ -19,6 +23,17 @@ namespace Gonggam.Rhythm
             source.dopplerLevel = 0;
             source.priority = 64;
             source.ignoreListenerPause = true;
+            specialSounds = new SpecialPatternSoundPlayer(parent);
+            laneHits = new[] {
+                Resources.Load<AudioClip>("Rhythm/Lane1Kick"),
+                Resources.Load<AudioClip>("Rhythm/Lane2Snare"),
+                null, // The centre is reserved for special-pattern audio.
+                Resources.Load<AudioClip>("Rhythm/Lane4HiHat"),
+                Resources.Load<AudioClip>("Rhythm/NormalHitClap")
+            };
+            for (int lane = 0; lane < laneHits.Length; lane++)
+                if (lane != 2 && laneHits[lane] == null)
+                    Debug.LogWarning("Hit sample is missing for lane " + (lane + 1) + "; using its generated drum.");
             drums = new[] {
                 CreateDrum("Lane 1 - Kick", 0),
                 CreateDrum("Lane 2 - Snare", 1),
@@ -40,19 +55,35 @@ namespace Gonggam.Rhythm
                 default: return; // Misses and empty presses have no success sound.
             }
             // Per-voice gain preserves other lanes and earlier hits during chords/rolls.
-            source.PlayOneShot(drums[lane], Mathf.Clamp01(volume) * strength);
+            AudioClip clip = laneHits[lane] != null ? laneHits[lane] : drums[lane];
+            float gain = laneHits[lane] != null ? SampleGains[lane] : 1f;
+            source.PlayOneShot(clip, Mathf.Clamp01(volume) * strength * gain);
         }
 
         public void Stop()
         {
             if (source != null) source.Stop();
+            specialSounds.Stop();
         }
+
+        public void PlayJudgement(RhythmSession session, HitResult result, float bpm, float volume)
+        {
+            ChartNote note = session.GetNote(result.NoteIndex);
+            if (note.special) specialSounds.Judge(session, result, bpm, volume);
+            // Ordinary hold checkpoints/releases remain silent.
+            else if (session.PreviousInChain(result.NoteIndex) < 0) Play(note.lane, result.Judgement, volume);
+        }
+
+        public void UpdateSpecial(RhythmSession session, double songTime, float volume, float deltaTime) =>
+            specialSounds.Tick(session, songTime, volume, deltaTime);
 
         public void Dispose()
         {
             Stop();
+            specialSounds.Dispose();
             if (source != null) UnityEngine.Object.Destroy(source.gameObject);
             foreach (AudioClip drum in drums) UnityEngine.Object.Destroy(drum);
+            // laneHits are shared imported resources, not runtime-owned clips.
         }
 
         private static AudioClip CreateDrum(string name, int lane)

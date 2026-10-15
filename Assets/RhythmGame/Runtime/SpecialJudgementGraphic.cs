@@ -37,39 +37,46 @@ namespace Gonggam.Rhythm
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();
-            if (!Visible) return;
             float y = PerspectiveLaneGeometry.JudgementY;
-            float left = PerspectiveLaneGeometry.BoundaryX(2, y), right = PerspectiveLaneGeometry.BoundaryX(3, y);
+            float radius = PerspectiveLaneGeometry.NoteDiameter(2, y) * .5f;
+            Rect rect = rectTransform.rect;
             Color gold = RhythmNoteGraphic.Gold;
             Color dark = new Color(.025f, .045f, .06f, .94f);
-            Line(mesh, new Vector2(left, y), new Vector2(right, y), 12, dark);
-            Line(mesh, new Vector2(left, y), new Vector2(right, y), 2, new Color(1, 1, 1, .65f));
-            foreach (float edge in new[] { left, right })
-                Line(mesh, new Vector2(edge, y - 9), new Vector2(edge, y + 9), 3, gold);
+            if (!Visible)
+            {
+                Vector2 idle = new Vector2(PerspectiveLaneGeometry.CenterX(2, y), y);
+                RhythmCircleMesh.Disc(mesh, rect, idle, radius, dark);
+                RhythmCircleMesh.Ring(mesh, rect, idle, radius, 3, gold);
+                RhythmCircleMesh.Ring(mesh, rect, idle, radius * .78f, 1.5f, new Color(1, .84f, .12f, .32f));
+                return;
+            }
 
             if (HasTarget)
             {
                 float a = PerspectiveLaneGeometry.PathX(Active ? Mathf.Max(1.66f, TargetPosition - RhythmSession.SpecialTolerance) : 1.66f, y);
                 float b = PerspectiveLaneGeometry.PathX(Active ? Mathf.Min(2.34f, TargetPosition + RhythmSession.SpecialTolerance) : 2.34f, y);
                 float x = PerspectiveLaneGeometry.PathX(TargetPosition, y);
-                Line(mesh, new Vector2(a, y), new Vector2(b, y), 32, dark);
-                Line(mesh, new Vector2(a, y), new Vector2(b, y), 26, new Color(gold.r, gold.g, gold.b, .28f));
-                foreach (float dy in new[] { -16f, 16f })
-                    Line(mesh, new Vector2(a, y + dy), new Vector2(b, y + dy), 3, gold);
-                foreach (float edge in new[] { a, b })
-                    Line(mesh, new Vector2(edge, y - 16), new Vector2(edge, y + 16), 4, gold);
-                Line(mesh, new Vector2(x, y - 21), new Vector2(x, y - 16), 4, gold);
+                // The subtle round-ended guide still shows the true horizontal tolerance.
+                Color range = new Color(gold.r, gold.g, gold.b, .2f);
+                Line(mesh, new Vector2(a, y), new Vector2(b, y), 10, range);
+                RhythmCircleMesh.Disc(mesh, rect, new Vector2(a, y), 5, range, 24);
+                RhythmCircleMesh.Disc(mesh, rect, new Vector2(b, y), 5, range, 24);
+                Vector2 target = new Vector2(x, y);
+                RhythmCircleMesh.Disc(mesh, rect, target, radius, new Color(.025f, .045f, .06f, .65f));
+                RhythmCircleMesh.Ring(mesh, rect, target, radius, 3, gold);
+                RhythmCircleMesh.Ring(mesh, rect, target, radius * .78f, 1.5f, range);
             }
 
             float playerX = PerspectiveLaneGeometry.PathX(PlayerPosition, y);
             // A thin tether ties the white cursor to the held body without hiding the note path.
-            Line(mesh, new Vector2(playerX, y + 21),
+            Line(mesh, new Vector2(playerX, y + radius),
                 new Vector2(PerspectiveLaneGeometry.PathX(PlayerPosition, 885), 885),
                 2, new Color(1, 1, 1, Holding ? .42f : .18f));
             Vector2 p = new Vector2(playerX, y);
-            Diamond(mesh, p, 15, 22, dark);
-            Diamond(mesh, p, 12, 18, FeedbackColor);
-            Diamond(mesh, p, 7, 12, Color.white);
+            RhythmCircleMesh.Ring(mesh, rect, p, radius, 6, dark);
+            RhythmCircleMesh.Ring(mesh, rect, p, radius - 2, 3, FeedbackColor);
+            RhythmCircleMesh.Ring(mesh, rect, p, radius * .5f, 2, Color.white);
+            RhythmCircleMesh.Disc(mesh, rect, p, 4, Color.white, 24);
 
             if (HasTarget && Active && Holding && !InRange)
             {
@@ -88,10 +95,6 @@ namespace Gonggam.Rhythm
                 }
             }
         }
-
-        private void Diamond(VertexHelper mesh, Vector2 p, float x, float y, Color tint) =>
-            Quad(mesh, p + Vector2.left * x, p + Vector2.down * y,
-                p + Vector2.right * x, p + Vector2.up * y, tint);
 
         private void Line(VertexHelper mesh, Vector2 a, Vector2 b, float width, Color tint)
         {

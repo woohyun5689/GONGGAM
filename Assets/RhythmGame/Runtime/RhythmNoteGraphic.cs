@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace Gonggam.Rhythm
 {
-    // Resolution-independent note heads: bevelled tap bars and round gold path nodes.
+    // Circular note heads retain lane colours, gold path nodes, and flick arrows.
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class RhythmNoteGraphic : MaskableGraphic
     {
@@ -20,13 +20,16 @@ namespace Gonggam.Rhythm
         {
             mesh.Clear();
             Rect r = rectTransform.rect;
+            float diameter = Mathf.Min(r.width, r.height);
+            r = new Rect(r.center - Vector2.one * diameter * .5f, Vector2.one * diameter);
             Color tint = LaneColor(Lane);
             if (Gesture != NoteGesture.Trace)
             {
                 tint = FlickCyan;
-                Oval(mesh, r, new Color(tint.r, tint.g, tint.b, .18f));
-                Oval(mesh, Scale(r, .86f), tint);
-                Oval(mesh, Scale(r, .72f), new Color(.025f, .08f, .09f));
+                Circle(mesh, r, new Color(tint.r, tint.g, tint.b, .16f));
+                Circle(mesh, Scale(r, .88f), new Color(.015f, .04f, .055f));
+                Circle(mesh, Scale(r, .8f), tint);
+                Circle(mesh, Scale(r, .65f), new Color(.025f, .08f, .09f));
                 float direction = Gesture == NoteGesture.FlickLeft ? -1 : 1;
                 Vector2 tip = r.center + Vector2.right * r.width * .25f * direction;
                 Vector2 tail = r.center - Vector2.right * r.width * .2f * direction;
@@ -36,20 +39,19 @@ namespace Gonggam.Rhythm
             }
             else if (Special)
             {
-                Oval(mesh, r, new Color(1, 0.72f, 0.08f, 0.22f));
-                Oval(mesh, Scale(r, 0.79f), new Color(0.24f, 0.15f, 0.015f));
-                Oval(mesh, Scale(r, 0.66f), tint);
-                Oval(mesh, Scale(r, Checkpoint ? 0.26f : 0.38f), new Color(1, 1, 0.84f));
+                Circle(mesh, r, new Color(1, .72f, .08f, .18f));
+                Circle(mesh, Scale(r, .88f), new Color(.24f, .15f, .015f));
+                Circle(mesh, Scale(r, .8f), tint);
+                Circle(mesh, Scale(r, .62f), new Color(.55f, .33f, .025f));
+                Circle(mesh, Scale(r, Checkpoint ? .24f : .38f), new Color(1, 1, .84f));
             }
             else
             {
-                Bevel(mesh, r, new Color(tint.r, tint.g, tint.b, 0.16f));
-                Bevel(mesh, Scale(r, 0.88f), new Color(tint.r * 0.18f, tint.g * 0.18f, tint.b * 0.18f));
-                Bevel(mesh, Scale(r, 0.77f), tint);
-                Rect core = Scale(r, 0.67f);
-                core.height *= 0.38f;
-                core.y = r.center.y + r.height * 0.02f;
-                Bevel(mesh, core, new Color(0.94f, 1, 1, 0.94f));
+                Circle(mesh, r, new Color(tint.r, tint.g, tint.b, .16f));
+                Circle(mesh, Scale(r, .88f), new Color(tint.r * .12f, tint.g * .12f, tint.b * .12f));
+                Circle(mesh, Scale(r, .8f), Color.Lerp(tint, Color.white, .2f));
+                Circle(mesh, Scale(r, .65f), new Color(tint.r * .4f, tint.g * .4f, tint.b * .4f));
+                Circle(mesh, Scale(r, Checkpoint ? .24f : .36f), new Color(.94f, 1, 1));
             }
         }
 
@@ -67,27 +69,16 @@ namespace Gonggam.Rhythm
         }
 
         private static Rect Scale(Rect r, float scale) => new Rect(r.center - r.size * scale * 0.5f, r.size * scale);
-        private static void Oval(VertexHelper mesh, Rect r, Color tint)
+        private static void Circle(VertexHelper mesh, Rect r, Color tint)
         {
             int start = mesh.currentVertCount;
             mesh.AddVert(r.center, tint, Vector2.zero);
-            for (int i = 0; i <= 32; i++)
+            for (int i = 0; i <= 48; i++)
             {
-                float a = i * Mathf.PI * 2 / 32;
+                float a = i * Mathf.PI * 2 / 48;
                 mesh.AddVert(r.center + new Vector2(Mathf.Cos(a) * r.width, Mathf.Sin(a) * r.height) * 0.5f, tint, Vector2.zero);
                 if (i > 0) mesh.AddTriangle(start, start + i, start + i + 1);
             }
-        }
-        private static void Bevel(VertexHelper mesh, Rect r, Color tint)
-        {
-            float cut = Mathf.Min(r.height * 0.35f, r.width * 0.1f);
-            Vector2[] points = { new Vector2(r.xMin + cut, r.yMin), new Vector2(r.xMax - cut, r.yMin),
-                new Vector2(r.xMax, r.yMin + cut), new Vector2(r.xMax, r.yMax - cut),
-                new Vector2(r.xMax - cut, r.yMax), new Vector2(r.xMin + cut, r.yMax),
-                new Vector2(r.xMin, r.yMax - cut), new Vector2(r.xMin, r.yMin + cut) };
-            int start = mesh.currentVertCount;
-            foreach (Vector2 p in points) mesh.AddVert(p, tint, Vector2.zero);
-            for (int i = 1; i < points.Length - 1; i++) mesh.AddTriangle(start, start + i, start + i + 1);
         }
     }
 }

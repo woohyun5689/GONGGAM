@@ -108,6 +108,10 @@ namespace Gonggam.Rhythm
             return LaneWidth(lane, topY) * Mathf.Clamp01(widthFraction);
         }
 
+        // Note heads and their receivers share a diameter at the judgement row.
+        public static float NoteDiameter(int lane, float topY) =>
+            Mathf.Max(2, NoteWidth(lane, topY, lane == 2 ? .16f : .52f));
+
         public static Vector2 ReferenceToNormalized(Vector2 referencePoint) =>
             new Vector2(referencePoint.x / ReferenceWidth, 1f - referencePoint.y / ReferenceHeight);
 

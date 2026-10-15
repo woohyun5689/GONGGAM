@@ -37,15 +37,18 @@ namespace Gonggam.Rhythm
             // Short side holds and flicks in the gaps between centre traces.
             foreach (float start in new[] { 4.75f, 12.75f, 20.75f, 28.75f })
             {
-                notes.RemoveAll(note => note.time >= start && note.time < start + .65f);
                 int lane = start < 16 ? 0 : 4;
+                // The holding thumb needs time to enter and leave either lane on its half.
+                notes.RemoveAll(note => !note.special && (note.lane < 2) == (lane < 2) &&
+                    note.time >= start - (note.lane == lane ? .3f : .18f) &&
+                    note.time < start + .6f + (note.lane == lane ? .3f : .18f));
                 int chain = 100 + (int)start;
                 notes.Add(new ChartNote(lane, start, chain));
                 notes.Add(new ChartNote(lane, start + .6f, chain));
             }
             foreach (float time in new[] { 8.75f, 16.75f, 24.75f, 32.75f })
             {
-                notes.RemoveAll(note => note.time >= time - .2f && note.time <= time + .2f);
+                notes.RemoveAll(note => note.time >= time - .3f && note.time <= time + .3f);
                 int lane = time < 20 ? 1 : 3;
                 notes.Add(new ChartNote(lane, time, 0, false, 0, lane == 1 ? NoteGesture.FlickLeft : NoteGesture.FlickRight));
             }

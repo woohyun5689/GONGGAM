@@ -243,7 +243,7 @@ namespace Gonggam.Rhythm
                 for (int i = 0; i < chart.Length; i++) chart[i] = validation.GetNote(i);
                 trackTitle = song != null ? song.title : "NEON STEPS";
                 string artist = song != null ? song.artist : "Original synth demo / 120 BPM";
-                bestKey = "Gonggam.Best." + (song != null ? song.songId : "neon-steps-v8-flicks") + SpecialPatternExclusivity.ScoreKeySuffix + RhythmSession.SpecialScoreKeySuffix;
+                bestKey = "Gonggam.Best." + (song != null ? song.songId : "neon-steps-v9-two-thumbs") + SpecialPatternExclusivity.ScoreKeySuffix + RhythmSession.SpecialScoreKeySuffix;
                 if (song == null && generatedClip == null) generatedClip = DemoSong.CreateAudio();
                 source.clip = song != null ? song.music : generatedClip;
                 backdrop.SetClip(song != null ? song.backgroundVideo : defaultBackground);
@@ -346,10 +346,8 @@ namespace Gonggam.Rhythm
         private void OnJudged(HitResult result)
         {
             view.ShowJudgement(result, Session);
-            // Hold checkpoints/releases are continuity judgements, not new attacks.
-            // A drum hit here would add a rhythm absent from the authored audio.
-            if (State == PlayState.Playing && Session.PreviousInChain(result.NoteIndex) < 0)
-                hitSounds.Play(Session.GetNote(result.NoteIndex).lane, result.Judgement, hitSoundVolume);
+            if (State == PlayState.Playing)
+                hitSounds.PlayJudgement(Session, result, song != null ? song.bpm : 120f, hitSoundVolume);
         }
 
         public void ChangeSong(int direction)
@@ -396,6 +394,7 @@ namespace Gonggam.Rhythm
         public void SetHitSoundVolume(float value)
         {
             hitSoundVolume = Mathf.Clamp01(value);
+            if (hitSoundVolume == 0) hitSounds.Stop();
             PlayerPrefs.SetFloat("Gonggam.HitSoundVolume", hitSoundVolume);
         }
 
@@ -495,6 +494,7 @@ namespace Gonggam.Rhythm
                         Session.Move(pointer, keyboard != null && keyboard[keys[key]].isPressed ? position : float.NaN, InputTime);
                     }
                 Session?.Advance(time - inputOffsetMs / 1000.0);
+                hitSounds.UpdateSpecial(Session, InputTime, hitSoundVolume, Time.unscaledDeltaTime);
                 RenderNotes(time);
                 backdrop.Synchronize(time, true);
                 if (time >= duration && (Session == null || Session.Complete)) FinishSong();

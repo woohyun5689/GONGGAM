@@ -109,8 +109,8 @@ namespace Gonggam.Rhythm.Tests
             Assert.That(session.Count(Judgement.Miss), Is.Zero);
         }
 
-        [TestCase("MarinoImSorryMom", 427, 353, 91, 21)]
-        [TestCase("TakPppp", 758, 613, 160, 38)]
+        [TestCase("MarinoImSorryMom", 422, 348, 91, 21)]
+        [TestCase("TakPppp", 756, 611, 160, 38)]
         public void RegisteredSongsRestoreSideNotesWithoutChangingTheirAuthoredData(string folder,
             int authoredCount, int playableCount, int specialNodes, int flicks)
         {

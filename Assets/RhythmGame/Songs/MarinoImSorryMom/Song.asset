@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cda995ec908248c2a0e1e6f2d57839fa, type: 3}
   m_Name: MarinoImSorryMom
   m_EditorClassIdentifier:
-  songId: marino-im-sorry-mom-normal-v8-flicks
+  songId: marino-im-sorry-mom-normal-v9-two-thumbs
   title: "I'm Sorry Mom"
   artist: MARINO
   music: {fileID: 8300000, guid: 1b0736c922274ba2b500f71149cfcab9, type: 3}
@@ -713,12 +713,6 @@ MonoBehaviour:
     special: 0
     offset: 0.000000
     gesture: 0
-  - lane: 4
-    time: 30.044426
-    chainId: 0
-    special: 0
-    offset: 0.000000
-    gesture: 0
   - lane: 0
     time: 30.323066
     chainId: 0
@@ -929,12 +923,6 @@ MonoBehaviour:
     special: 0
     offset: 0.000000
     gesture: 0
-  - lane: 1
-    time: 39.047964
-    chainId: 0
-    special: 0
-    offset: 0.000000
-    gesture: 0
   - lane: 3
     time: 39.309188
     chainId: 0
@@ -1127,12 +1115,6 @@ MonoBehaviour:
     special: 0
     offset: 0.000000
     gesture: 0
-  - lane: 3
-    time: 48.039891
-    chainId: 0
-    special: 0
-    offset: 0.000000
-    gesture: 0
   - lane: 4
     time: 48.289506
     chainId: 0
@@ -1207,12 +1189,6 @@ MonoBehaviour:
     gesture: 0
   - lane: 0
     time: 51.784109
-    chainId: 0
-    special: 0
-    offset: 0.000000
-    gesture: 0
-  - lane: 1
-    time: 51.946649
     chainId: 0
     special: 0
     offset: 0.000000
@@ -2281,12 +2257,6 @@ MonoBehaviour:
     gesture: 0
   - lane: 0
     time: 93.916717
-    chainId: 0
-    special: 0
-    offset: 0.000000
-    gesture: 0
-  - lane: 1
-    time: 94.038621
     chainId: 0
     special: 0
     offset: 0.000000

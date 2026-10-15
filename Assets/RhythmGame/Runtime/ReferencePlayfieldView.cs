@@ -26,8 +26,6 @@ namespace Gonggam.Rhythm
         private RhythmNoteGraphic[] notes;
         private readonly SpecialLaneGuideGraphic specialGuide;
         private readonly SpecialJudgementGraphic specialJudgement;
-        private readonly Text specialHintTitle, specialHint, specialLineLabel;
-        private readonly Text gestureHint;
         private readonly Text[] laneJudgements = new Text[5];
         private readonly float[] laneFeedbackUntil = new float[5];
         private LongNoteRibbonGraphic ribbons;
@@ -92,23 +90,10 @@ namespace Gonggam.Rhythm
             for (int lane = 0; lane < 5; lane++)
             {
                 laneJudgements[lane] = Label("Lane judgement " + lane, content, "",
-                    new Rect(PerspectiveLaneGeometry.CenterX(lane, PerspectiveLaneGeometry.JudgementY) - 80, 594, 160, 32),
+                    new Rect(PerspectiveLaneGeometry.CenterX(lane, PerspectiveLaneGeometry.JudgementY) - 80, 568, 160, 32),
                     24, Color.white);
                 laneJudgements[lane].gameObject.AddComponent<Outline>().effectColor = new Color(0, 0, 0, .9f);
             }
-            Font korean = Resources.Load<Font>("Rhythm/Fonts/NanumGothic-Regular") ?? font;
-            specialLineLabel = Label("Special judgement caption", content, "캐릭터를 누르세요", new Rect(1040, 673, 280, 42), 28, RhythmNoteGraphic.Gold);
-            specialLineLabel.font = korean;
-            specialLineLabel.gameObject.AddComponent<Outline>().effectColor = Color.black;
-            specialHintTitle = Label("Special judgement title", content, "중앙 특수 노트", new Rect(1326, 183, 330, 40), 24, RhythmNoteGraphic.Gold);
-            specialHintTitle.font = korean;
-            specialHintTitle.gameObject.AddComponent<Outline>().effectColor = Color.black;
-            specialHint = Label("Special judgement help", content, "", new Rect(1326, 223, 330, 72), 24, Color.white);
-            specialHint.font = korean;
-            specialHint.gameObject.AddComponent<Outline>().effectColor = Color.black;
-            gestureHint = Label("Side gesture help", content, "좌우 레인 플릭\n파랑 화살표: 방향대로 튕기기", new Rect(1326, 320, 330, 100), 21, Color.white);
-            gestureHint.font = korean;
-            gestureHint.gameObject.AddComponent<Outline>().effectColor = Color.black;
             var pauseRect = FullRect("Pause", content);
             Place(pauseRect, new Rect(47, 14, 80, 80));
             pause = MenuButtonStyle.Create(pauseRect, "", font, game.TogglePause, PauseActionIconGraphic.Symbol.Pause);
@@ -174,7 +159,7 @@ namespace Gonggam.Rhythm
             noteLayer = layer;
             // Draw notes over the road and under the independently animated bodies.
             layer.SetSiblingIndex(characters.Root.GetSiblingIndex());
-            specialJudgement.transform.SetSiblingIndex(characters.Root.GetSiblingIndex());
+            specialJudgement.transform.SetSiblingIndex(layer.GetSiblingIndex());
             ribbons = FullRect("Hold paths", layer).gameObject.AddComponent<LongNoteRibbonGraphic>();
             ribbons.raycastTarget = false;
             for (int i = 0; i < chart.Length; i++)
@@ -194,14 +179,6 @@ namespace Gonggam.Rhythm
             ribbons.Render(session, time, approach);
             SetCenterControl(game.CenterControlPosition, game.IsCenterCharacterHeld);
             specialJudgement.Render(session, game.JudgementTime, approach, game.CenterControlPosition, game.IsCenterInputHeld);
-            specialHint.gameObject.SetActive(specialJudgement.Visible);
-            specialHintTitle.gameObject.SetActive(specialJudgement.Visible);
-            specialLineLabel.gameObject.SetActive(specialJudgement.Visible);
-            specialHint.text = "누르고 좌우로 움직이세요\n놓쳐도 계속 이어갈 수 있어요";
-            specialLineLabel.text = specialJudgement.Status;
-            specialLineLabel.color = specialJudgement.FeedbackColor;
-            specialHint.color = specialJudgement.FeedbackColor;
-            gestureHint.gameObject.SetActive(session != null && session.HasGestureNotes);
             for (int i = 0; i < notes.Length; i++)
             {
                 ChartNote note = session.GetNote(i);
@@ -211,11 +188,9 @@ namespace Gonggam.Rhythm
                 bool visible = !session.IsResolved(i) && remaining <= approach && y < 690;
                 if (notes[i].gameObject.activeSelf != visible) notes[i].gameObject.SetActive(visible);
                 if (!visible) continue;
-                bool gesture = note.gesture != NoteGesture.Trace;
-                float width = Mathf.Max(2, PerspectiveLaneGeometry.NoteWidth(note.lane, y, gesture ? .54f : note.special ? 0.105f : 0.86f));
-                float height = width * (gesture ? .7f : note.special ? 0.52f : 0.23f);
+                float diameter = PerspectiveLaneGeometry.NoteDiameter(note.lane, y);
                 float x = PerspectiveLaneGeometry.PathX(note.Position, y);
-                Place(notes[i].rectTransform, new Rect(x - width / 2, y - height / 2, width, height));
+                Place(notes[i].rectTransform, new Rect(x - diameter / 2, y - diameter / 2, diameter, diameter));
             }
             countdown.text = time < 0 ? Math.Ceiling(-time).ToString() : "";
         }
