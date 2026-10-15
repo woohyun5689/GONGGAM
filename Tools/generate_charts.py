@@ -16,6 +16,12 @@ import wave
 
 import numpy as np
 
+from special_patterns import arrange_special, validate_arrangement
+from gesture_patterns import add_side_gestures, validate_side_gestures
+
+from hold_phrasing import (arrange_holds, read_tonal_evidence, minimum_hold_seconds,
+                          MAX_HOLD_SECONDS, EDGE_WINDOW)
+
 PROJECT = Path(__file__).resolve().parents[1]
 SONGS = PROJECT / "Assets/RhythmGame/Songs"
 RATE = 11025
@@ -23,7 +29,7 @@ HOP = 64
 WINDOW = 512
 PROFILES = {
     "MarinoImSorryMom": {
-        "bpm": 120.0, "song_id": "marino-im-sorry-mom-normal-v3",
+        "bpm": 120.0, "song_id": "marino-im-sorry-mom-normal-v8-flicks",
         "offbeat_percentile": 60, "chord_percentile": 84,
         "role_weights": [1.0, 1.1, 0.75], "sixteenths_per_four_bars": 2,
         "percussion_intro_beats": 0,
@@ -35,7 +41,7 @@ PROFILES = {
         ],
     },
     "TakPppp": {
-        "bpm": 152.0, "song_id": "tak-pppp-normal-v3",
+        "bpm": 152.0, "song_id": "tak-pppp-normal-v8-flicks",
         "offbeat_percentile": 50, "chord_percentile": 80,
         "role_weights": [1.0, 1.0, 1.05], "sixteenths_per_four_bars": 4,
         "percussion_intro_beats": 16,
@@ -253,49 +259,7 @@ def create_notes(duration, times, strengths, bands, profile):
     return notes, events, phase
 
 
-def add_hold_paths(notes):
-    """Join sparse adjacent-lane phrases; preserve every audio attack and lane.
-
-    These are gameplay gestures, not claims that the source instrument sustains.
-    A path occupies its whole phrase, avoiding conflicting taps under the finger.
-    """
-    for note in notes:
-        note.pop("chainId", None)
-    counts = Counter(note["time"] for note in notes)
-    paths = []
-    next_start = 3.0
-    index = 0
-    while index < len(notes) - 1:
-        head = notes[index]
-        if head["time"] < next_start or counts[head["time"]] != 1:
-            index += 1
-            continue
-        points = [head]
-        for candidate in notes[index + 1:index + 4]:
-            prior = points[-1]
-            if (counts[candidate["time"]] != 1
-                    or not 0.18 <= candidate["time"] - prior["time"] <= 0.85
-                    or abs(candidate["lane"] - prior["lane"]) > 1):
-                break
-            points.append(candidate)
-        if len(points) < 2 or points[-1]["time"] - head["time"] < 0.55:
-            index += 1
-            continue
-        # Prefer real direction changes; occasional straight holds introduce the gesture.
-        if len({point["lane"] for point in points}) == 1 and len(paths) % 3 != 0:
-            index += 1
-            continue
-        chain_id = len(paths) + 1
-        for point in points:
-            point["chainId"] = chain_id
-        paths.append({"chain_id": chain_id, "points": [dict(point) for point in points],
-                      "duration_seconds": round(points[-1]["time"] - head["time"], 6)})
-        next_start = points[-1]["time"] + 5.5
-        index += len(points)
-    return paths
-
-
-def validate_notes(notes, duration):
+def validate_notes(notes, duration, bpm=120):
     if len(notes) < 100:
         raise ValueError("Not enough notes for a full-song draft.")
     last_lane = [-10.0] * 5
@@ -330,11 +294,18 @@ def validate_notes(notes, duration):
     for points in chains.values():
         if len(points) < 2:
             raise ValueError("A hold needs at least two checkpoints.")
+        if points[-1]["time"] - points[0]["time"] < minimum_hold_seconds(bpm) - 1e-6:
+            raise ValueError("Musical holds must last approximately one beat or more.")
         occupied = [note for note in notes if points[0]["time"] <= note["time"] <= points[-1]["time"]]
-        if occupied != points:
-            raise ValueError("Normal hold phrases must not overlap other notes.")
+        for note in occupied:
+            if note in points:
+                continue
+            fraction = (note["time"] - points[0]["time"]) / (points[-1]["time"] - points[0]["time"])
+            target = points[0]["lane"] + fraction * (points[-1]["lane"] - points[0]["lane"])
+            if note.get("chainId", 0) or abs(note["lane"] - target) < 1.65:
+                raise ValueError("A tap or second hold conflicts with the held finger.")
         for a, b in zip(points, points[1:]):
-            if not 0.18 <= b["time"] - a["time"] <= 0.85 or abs(b["lane"] - a["lane"]) > 1:
+            if not minimum_hold_seconds(bpm) - 1e-6 <= b["time"] - a["time"] <= MAX_HOLD_SECONDS or abs(b["lane"] - a["lane"]) > 1:
                 raise ValueError("Hold path moves too quickly.")
     return {
         "hold_path_count": len(chains), "hold_checkpoint_count": sum(map(len, chains.values())),
@@ -349,14 +320,15 @@ def validate_notes(notes, duration):
 
 
 def write_asset(path, profile, notes):
+    validate_side_gestures(notes)
     source = path.read_text(encoding="utf-8")
     # Only this known SongChart schema is supported; fail rather than drop fields.
-    if not re.search(r"^  notes:(?: \[\])?\n(?:  - lane: \d+\n    time: [\d.]+\n(?:    chainId: \d+\n)?)*\s*\Z", source, re.M):
+    if not re.search(r"^  notes:(?: \[\])?\n(?:  - lane: \d+\n    time: [\d.]+\n(?:    chainId: \d+\n)?(?:    special: [01]\n    offset: [-\d.]+\n)?(?:    gesture: [0-3]\n)?)*\s*\Z", source, re.M):
         raise ValueError(f"Unexpected notes serialization: {path}")
     source = re.sub(r"^  bpm: .*", f"  bpm: {profile['bpm']:g}", source, flags=re.M)
     source = re.sub(r"^  songId: .*", f"  songId: {profile['song_id']}", source, flags=re.M)
     source = source[:source.index("  notes:")] + "  notes:\n"
-    source += "".join(f"  - lane: {note['lane']}\n    time: {note['time']:.6f}\n    chainId: {note.get('chainId', 0)}\n" for note in notes)
+    source += "".join(f"  - lane: {note['lane']}\n    time: {note['time']:.6f}\n    chainId: {note.get('chainId', 0)}\n    special: {int(note.get('special', False))}\n    offset: {note.get('offset', 0):.6f}\n    gesture: {note.get('gesture', 0)}\n" for note in notes)
     path.write_text(source, encoding="utf-8", newline="\n")
 
 
@@ -372,9 +344,23 @@ def main():
         if abs(candidates[0][0] - profile["bpm"]) > 0.15:
             raise ValueError(f"{folder}: audio tempo no longer matches the profile.")
         notes, events, phase = create_notes(duration, times, strengths, bands, profile)
-        paths = add_hold_paths(notes)
-        summary = {"song": folder, "draft": True, "chart_version": 3, "bpm": profile["bpm"],
+        notes, paths = arrange_holds(notes, events, read_tonal_evidence(path), profile, phase)
+        validate_notes(notes, duration, profile['bpm'])
+        notes, special_paths = arrange_special(notes, profile['bpm'], duration)
+        notes = add_side_gestures(notes, profile['bpm'])
+        active_ids = {n.get('chainId') for n in notes if not n.get('special')}
+        paths = [p for p in paths if p['points'][0].get('chainId') in active_ids]
+        summary = {"song": folder, "draft": True, "chart_version": 8,
+                   "song_id": profile["song_id"],
+                   **validate_side_gestures(notes),
+                   "side_gesture_basis": "Flicks replace isolated side attacks outside hold/centre intervals. Side holds remain ordinary holds. All note times and centre traces are preserved.",
+                   "special_paths": special_paths,
+                   "special_basis": "Authored beat-grid gestures inside the centre lane; not sustained-note transcription.", "bpm": profile["bpm"],
                    "hold_paths": paths,
+                   "hold_basis": "Component onset, short-window release/reattack boundaries and long-window continuity; fixed-lane holds, not instrument or melody transcription.",
+                   "hold_boundary_window_seconds": round(EDGE_WINDOW / RATE, 6),
+                   "minimum_hold_seconds": minimum_hold_seconds(profile["bpm"]),
+                   "tap_draft_event_count": len(events),
                    "role_basis": "Mixed-audio frequency bands plus score-inspired design; not instrument isolation or full-score transcription.",
                    "reference_observations": "Tools/chart_references.json",
                    "percussion_role_starts_seconds": round(phase + profile["percussion_intro_beats"] * 60 / profile["bpm"], 6),
@@ -385,7 +371,7 @@ def main():
                    "analysis_sample_rate": RATE, "hop_samples": HOP,
                    "beat_phase_seconds": round(phase, 6), "detected_onsets": len(times),
                    "tempo_candidates": candidates, "references": profile["sources"],
-                   **validate_notes(notes, duration),
+                   **validate_arrangement(notes, duration),
                    "median_grid_error_ms": round(float(np.median([abs(e["grid_error_ms"]) for e in events])), 2),
                    "notes_sha256": hashlib.sha256(json.dumps(notes, separators=(",", ":")).encode()).hexdigest()}
         print(json.dumps(summary, indent=2))

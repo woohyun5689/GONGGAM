@@ -23,7 +23,10 @@ namespace Gonggam.Rhythm.Tests
             if (testSongs != null)
                 foreach (var song in testSongs)
                 {
+                    if (song == null) continue;
                     PlayerPrefs.DeleteKey("Gonggam.Best." + song.songId);
+                    PlayerPrefs.DeleteKey("Gonggam.Best." + song.songId + SpecialPatternExclusivity.ScoreKeySuffix);
+                    PlayerPrefs.DeleteKey("Gonggam.Best." + song.songId + SpecialPatternExclusivity.ScoreKeySuffix + RhythmSession.SpecialScoreKeySuffix);
                     Object.Destroy(song);
                 }
             yield return null;
@@ -63,14 +66,72 @@ namespace Gonggam.Rhythm.Tests
             game = root.AddComponent<RhythmGameController>();
             typeof(RhythmGameController).GetField("songLibrary", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(game, songs);
             root.SetActive(true);
+            typeof(RhythmGameController).GetField("sceneTransitionSeconds", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(game, 0f);
             yield return null;
             Assert.That(game.SelectedSong, Is.SameAs(songs[0]));
             Assert.That(game.HasChart, Is.EqualTo(withCharts));
+            Assert.That(game.State, Is.EqualTo(PlayState.Title));
+            var menuRoot = root.transform.Find("Rhythm Canvas/Video-first menu");
+            var ambient = menuRoot.GetComponent<VideoBackdrop>();
+            Assert.That(ambient.Clip, Is.EqualTo(songs[0].backgroundVideo).Or.EqualTo(songs[1].backgroundVideo));
+            yield return WaitForMenuVideo(ambient, ambient.Clip);
+            var ambientPlayer = menuRoot.GetComponentInChildren<VideoPlayer>();
+            var ambientAudio = menuRoot.GetComponent<AudioSource>();
+            Assert.That(ambientPlayer, Is.Not.Null);
+            Assert.That(ambientPlayer.isPlaying, Is.True);
+            Assert.That(ambientPlayer.frame, Is.GreaterThan(0));
+            Assert.That(ambientPlayer.audioOutputMode, Is.EqualTo(VideoAudioOutputMode.None));
+            Assert.That(root.GetComponent<AudioSource>().isPlaying, Is.False);
+            Canvas.ForceUpdateCanvases();
+            foreach (var surface in menuRoot.GetComponentsInChildren<MenuSurfaceGraphic>())
+            {
+                Assert.That(surface.canvasRenderer, Is.Not.Null, surface.name + " must have a renderer.");
+                Assert.That(surface.canvasRenderer.GetMesh().vertexCount, Is.GreaterThan(0), surface.name + " must render over bright video.");
+            }
+            var firstBackground = ambient.Clip;
+            Capture("video-first-title.png");
+            var firstMusic = ambientAudio.clip;
+            float beforeSettings = ambientAudio.time;
+            double settingsOpened = AudioSettings.dspTime;
+            MenuButton("Settings").onClick.Invoke();
+            Assert.That(game.State, Is.EqualTo(PlayState.Settings));
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.That(menuRoot.GetComponent<AudioSource>(), Is.SameAs(ambientAudio));
+            Assert.That(ambientAudio.clip, Is.SameAs(firstMusic));
+            Assert.That(ambientAudio.isPlaying, Is.True);
+            Assert.That(ambientAudio.time, Is.EqualTo(beforeSettings + AudioSettings.dspTime - settingsOpened).Within(0.2),
+                "Opening settings must continue the current highlight without restarting it.");
+            Capture("video-first-settings.png");
+            MenuButton("Back").onClick.Invoke();
+            Assert.That(game.State, Is.EqualTo(PlayState.Title));
+            Assert.That(ambient.Clip, Is.Not.SameAs(firstBackground));
+            MenuButton("Primary").onClick.Invoke();
+            Assert.That(game.State, Is.EqualTo(PlayState.Ready));
             var menu = root.transform.Find("Rhythm Canvas/Safe Area/Content/Menu overlay");
-            menu.Find("Next song").GetComponent<Button>().onClick.Invoke();
+            yield return WaitForMenuVideo(ambient, songs[0].backgroundVideo);
+            MenuButton("Next song").onClick.Invoke();
             Assert.That(game.SelectedSong, Is.SameAs(songs[1]));
-            menu.Find("Next song").GetComponent<Button>().onClick.Invoke();
+            Assert.That(game.MenuBackgroundClip, Is.SameAs(songs[1].backgroundVideo));
+            yield return WaitForMenuVideo(ambient, songs[1].backgroundVideo);
+            Capture("selected-video-pppp.png");
+            MenuButton("Song 0").onClick.Invoke();
             Assert.That(game.SelectedSong, Is.SameAs(songs[0]));
+            yield return WaitForMenuVideo(ambient, songs[0].backgroundVideo);
+            // A song without video must not retain the previously selected song's footage.
+            var secondVideo = songs[1].backgroundVideo;
+            songs[1].backgroundVideo = null;
+            MenuButton("Previous song").onClick.Invoke();
+            Assert.That(game.SelectedSong, Is.SameAs(songs[1]));
+            Assert.That(game.MenuBackgroundClip, Is.Null);
+            Assert.That(menuRoot.GetComponentInChildren<RawImage>().texture, Is.Null);
+            Assert.That(ambientPlayer.isPlaying, Is.False);
+            yield return WaitForMenuAudio(songs[1], songs[1].previewStartSeconds);
+            songs[1].backgroundVideo = secondVideo;
+            // Rapid navigation should settle on the final selected video, not a stale preparation callback.
+            MenuButton("Next song").onClick.Invoke();
+            MenuButton("Next song").onClick.Invoke();
+            MenuButton("Next song").onClick.Invoke();
+            yield return WaitForMenuVideo(ambient, songs[0].backgroundVideo);
             Capture(withCharts ? "charted-song-selection.png" : "song-selection.png");
             game.StartSong();
             game.ReturnToSelection();
@@ -85,15 +146,22 @@ namespace Gonggam.Rhythm.Tests
                 var source = root.GetComponent<AudioSource>();
                 Assert.That(source.clip, Is.SameAs(songs[index].music));
                 Assert.That(root.GetComponent<VideoBackdrop>().Clip, Is.SameAs(songs[index].backgroundVideo));
-                menu.Find("Primary").GetComponent<Button>().onClick.Invoke();
+                MenuButton("Primary").onClick.Invoke();
                 double deadline = Time.realtimeSinceStartupAsDouble + 20;
                 while ((game.State == PlayState.Loading || game.SongTime < 0.8) && Time.realtimeSinceStartupAsDouble < deadline)
                     yield return null;
                 Assert.That(game.State, Is.EqualTo(PlayState.Playing));
+                Assert.That(root.transform.Find("Rhythm Canvas/Video-first menu").gameObject.activeSelf, Is.False,
+                    "Menu video and graphics must be disabled during the unchanged playfield.");
+                Assert.That(ambientPlayer.isPlaying, Is.False);
+                Assert.That(ambientAudio.isPlaying, Is.False, "Menu music must stop before gameplay audio starts.");
                 if (withCharts)
                 {
                     Assert.That(game.Session, Is.Not.Null);
-                    Assert.That(game.Session.TotalNotes, Is.EqualTo(songs[index].notes.Count));
+                    var playable = SpecialPatternExclusivity.Prepare(songs[index].notes);
+                    Assert.That(game.Session.TotalNotes, Is.EqualTo(playable.Count));
+                    for (int noteIndex = 0; noteIndex < playable.Count; noteIndex++)
+                        Assert.That(game.Session.GetNote(noteIndex), Is.EqualTo(playable[noteIndex]));
                     int visible = 0;
                     foreach (Transform note in root.transform.Find("Rhythm Canvas/Safe Area/Content/Notes"))
                         if (note.gameObject.activeSelf) visible++;
@@ -130,13 +198,18 @@ namespace Gonggam.Rhythm.Tests
                 Assert.That(game.SongTime, Is.EqualTo(paused));
                 Assert.That(source.isPlaying, Is.False);
                 Assert.That(video.isPlaying, Is.False);
-                Assert.That(menu.Find("Primary").gameObject.activeSelf, Is.True);
-                game.ResumeSong();
+                Assert.That(menuRoot.gameObject.activeSelf, Is.True);
+                Assert.That(menuRoot.GetComponentInChildren<RawImage>(true).gameObject.activeSelf, Is.False);
+                Assert.That(ambientPlayer.isPlaying, Is.False, "A pause must retain the gameplay video, not start a random clip.");
+                Assert.That(ambientAudio.isPlaying, Is.False, "The pause overlay must not play a menu highlight.");
+                Assert.That(MenuButton("Primary").gameObject.activeInHierarchy, Is.True);
+                if (withCharts) Capture("video-first-pause-" + index + ".png");
+                MenuButton("Primary").onClick.Invoke();
                 yield return new WaitForSecondsRealtime(0.3f);
                 Assert.That(video.clockTime, Is.EqualTo(source.time).Within(0.25));
                 Assert.That(video.time, Is.EqualTo(source.time).Within(0.25));
                 game.PauseSong();
-                menu.Find("Secondary").GetComponent<Button>().onClick.Invoke();
+                MenuButton("Restart").onClick.Invoke();
                 Assert.That(game.SongTime, Is.LessThan(0));
                 Assert.That(background.texture, Is.Null);
                 if (withCharts)
@@ -148,10 +221,14 @@ namespace Gonggam.Rhythm.Tests
                     .SetValue(game, AudioSettings.dspTime - songs[index].music.length - 1);
                 yield return null;
                 Assert.That(game.State, Is.EqualTo(PlayState.Results));
+                Assert.That(root.transform.Find("Rhythm Canvas/Video-first menu").gameObject.activeSelf, Is.True);
+                yield return WaitForMenuVideo(ambient, ambient.Clip);
+                Assert.That(ambientPlayer.isPlaying, Is.True);
+                Capture("video-first-results-" + index + ".png");
                 Assert.That(menu.Find("Title").GetComponent<Text>().text,
                     Is.EqualTo(withCharts ? "TRACK COMPLETE" : "PLAYBACK COMPLETE"));
                 if (withCharts) Assert.That(game.Session.Complete, Is.True);
-                menu.Find("Song select").GetComponent<Button>().onClick.Invoke();
+                MenuButton("Song select").onClick.Invoke();
                 Assert.That(game.State, Is.EqualTo(PlayState.Ready));
                 Assert.That(source.isPlaying, Is.False);
                 yield return null;
@@ -161,6 +238,215 @@ namespace Gonggam.Rhythm.Tests
                 Assert.That(noteLayers, Is.EqualTo(1));
                 game.ChangeSong(1);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator MenuMusicVolumeAndFocusPausePreserveTheHighlight()
+        {
+            const string volumeKey = "Gonggam.MusicVolume";
+            bool hadVolume = PlayerPrefs.HasKey(volumeKey);
+            float savedVolume = PlayerPrefs.GetFloat(volumeKey);
+            try
+            {
+                var song = CloneMenuSong();
+                CreateMenuGame(song);
+                var backdrop = root.transform.Find("Rhythm Canvas/Video-first menu").GetComponent<VideoBackdrop>();
+                yield return WaitForMenuVideo(backdrop, song.backgroundVideo);
+                var audio = MenuAudio;
+                var video = backdrop.GetComponentInChildren<VideoPlayer>();
+                game.ShowSettings();
+                var slider = root.transform.Find("Rhythm Canvas/Video-first menu/Safe Area/Content/Page/Slider 음악").GetComponent<Slider>();
+                slider.value = 0.23f;
+                Assert.That(audio.volume, Is.EqualTo(0.23f).Within(0.001f));
+                Assert.That(root.GetComponent<AudioSource>().volume, Is.EqualTo(audio.volume));
+                Assert.That(game.MusicVolume, Is.EqualTo(audio.volume));
+
+                game.SendMessage("OnApplicationFocus", false);
+                float pausedAudio = audio.time;
+                double pausedVideo = video.time;
+                yield return new WaitForSecondsRealtime(0.25f);
+                Assert.That(audio.isPlaying, Is.False);
+                Assert.That(video.isPlaying, Is.False);
+                Assert.That(audio.time, Is.EqualTo(pausedAudio).Within(0.05));
+                Assert.That(video.time, Is.EqualTo(pausedVideo).Within(0.05));
+                game.SendMessage("OnApplicationFocus", true);
+                yield return new WaitForSecondsRealtime(0.25f);
+                Assert.That(audio.isPlaying, Is.True);
+                Assert.That(video.isPlaying, Is.True);
+                Assert.That(audio.time, Is.InRange(pausedAudio + 0.1f, pausedAudio + 0.65f));
+                Assert.That(video.time, Is.EqualTo(audio.time).Within(0.3));
+                Assert.That(audio.clip, Is.SameAs(song.music));
+            }
+            finally
+            {
+                if (hadVolume) PlayerPrefs.SetFloat(volumeKey, savedVolume);
+                else PlayerPrefs.DeleteKey(volumeKey);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ShortMenuHighlightRepeatsMusicAndVideoAtTheHighlight()
+        {
+            var song = CloneMenuSong();
+            song.previewDurationSeconds = 1;
+            CreateMenuGame(song);
+            var backdrop = root.transform.Find("Rhythm Canvas/Video-first menu").GetComponent<VideoBackdrop>();
+            yield return WaitForMenuVideo(backdrop, song.backgroundVideo);
+            var audio = MenuAudio;
+            float previous = audio.time;
+            bool restarted = false;
+            double deadline = Time.realtimeSinceStartupAsDouble + 8;
+            while (Time.realtimeSinceStartupAsDouble < deadline)
+            {
+                yield return null;
+                if (!audio.isPlaying) continue; // A decoder may take a moment to seek between excerpts.
+                float current = audio.time;
+                if (current < previous - 0.4f) { restarted = true; break; }
+                previous = current;
+            }
+            Assert.That(restarted, Is.True, "The preview must repeat its configured excerpt instead of continuing to the song end.");
+            Assert.That(audio.time, Is.InRange(song.previewStartSeconds - 0.1f, song.previewStartSeconds + 0.6f));
+            yield return new WaitForSecondsRealtime(0.2f);
+            var video = backdrop.GetComponentInChildren<VideoPlayer>();
+            Assert.That(video.isPlaying, Is.True);
+            Assert.That(video.time, Is.EqualTo(audio.time).Within(0.3));
+            Assert.That(root.GetComponent<AudioSource>().isPlaying, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator AudioOnlyPreviewsClampInvalidHighlightStarts()
+        {
+            var song = CloneMenuSong();
+            song.backgroundVideo = null;
+            song.previewDurationSeconds = 1;
+            CreateMenuGame(song);
+            float[] invalidStarts = { float.NaN, float.PositiveInfinity, -10, float.MaxValue };
+            foreach (float start in invalidStarts)
+            {
+                song.previewStartSeconds = start;
+                game.ReturnToTitle();
+                game.ReturnToSelection();
+                double expected = start == float.MaxValue ? song.music.length - song.previewDurationSeconds : 0;
+                yield return WaitForMenuAudio(song, expected, 0.5);
+                Assert.That(game.MenuBackgroundClip, Is.Null);
+                Assert.That(root.transform.Find("Rhythm Canvas/Video-first menu").GetComponentInChildren<RawImage>().texture, Is.Null);
+                Assert.That(MenuAudio.time, Is.GreaterThanOrEqualTo(0).And.LessThan(song.music.length));
+                Assert.That(root.GetComponent<AudioSource>().isPlaying, Is.False);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator RegisteredPhrasingPathsRenderAndRemainHeldUntilTheAudioRelease()
+        {
+            testSongs = new SongChart[2];
+            int songIndex = 0;
+            foreach (string folder in new[] { "MarinoImSorryMom", "TakPppp" })
+            {
+                var original = AssetDatabase.LoadAssetAtPath<SongChart>("Assets/RhythmGame/Songs/" + folder + "/Song.asset");
+                var preview = Object.Instantiate(original);
+                preview.songId = "test-phrasing-" + System.Guid.NewGuid().ToString("N");
+                preview.backgroundVideo = null; // Freeze gameplay without waiting for a media decoder.
+                // Isolate authored side phrasing here; special preview exclusion has
+                // separate integration coverage and can remove these entire holds.
+                preview.notes.RemoveAll(note => note.special);
+                testSongs[songIndex++] = preview;
+                root = new GameObject("Phrasing preview");
+                root.SetActive(false);
+                game = root.AddComponent<RhythmGameController>();
+                typeof(RhythmGameController).GetField("song", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(game, preview);
+                root.SetActive(true);
+                typeof(RhythmGameController).GetField("sceneTransitionSeconds", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(game, 0f);
+                game.StartSong();
+                yield return null;
+                int head = -1;
+                for (int i = 0; i < game.Session.TotalNotes; i++)
+                {
+                    int next = game.Session.NextInChain(i);
+                    ChartNote note = game.Session.GetNote(i);
+                    if (next >= 0 && !note.special && note.gesture == NoteGesture.Trace) { head = i; break; }
+                }
+                Assert.That(head, Is.GreaterThanOrEqualTo(0), "The chart should contain audio-bounded holds.");
+                ChartNote start = game.Session.GetNote(head), end = game.Session.GetNote(game.Session.NextInChain(head));
+                game.Session.Advance(start.time - 0.16);
+                game.Session.Press(7, start.lane, start.time);
+                double time = start.time + (end.time - start.time) * 0.35;
+                float lane = Mathf.Lerp(start.lane, end.lane, 0.35f);
+                game.Session.Move(7, lane, time);
+                typeof(RhythmGameController).GetField("startDsp", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .SetValue(game, AudioSettings.dspTime - time);
+                game.PauseSong();
+                game.Session.ResumeHolds(time);
+                game.Session.Press(8, lane, time);
+                root.transform.Find("Rhythm Canvas/Safe Area/Content/Menu overlay").gameObject.SetActive(false);
+                root.transform.Find("Rhythm Canvas/Video-first menu").gameObject.SetActive(false);
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                Assert.That(game.Session.IsChainTracking(head), Is.True);
+                var ribbon = root.GetComponentInChildren<LongNoteRibbonGraphic>();
+                Assert.That(ribbon.canvasRenderer.GetMesh().vertexCount, Is.GreaterThan(100));
+                Capture("phrasing-" + folder + ".png");
+                game.Session.Move(8, end.lane, end.time);
+                Assert.That(game.Session.IsResolved(game.Session.NextInChain(head)), Is.True);
+                Object.Destroy(root);
+                yield return null;
+            }
+        }
+
+        private Button MenuButton(string name) => root.transform.Find("Rhythm Canvas/Video-first menu/Safe Area/Content/Page/" + name).GetComponent<Button>();
+
+        private AudioSource MenuAudio => root.transform.Find("Rhythm Canvas/Video-first menu").GetComponent<AudioSource>();
+
+        private SongChart CloneMenuSong()
+        {
+            var original = AssetDatabase.LoadAssetAtPath<SongChart>("Assets/RhythmGame/Songs/MarinoImSorryMom/Song.asset");
+            var song = Object.Instantiate(original);
+            song.songId = "test-menu-highlight-" + System.Guid.NewGuid().ToString("N");
+            testSongs = new[] { song };
+            return song;
+        }
+
+        private void CreateMenuGame(SongChart song)
+        {
+            root = new GameObject("Menu highlight test");
+            root.AddComponent<AudioListener>();
+            root.SetActive(false);
+            game = root.AddComponent<RhythmGameController>();
+            typeof(RhythmGameController).GetField("songLibrary", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(game, new[] { song });
+            root.SetActive(true);
+            typeof(RhythmGameController).GetField("sceneTransitionSeconds", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(game, 0f);
+        }
+
+        private IEnumerator WaitForMenuAudio(SongChart expected, double expectedStart, double startTolerance = 2)
+        {
+            var audio = MenuAudio;
+            Assert.That(audio, Is.Not.Null);
+            double deadline = Time.realtimeSinceStartupAsDouble + 20;
+            while ((!audio.isPlaying || audio.clip != expected.music) && Time.realtimeSinceStartupAsDouble < deadline)
+                yield return null;
+            Assert.That(audio.isPlaying, Is.True);
+            Assert.That(audio.clip, Is.SameAs(expected.music));
+            Assert.That(audio.time, Is.InRange(expectedStart - 0.1, expectedStart + startTolerance),
+                "Menu music must begin at the matching song's highlight.");
+        }
+
+        private IEnumerator WaitForMenuVideo(VideoBackdrop backdrop, VideoClip expected)
+        {
+            Assert.That(game.MenuBackgroundClip, Is.SameAs(expected));
+            SongChart expectedSong = System.Array.Find(testSongs, song => song.backgroundVideo == expected);
+            Assert.That(expectedSong, Is.Not.Null, "The displayed video must resolve to a song in this test library.");
+            yield return WaitForMenuAudio(expectedSong, expectedSong.previewStartSeconds);
+            double deadline = Time.realtimeSinceStartupAsDouble + 20;
+            var player = backdrop.GetComponentInChildren<VideoPlayer>();
+            while ((!player.isPlaying || player.clip != expected || player.frame < 1) && Time.realtimeSinceStartupAsDouble < deadline)
+                yield return null;
+            Assert.That(player.clip, Is.SameAs(expected));
+            Assert.That(player.isPlaying, Is.True);
+            Assert.That(player.frame, Is.GreaterThan(0));
+            Assert.That(backdrop.GetComponentInChildren<RawImage>().texture, Is.Not.Null);
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.That(MenuAudio.isPlaying, Is.True);
+            Assert.That(player.time, Is.EqualTo(MenuAudio.time).Within(0.3), "The highlight audio and visible video must stay synchronized.");
+            Assert.That(root.GetComponent<AudioSource>().isPlaying, Is.False, "Selecting a preview must not start gameplay audio.");
         }
 
         private void Capture(string file)
@@ -181,6 +467,7 @@ namespace Gonggam.Rhythm.Tests
             canvas.planeDistance = 1;
             Canvas.ForceUpdateCanvases();
             game.SendMessage("RefreshLayout");
+            foreach (var text in canvas.GetComponentsInChildren<Text>()) text.SetAllDirty();
             Canvas.ForceUpdateCanvases();
             camera.Render();
             var previous = RenderTexture.active;

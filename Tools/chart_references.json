@@ -33,9 +33,16 @@
       "applied": "Suppress percussion-role assignment in the first 16 beats (about 6.37 seconds using the local audio phase). Keep melodic/low accompaniment notes there. Afterward let percussive audio evidence support accents; do not invent drum hits in silent sections."
     }
   ],
+  "long_note_application_v4": {
+    "basis": "Public score role observations plus measured tonal continuity of the registered WAV; not full-score transcription.",
+    "MarinoImSorryMom": "The bass preview contains separated notes and rests. Keep fast articulation as taps; only sustained mixed-audio components justify a hold. The guitar chord cycle guides phrase spacing, never proves that every accompaniment attack sustains.",
+    "TakPppp": "The fingerstyle preview separates low accompaniment from short upper notes. Favor low-register sustain in the intro and retain the four-bar drum-rest prior. Elsewhere use the registered audio, not the timing of the shorter guitar arrangement.",
+    "flow": "At least 0.70 seconds per hold, at most one adjacent-lane change, at most one hold per four-bar phrase and at least two beats between holds. Retain only safe distant quarter accents.",
+    "verification": "Guitar publisher metadata rechecked on 2026-10-13: 152 BPM, 4/4, Intro/A arrangement. The drum page did not open in the text browser on this pass; its previously recorded public-preview observation is retained."
+  },
   "interpretation_limits": [
     "Frequency bands cannot reliably distinguish bass from kick, or guitar from voice; role_hints are design estimates.",
     "Beat phase was measured from the bundled WAV. The four-bar intro alignment is a score-informed draft assumption, not a sample-accurate original stem alignment.",
-    "Every note time remains a detected local audio attack. No score PDF, tab image, lyric text or external MIDI is redistributed."
+    "Tap and hold-head times use detected local audio attacks. Hold ends may be beat-aligned releases and small taps inside a held phrase may be removed. No score PDF, tab image, lyric text or external MIDI is redistributed."
   ]
 }

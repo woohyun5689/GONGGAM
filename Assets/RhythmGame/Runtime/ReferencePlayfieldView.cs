@@ -12,7 +12,7 @@ namespace Gonggam.Rhythm
         private readonly RhythmGameController game;
         private readonly Font font;
         private readonly Texture2D original, clean;
-        private readonly Material noteMaterial, circleMaterial, foregroundMaterial, floorMaterial;
+        private readonly Material noteMaterial, circleMaterial, foregroundMaterial;
         private readonly CanvasScaler scaler;
         private readonly RectTransform safeRoot, content;
         private Rect layoutViewport, layoutSafeArea;
@@ -23,13 +23,17 @@ namespace Gonggam.Rhythm
         private readonly Button previousSong, nextSong, songSelect;
         private readonly Text selectionHeading;
         private RectTransform noteLayer;
-        private ReferenceArtworkGraphic[] notes;
+        private RhythmNoteGraphic[] notes;
+        private readonly SpecialLaneGuideGraphic specialGuide;
+        private readonly SpecialJudgementGraphic specialJudgement;
+        private readonly Text specialHintTitle, specialHint, specialLineLabel;
+        private readonly Text gestureHint;
+        private readonly Text[] laneJudgements = new Text[5];
+        private readonly float[] laneFeedbackUntil = new float[5];
         private LongNoteRibbonGraphic ribbons;
+        private readonly NoteHitBurstGraphic hitBursts;
+        private readonly GameplayCharacterView characters;
         private float feedbackUntil;
-        private readonly Rect[] noteSamples = {
-            new Rect(429, 493, 162, 43), new Rect(550, 592, 180, 48),
-            new Rect(766, 438, 140, 39), new Rect(940, 591, 179, 49), new Rect(1081, 491, 163, 46)
-        };
         public Canvas Canvas { get; }
         public RectTransform Content => content;
 
@@ -46,11 +50,8 @@ namespace Gonggam.Rhythm
             noteMaterial.SetFloat("_Mode", 1);
             circleMaterial = new Material(shader) { name = "Original pause circle" };
             circleMaterial.SetFloat("_Mode", 2);
-            foregroundMaterial = new Material(shader) { name = "Original character and ring cutouts" };
-            foregroundMaterial.SetFloat("_Mode", 3);
-            floorMaterial = new Material(shader) { name = "Subtle lane tint without neon rails" };
-            floorMaterial.SetFloat("_Mode", 4);
-            floorMaterial.SetFloat("_LaneOpacity", 0.15f);
+            foregroundMaterial = new Material(shader) { name = "Original stationary character stages" };
+            foregroundMaterial.SetFloat("_Mode", 6);
 
             var canvasObject = new GameObject("Rhythm Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             canvasObject.transform.SetParent(parent, false);
@@ -67,36 +68,50 @@ namespace Gonggam.Rhythm
             content.sizeDelta = new Vector2(PerspectiveLaneGeometry.ReferenceWidth, PerspectiveLaneGeometry.ReferenceHeight);
             content.anchoredPosition = Vector2.zero;
 
-            var road = Artwork("Empty highway", content, clean, new Rect(0, 0, 1672, 941));
-            road.Highway = true;
-            road.EdgeInset = -12;
-            road.material = floorMaterial;
-            road.SetVerticesDirty();
-            var foreground = Artwork("Original characters and foreground", content, original, new Rect(0, 0, 1672, 941));
-            foreground.Highway = true;
-            foreground.StartY = 690;
-            foreground.EdgeInset = 12;
-            foreground.material = foregroundMaterial;
-            foreground.SetVerticesDirty();
+            var road = FullRect("Empty highway", content).gameObject.AddComponent<RhythmLaneGraphic>();
+            road.raycastTarget = false;
+            specialGuide = FullRect("Special lane guide", content).gameObject.AddComponent<SpecialLaneGuideGraphic>();
+            specialGuide.raycastTarget = false;
+            characters = new GameplayCharacterView(content);
+            specialJudgement = FullRect("Special judgement line", content).gameObject.AddComponent<SpecialJudgementGraphic>();
+            specialJudgement.raycastTarget = false;
             for (int lane = 0; lane < 5; lane++)
             {
                 var image = FullRect("Lane " + (lane + 1), content).gameObject.AddComponent<Image>();
                 image.color = Color.clear;
                 image.canvasRenderer.cullTransparentMesh = false;
                 image.raycastTarget = true;
-                image.gameObject.AddComponent<PerspectiveLaneRaycast>().Lane = lane;
+                var laneRaycast = image.gameObject.AddComponent<PerspectiveLaneRaycast>();
+                laneRaycast.Lane = lane;
+                laneRaycast.View = this;
                 var touch = image.gameObject.AddComponent<LaneTouchArea>();
                 touch.Game = game;
                 touch.Lane = lane;
             }
-            var pauseArt = Artwork("Pause", content, original, new Rect(47, 5, 90, 90));
-            pauseArt.material = circleMaterial;
-            pauseArt.raycastTarget = true;
-            pause = pauseArt.gameObject.AddComponent<Button>();
-            pause.targetGraphic = pauseArt;
-            pause.transition = Selectable.Transition.None;
-            pause.navigation = new Navigation { mode = Navigation.Mode.None };
-            pause.onClick.AddListener(game.TogglePause);
+            hitBursts = FullRect("Note hit bursts", content).gameObject.AddComponent<NoteHitBurstGraphic>();
+            for (int lane = 0; lane < 5; lane++)
+            {
+                laneJudgements[lane] = Label("Lane judgement " + lane, content, "",
+                    new Rect(PerspectiveLaneGeometry.CenterX(lane, PerspectiveLaneGeometry.JudgementY) - 80, 594, 160, 32),
+                    24, Color.white);
+                laneJudgements[lane].gameObject.AddComponent<Outline>().effectColor = new Color(0, 0, 0, .9f);
+            }
+            Font korean = Resources.Load<Font>("Rhythm/Fonts/NanumGothic-Regular") ?? font;
+            specialLineLabel = Label("Special judgement caption", content, "캐릭터를 누르세요", new Rect(1040, 673, 280, 42), 28, RhythmNoteGraphic.Gold);
+            specialLineLabel.font = korean;
+            specialLineLabel.gameObject.AddComponent<Outline>().effectColor = Color.black;
+            specialHintTitle = Label("Special judgement title", content, "중앙 특수 노트", new Rect(1326, 183, 330, 40), 24, RhythmNoteGraphic.Gold);
+            specialHintTitle.font = korean;
+            specialHintTitle.gameObject.AddComponent<Outline>().effectColor = Color.black;
+            specialHint = Label("Special judgement help", content, "", new Rect(1326, 223, 330, 72), 24, Color.white);
+            specialHint.font = korean;
+            specialHint.gameObject.AddComponent<Outline>().effectColor = Color.black;
+            gestureHint = Label("Side gesture help", content, "좌우 레인 플릭\n파랑 화살표: 방향대로 튕기기", new Rect(1326, 320, 330, 100), 21, Color.white);
+            gestureHint.font = korean;
+            gestureHint.gameObject.AddComponent<Outline>().effectColor = Color.black;
+            var pauseRect = FullRect("Pause", content);
+            Place(pauseRect, new Rect(47, 14, 80, 80));
+            pause = MenuButtonStyle.Create(pauseRect, "", font, game.TogglePause, PauseActionIconGraphic.Symbol.Pause);
             Artwork("Score card", content, clean, new Rect(1454, 20, 190, 136));
             score = Label("Score", content, "0", new Rect(1468, 26, 166, 50), 40, Color.white);
             combo = Label("Combo", content, "0", new Rect(1490, 96, 127, 55), 52, Color.white);
@@ -106,10 +121,11 @@ namespace Gonggam.Rhythm
             var outerGlow = combo.gameObject.AddComponent<Shadow>();
             outerGlow.effectColor = new Color(0, 1, 1, 0.65f);
             outerGlow.effectDistance = new Vector2(0, -1);
-            judgement = Label("Judgement", content, "", new Rect(750, 510, 172, 65), 34, Color.white);
+            judgement = Label("Judgement", content, "", new Rect(1090, 380, 230, 65), 34, Color.white);
             judgement.fontStyle = FontStyle.BoldAndItalic;
             judgement.transform.localRotation = Quaternion.Euler(0, 0, 9);
             perfect = Artwork("Original PERFECT lettering", content, original, new Rect(753, 510, 170, 77));
+            Place(perfect.rectTransform, new Rect(1110, 370, 170, 77));
             perfect.material = noteMaterial;
             // Exclude the baked rails at both edges of the feedback crop.
             perfect.NormalizedOutline = new[] {
@@ -144,46 +160,48 @@ namespace Gonggam.Rhythm
 
         public void CreateNotes(ChartNote[] chart)
         {
+            // Keep view indices identical to RhythmSession, including editor preview charts.
+            chart = (ChartNote[])chart.Clone();
+            Array.Sort(chart, (a, b) => a.time != b.time ? a.time.CompareTo(b.time) : a.lane.CompareTo(b.lane));
+            var seenChains = new System.Collections.Generic.HashSet<int>();
             if (noteLayer != null)
             {
                 noteLayer.gameObject.SetActive(false);
                 UnityEngine.Object.Destroy(noteLayer.gameObject);
             }
-            notes = new ReferenceArtworkGraphic[chart.Length];
-            // Polygons exclude the original lane rails and hold tails surrounding the tap-note art.
-            Vector2[][] outlines = {
-                Outline(0, 450,497, 581,497, 588,503, 580,525, 572,532, 435,532, 429,526, 439,504),
-                Outline(1, 570,597, 716,597, 727,604, 725,620, 718,634, 562,636, 550,630, 552,618, 560,605),
-                Outline(2, 781,442, 892,442, 902,447, 901,466, 895,474, 778,474, 769,470, 770,451),
-                Outline(3, 953,596, 1099,596, 1110,604, 1117,623, 1111,634, 955,635, 943,628, 942,609),
-                Outline(4, 1094,496, 1216,496, 1226,501, 1240,522, 1237,529, 1100,532, 1091,524, 1084,502)
-            };
+            notes = new RhythmNoteGraphic[chart.Length];
             var layer = FullRect("Notes", content);
             noteLayer = layer;
-            layer.SetSiblingIndex(7);
+            // Draw notes over the road and under the independently animated bodies.
+            layer.SetSiblingIndex(characters.Root.GetSiblingIndex());
+            specialJudgement.transform.SetSiblingIndex(characters.Root.GetSiblingIndex());
             ribbons = FullRect("Hold paths", layer).gameObject.AddComponent<LongNoteRibbonGraphic>();
             ribbons.raycastTarget = false;
             for (int i = 0; i < chart.Length; i++)
             {
-                notes[i] = Artwork("Note " + i, layer, original, noteSamples[chart[i].lane]);
-                notes[i].material = noteMaterial;
-                notes[i].NormalizedOutline = outlines[chart[i].lane];
+                notes[i] = FullRect("Note " + i, layer).gameObject.AddComponent<RhythmNoteGraphic>();
+                notes[i].Lane = chart[i].lane;
+                notes[i].Special = chart[i].special;
+                notes[i].Gesture = chart[i].gesture;
+                notes[i].Checkpoint = chart[i].chainId > 0 && !seenChains.Add(chart[i].chainId);
+                notes[i].raycastTarget = false;
                 notes[i].gameObject.SetActive(false);
             }
-        }
-
-        private Vector2[] Outline(int lane, params float[] points)
-        {
-            Rect sample = noteSamples[lane];
-            var polygon = new Vector2[points.Length / 2];
-            for (int i = 0; i < polygon.Length; i++)
-                polygon[i] = new Vector2((points[i * 2] - sample.x) / sample.width, (points[i * 2 + 1] - sample.y) / sample.height);
-            return polygon;
         }
 
         public void RenderNotes(RhythmSession session, double time, float approach)
         {
             ribbons.Render(session, time, approach);
+            SetCenterControl(game.CenterControlPosition, game.IsCenterCharacterHeld);
+            specialJudgement.Render(session, game.JudgementTime, approach, game.CenterControlPosition, game.IsCenterInputHeld);
+            specialHint.gameObject.SetActive(specialJudgement.Visible);
+            specialHintTitle.gameObject.SetActive(specialJudgement.Visible);
+            specialLineLabel.gameObject.SetActive(specialJudgement.Visible);
+            specialHint.text = "누르고 좌우로 움직이세요\n놓쳐도 계속 이어갈 수 있어요";
+            specialLineLabel.text = specialJudgement.Status;
+            specialLineLabel.color = specialJudgement.FeedbackColor;
+            specialHint.color = specialJudgement.FeedbackColor;
+            gestureHint.gameObject.SetActive(session != null && session.HasGestureNotes);
             for (int i = 0; i < notes.Length; i++)
             {
                 ChartNote note = session.GetNote(i);
@@ -193,9 +211,10 @@ namespace Gonggam.Rhythm
                 bool visible = !session.IsResolved(i) && remaining <= approach && y < 690;
                 if (notes[i].gameObject.activeSelf != visible) notes[i].gameObject.SetActive(visible);
                 if (!visible) continue;
-                float width = Mathf.Max(2, PerspectiveLaneGeometry.NoteWidth(note.lane, y, 0.86f));
-                float height = width * noteSamples[note.lane].height / noteSamples[note.lane].width;
-                float x = PerspectiveLaneGeometry.CenterX(note.lane, y);
+                bool gesture = note.gesture != NoteGesture.Trace;
+                float width = Mathf.Max(2, PerspectiveLaneGeometry.NoteWidth(note.lane, y, gesture ? .54f : note.special ? 0.105f : 0.86f));
+                float height = width * (gesture ? .7f : note.special ? 0.52f : 0.23f);
+                float x = PerspectiveLaneGeometry.PathX(note.Position, y);
                 Place(notes[i].rectTransform, new Rect(x - width / 2, y - height / 2, width, height));
             }
             countdown.text = time < 0 ? Math.Ceiling(-time).ToString() : "";
@@ -209,13 +228,33 @@ namespace Gonggam.Rhythm
 
         public float LanePositionAtScreenPoint(Vector2 screenPoint)
         {
-            if (overlay.activeSelf) return float.NaN;
+            return TryReferencePoint(screenPoint, out Vector2 point) ? PerspectiveLaneGeometry.TouchLanePositionAt(point) : float.NaN;
+        }
+
+        public bool TryReferencePoint(Vector2 screenPoint, out Vector2 point)
+        {
+            point = default;
+            if (overlay.activeSelf) return false;
             RefreshLayout();
             Camera camera = Canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : Canvas.worldCamera;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(content, screenPoint, camera, out Vector2 local))
-                return float.NaN;
-            if (content.rect.width <= 0 || content.rect.height <= 0) return float.NaN;
-            return PerspectiveLaneGeometry.LanePositionAt(PerspectiveLaneGeometry.LocalToReference(local, content.rect));
+                return false;
+            if (content.rect.width <= 0 || content.rect.height <= 0) return false;
+            point = PerspectiveLaneGeometry.LocalToReference(local, content.rect);
+            return !float.IsNaN(point.x) && !float.IsInfinity(point.x) && !float.IsNaN(point.y) && !float.IsInfinity(point.y);
+        }
+
+        public bool CanGrabCenterCharacter(Vector2 screenPoint) => game.State == PlayState.Playing &&
+            game.Session != null && game.Session.HasSpecialNotes && TryReferencePoint(screenPoint, out Vector2 point) &&
+            characters.CenterGrabBounds.Contains(point);
+
+        public void SetCenterControl(float position, bool held)
+        {
+            characters.SetCenterPosition(position);
+            specialGuide.CharacterPosition = specialGuide.KeyboardPosition = position;
+            specialGuide.CharacterHeld = held;
+            specialGuide.ShowKeyboard = held || UnityEngine.InputSystem.Keyboard.current != null;
+            specialGuide.SetVerticesDirty();
         }
 
         public void RefreshLayout()
@@ -257,6 +296,13 @@ namespace Gonggam.Rhythm
 
         public void Tick(bool playing)
         {
+            hitBursts.Tick();
+            characters.Tick(game.Session, game.SongTime, game.SelectedSong != null ? game.SelectedSong.bpm : 120, playing);
+            if (playing) SetCenterControl(game.CenterControlPosition, game.IsCenterCharacterHeld);
+            if (!playing && game.State != PlayState.Paused) characters.Reset();
+            for (int lane = 0; lane < laneJudgements.Length; lane++)
+                if ((!playing && game.State != PlayState.Paused) || Time.unscaledTime > laneFeedbackUntil[lane])
+                    laneJudgements[lane].text = "";
             if (!playing || Time.unscaledTime <= feedbackUntil) return;
             perfect.gameObject.SetActive(false);
             judgement.text = "";
@@ -270,7 +316,13 @@ namespace Gonggam.Rhythm
 
         public void ShowJudgement(HitResult result, RhythmSession session)
         {
+            characters.React(result, session, game.SongTime);
             notes[result.NoteIndex].gameObject.SetActive(false);
+            hitBursts.Play(session.GetNote(result.NoteIndex).lane, result.Judgement, session.GetNote(result.NoteIndex).Position);
+            int lane = session.GetNote(result.NoteIndex).lane;
+            laneJudgements[lane].text = result.Judgement.ToString().ToUpperInvariant();
+            laneJudgements[lane].color = result.Judgement == Judgement.Miss ? new Color(1, .3f, .4f) : new Color(.6f, 1, .88f);
+            laneFeedbackUntil[lane] = Time.unscaledTime + .45f;
             perfect.gameObject.SetActive(result.Judgement == Judgement.Perfect);
             judgement.text = result.Judgement == Judgement.Perfect ? "" : result.Judgement.ToString().ToUpperInvariant();
             judgement.color = result.Judgement == Judgement.Miss ? new Color(1, 0.25f, 0.4f) : new Color(0.3f, 1, 1);
@@ -280,11 +332,14 @@ namespace Gonggam.Rhythm
 
         public void BeginRun(RhythmSession session)
         {
+            characters.Reset();
+            hitBursts.Clear();
             overlay.SetActive(false);
             content.Find("Menu overlay/Primary").gameObject.SetActive(true);
             pause.interactable = true;
             perfect.gameObject.SetActive(false);
             judgement.text = countdown.text = "";
+            foreach (Text label in laneJudgements) label.text = "";
             foreach (var note in notes) note.gameObject.SetActive(false);
             ribbons.Render(null, 0, 1);
             UpdateStats(session);
@@ -292,6 +347,8 @@ namespace Gonggam.Rhythm
 
         public void ShowReady(string track, string artist, int localBest, float duration)
         {
+            characters.Reset();
+            hitBursts.Clear();
             overlay.SetActive(true);
             SetSelectionControls(true);
             songSelect.gameObject.SetActive(false);
@@ -303,7 +360,7 @@ namespace Gonggam.Rhythm
             subtitle.text = artist;
             string length = TimeSpan.FromSeconds(Math.Ceiling(duration)).ToString(@"m\:ss");
             stats.text = game.HasChart
-                ? length + "\nTap notes at the line. Hold + drag along linked notes.\nD / F / SPACE / J / K: hold the key under the path."
+                ? length + "\nSides: D / F / J / K. Centre: hold SPACE + Left / Right.\nTouch: hold the centre character and drag left / right."
                 : length + "  /  MUSIC + VIDEO\n\nNo chart yet. Enjoy the song and background video.";
             primaryLabel.text = "PLAY  /  ENTER";
             best.text = "LOCAL BEST  " + localBest.ToString("N0");
@@ -314,12 +371,13 @@ namespace Gonggam.Rhythm
 
         public void ShowPause(string track)
         {
+            hitBursts.Clear();
             SetSelectionControls(false);
             songSelect.gameObject.SetActive(true);
             overlay.SetActive(true);
             title.text = "PAUSED";
             subtitle.text = track;
-            stats.text = "Your progress is held here.\nFor a long note, resume and grab its glowing path again.";
+            stats.text = "Your progress is held here.\nFor a long note, resume and grab the lower glowing marker.";
             primaryLabel.text = "RESUME";
             best.gameObject.SetActive(false);
             secondary.gameObject.SetActive(true);
@@ -329,6 +387,8 @@ namespace Gonggam.Rhythm
 
         public void ShowResults(RhythmSession session, int localBest)
         {
+            characters.Reset();
+            hitBursts.Clear();
             SetSelectionControls(false);
             songSelect.gameObject.SetActive(true);
             overlay.SetActive(true);
@@ -346,6 +406,7 @@ namespace Gonggam.Rhythm
 
         public void ShowError(string message)
         {
+            characters.Reset();
             overlay.SetActive(true);
             SetSelectionControls(false);
             songSelect.gameObject.SetActive(true);
@@ -366,6 +427,7 @@ namespace Gonggam.Rhythm
 
         public void ShowLoading(string track)
         {
+            characters.Reset();
             overlay.SetActive(true);
             SetSelectionControls(false);
             title.text = track;
@@ -380,6 +442,7 @@ namespace Gonggam.Rhythm
 
         public void ShowPreviewComplete(string track)
         {
+            characters.Reset();
             overlay.SetActive(true);
             SetSelectionControls(false);
             title.text = "PLAYBACK COMPLETE";
@@ -449,16 +512,8 @@ namespace Gonggam.Rhythm
         {
             var rect = FullRect(name, parent);
             Place(rect, pixels);
-            var image = rect.gameObject.AddComponent<Image>();
-            image.color = new Color(0, 0.12f, 0.2f, 0.96f);
-            var border = rect.gameObject.AddComponent<Outline>();
-            border.effectColor = new Color(0, 0.8f, 1, 0.8f);
-            border.effectDistance = new Vector2(1, -1);
-            var button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            button.navigation = new Navigation { mode = Navigation.Mode.None };
-            button.onClick.AddListener(action);
-            label = Label("Caption", rect, caption, new Rect(0, 0, 1672, 941), 25, Color.white);
+            var button = MenuButtonStyle.Create(rect, caption, font, action);
+            label = rect.Find("Caption").GetComponent<Text>();
             return button;
         }
 
@@ -468,7 +523,7 @@ namespace Gonggam.Rhythm
             UnityEngine.Object.Destroy(noteMaterial);
             UnityEngine.Object.Destroy(circleMaterial);
             UnityEngine.Object.Destroy(foregroundMaterial);
-            UnityEngine.Object.Destroy(floorMaterial);
+            characters.Dispose();
         }
     }
 }

@@ -23,6 +23,7 @@ namespace Gonggam.Rhythm
         private bool hasFrame;
         private bool allowFrames;
         private bool needsSeek;
+        private bool seeking;
 
         public VideoClip Clip => backgroundVideo;
         public bool IsPrepared => player != null && player.isPrepared;
@@ -90,6 +91,13 @@ namespace Gonggam.Rhythm
             ApplyClock();
         }
 
+        /// <summary>Prepares a preview's first frame before its separate music source starts.</summary>
+        public bool PrepareAt(double songTime)
+        {
+            Synchronize(songTime, false);
+            return backgroundVideo == null || failed || (IsPrepared && !needsSeek && !seeking);
+        }
+
         public void Pause()
         {
             wantsPlayback = false;
@@ -108,6 +116,7 @@ namespace Gonggam.Rhythm
             requestedTime = 0;
             needsSeek = true;
             preparing = false;
+            seeking = false;
             if (player != null) player.Stop();
             ShowBlack();
         }
@@ -130,6 +139,7 @@ namespace Gonggam.Rhythm
                 player.skipOnDrop = true;
                 player.sendFrameReadyEvents = true;
                 player.prepareCompleted += OnPrepared;
+                player.seekCompleted += OnSeekCompleted;
                 player.frameReady += OnFrameReady;
                 player.errorReceived += OnError;
             }
@@ -170,11 +180,17 @@ namespace Gonggam.Rhythm
             if (player.length > 0)
                 time = loop ? time % player.length : Math.Min(time, Math.Max(0, player.length - 0.001));
             player.externalReferenceTime = time;
+            if (seeking) return;
             if (needsSeek)
             {
                 // Avoid seeking an already prepared first frame back to zero before its first Play.
-                if (player.canSetTime && Math.Abs(player.time - time) > 0.05) player.time = time;
                 needsSeek = false;
+                if (player.canSetTime && Math.Abs(player.time - time) > 0.05)
+                {
+                    seeking = true;
+                    player.time = time;
+                    return;
+                }
             }
             if (wantsPlayback)
             {
@@ -185,6 +201,11 @@ namespace Gonggam.Rhythm
                 if (!player.isPlaying) player.Play();
             }
             else if (player.isPlaying) player.Pause();
+        }
+
+        private void OnSeekCompleted(VideoPlayer source)
+        {
+            if (source == player) seeking = false;
         }
 
         private void OnFrameReady(VideoPlayer source, long frame)
@@ -228,6 +249,7 @@ namespace Gonggam.Rhythm
         private void OnError(VideoPlayer source, string message)
         {
             preparing = false;
+            seeking = false;
             failed = true;
             source.Stop();
             ShowBlack();
@@ -262,6 +284,7 @@ namespace Gonggam.Rhythm
             if (player != null)
             {
                 player.prepareCompleted -= OnPrepared;
+                player.seekCompleted -= OnSeekCompleted;
                 player.frameReady -= OnFrameReady;
                 player.errorReceived -= OnError;
                 player.Stop();

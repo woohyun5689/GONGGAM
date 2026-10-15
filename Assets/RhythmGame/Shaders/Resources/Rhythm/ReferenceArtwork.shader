@@ -4,8 +4,8 @@ Shader "Gonggam/ReferenceArtwork"
     {
         [PerRendererData] _MainTex ("Artwork", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
-        _Mode ("0 Artwork, 1 Neon cutout, 2 Pause circle, 3 Characters, 4 Lane floor", Float) = 0
-        _LaneOpacity ("Lane floor opacity", Range(0, 1)) = 0.15
+        _Mode ("0 Artwork, 1 Neon, 2 Pause, 3 Foreground, 4 Floor, 5 Bodies, 6 Stage", Float) = 0
+        _LaneOpacity ("Lane floor opacity", Range(0, 1)) = 0.65
         _StencilComp ("Stencil Comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
         _StencilOp ("Stencil Operation", Float) = 0
@@ -68,18 +68,22 @@ Shader "Gonggam/ReferenceArtwork"
                 float4 a;
                 float2 b;
                 ReferenceLaneEdges(pixel.y, a, b);
+                float span = b.y - a.x;
+                a.y = a.x + span * 0.16;
+                a.z = a.x + span * 0.32;
+                a.w = a.x + span * 0.68;
+                b.x = a.x + span * 0.84;
                 // Flat muted colours avoid reintroducing the neon rails baked into the source texture.
                 float3 floorColour = float3(0.015, 0.14, 0.08);
                 if (pixel.x >= a.y) floorColour = float3(0.012, 0.07, 0.18);
-                if (pixel.x >= a.z) floorColour = float3(0.20, 0.16, 0.14);
+                if (pixel.x >= a.z) floorColour = float3(0.12, 0.105, 0.055);
                 if (pixel.x >= a.w) floorColour = float3(0.15, 0.015, 0.18);
                 if (pixel.x >= b.x) floorColour = float3(0.20, 0.09, 0.015);
                 float floorAlpha = _LaneOpacity * tint.a * step(a.x, pixel.x) * step(pixel.x, b.y);
 
                 // Keep only the horizontal judgement line from the artwork, over the translucent floor.
-                float brightness = max(artwork.r, max(artwork.g, artwork.b));
-                float lineAlpha = (1.0 - smoothstep(4.0, 12.0, abs(pixel.y - 654.0)))
-                    * smoothstep(0.015, 0.20, brightness) * artwork.a;
+                float lineAlpha = (1.0 - smoothstep(1.5, 5.0, abs(pixel.y - 654.0)));
+                artwork.rgb = pixel.x >= a.z && pixel.x < a.w ? float3(1, 0.84, 0.28) : floorColour * 3 + 0.24;
                 float alpha = lineAlpha + floorAlpha * (1.0 - lineAlpha);
                 float3 rgb = (artwork.rgb * lineAlpha + floorColour * tint.rgb * floorAlpha * (1.0 - lineAlpha))
                     / max(alpha, 0.0001);
@@ -110,8 +114,15 @@ Shader "Gonggam/ReferenceArtwork"
                     float bright = max(c.r, max(c.g, c.b));
                     c.a *= ReferenceCharacterAlpha(float2(i.uv.x * 1672.0, (1.0 - i.uv.y) * 941.0), bright);
                 }
-                if (_Mode > 3.5)
+                if (_Mode > 3.5 && _Mode < 4.5)
                     c = ReferenceLaneFloor(float2(i.uv.x * 1672.0, (1.0 - i.uv.y) * 941.0), c, i.color);
+                if (_Mode > 4.5 && _Mode < 5.5)
+                    c.a *= ReferenceBodyAlpha(float2(i.uv.x * 1672.0, (1.0 - i.uv.y) * 941.0));
+                if (_Mode > 5.5)
+                {
+                    float bright = max(c.r, max(c.g, c.b));
+                    c.a *= ReferenceStationaryStageAlpha(float2(i.uv.x * 1672.0, (1.0 - i.uv.y) * 941.0), bright);
+                }
                 return c;
             }
             ENDCG

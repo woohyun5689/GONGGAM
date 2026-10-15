@@ -13,6 +13,10 @@ namespace Gonggam.Rhythm
         public const float ReferenceWidth = 1672f;
         public const float ReferenceHeight = 941f;
         public const float JudgementY = 654f;
+        // The C region: only the lower character area accepts pointer input.
+        public const float TouchAreaTopY = 740f;
+        public const float TouchFeedbackY = 850f;
+        public const float SpecialTouchY = 918f;
 
         // Extra rows follow the gently curved rails in the supplied artwork.
         private static readonly float[] Rows = { 0f, 200f, 400f, JudgementY, 800f, ReferenceHeight };
@@ -37,7 +41,11 @@ namespace Gonggam.Rhythm
             {
                 if (topY > Rows[row]) continue;
                 float progress = (topY - Rows[row - 1]) / (Rows[row] - Rows[row - 1]);
-                return Mathf.Lerp(Boundaries[row - 1, boundaryIndex], Boundaries[row, boundaryIndex], progress);
+                float left = Mathf.Lerp(Boundaries[row - 1, 0], Boundaries[row, 0], progress);
+                float right = Mathf.Lerp(Boundaries[row - 1, LaneCount], Boundaries[row, LaneCount], progress);
+                // 16 : 16 : 36 : 16 : 16. Keep the outer silhouette and open up the centre.
+                float fraction = boundaryIndex <= 2 ? boundaryIndex * 0.16f : 0.68f + (boundaryIndex - 3) * 0.16f;
+                return Mathf.Lerp(left, right, fraction);
             }
             return Boundaries[Rows.Length - 1, boundaryIndex];
         }
@@ -72,6 +80,12 @@ namespace Gonggam.Rhythm
             if (lane < 0) return float.NaN;
             return lane - 0.5f + (point.x - BoundaryX(lane, point.y)) / LaneWidth(lane, point.y);
         }
+
+        public static int TouchLaneAt(Vector2 point) =>
+            point.y < TouchAreaTopY ? -1 : LaneAt(point);
+
+        public static float TouchLanePositionAt(Vector2 point) =>
+            TouchLaneAt(point) < 0 ? float.NaN : LanePositionAt(point);
 
         public static float PathX(float lanePosition, float topY)
         {

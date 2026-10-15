@@ -347,7 +347,7 @@ bool ReferenceInBounds(float2 pixel, float4 bounds)
     return pixel.x >= bounds.x && pixel.y >= bounds.y && pixel.x <= bounds.z && pixel.y <= bounds.w;
 }
 
-float ReferenceCharacterAlpha(float2 pixel, float brightness)
+float ReferenceBodyAlpha(float2 pixel)
 {
     float alpha = 0.0;
     if (ReferenceInBounds(pixel, float4(266,765,369,885)))
@@ -361,6 +361,12 @@ float ReferenceCharacterAlpha(float2 pixel, float brightness)
     else if (ReferenceInBounds(pixel, float4(1310,772,1396,886)))
         alpha = ReferenceOrangeCharacter(pixel);
 
+    return alpha;
+}
+
+float ReferenceStageAlpha(float2 pixel, float brightness)
+{
+    float alpha = 0.0;
     if (pixel.y >= 848.0 && pixel.y <= 902.0)
     {
         alpha = max(alpha, ReferenceRingAlpha(pixel, float2(309,874), float2(76,25), brightness));
@@ -380,6 +386,18 @@ float ReferenceCharacterAlpha(float2 pixel, float brightness)
         ReferenceInBounds(pixel, float4(1396,809,1424,844));
     if (streak) alpha = max(alpha, smoothstep(0.20, 0.65, brightness));
     return alpha;
+}
+
+float ReferenceCharacterAlpha(float2 pixel, float brightness)
+{
+    return max(ReferenceBodyAlpha(pixel), ReferenceStageAlpha(pixel, brightness));
+}
+
+float ReferenceStationaryStageAlpha(float2 pixel, float brightness)
+{
+    // The source photograph also contains feet at the ring's centre. Remove their
+    // pixels from this fixed layer so a hop cannot expose a second, stationary pair.
+    return ReferenceStageAlpha(pixel, brightness) * (1.0 - ReferenceBodyAlpha(pixel));
 }
 
 #endif

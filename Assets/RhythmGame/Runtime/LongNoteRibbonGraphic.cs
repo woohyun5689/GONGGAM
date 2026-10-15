@@ -34,6 +34,11 @@ namespace Gonggam.Rhythm
                 if (to <= from) continue;
                 bool active = session.IsChainActive(i);
                 bool tracking = session.IsChainTracking(i);
+                if (start.special)
+                {
+                    DrawSpecial(mesh, start, end, from, to, active, tracking);
+                    continue;
+                }
                 Color tint = active ? (tracking ? new Color(0.25f, 1, 0.82f) : new Color(1, 0.44f, 0.48f))
                     : new Color(0.30f, 0.80f, 1);
                 const int samples = 28;
@@ -75,6 +80,17 @@ namespace Gonggam.Rhythm
                     Stroke(mesh, p + Vector2.up * 10, p + Vector2.right * width * 0.55f, 3, Color.white);
                     Stroke(mesh, p + Vector2.right * width * 0.55f, p + Vector2.down * 10, 3, Color.white);
                     Stroke(mesh, p + Vector2.down * 10, p + Vector2.left * width * 0.55f, 3, Color.white);
+                    // Project the hold target into the only area that now accepts touch.
+                    float lane = Mathf.Lerp(start.lane, end.lane, (float)((songTime - start.time) / (end.time - start.time)));
+                    Vector2 touch = new Vector2(PerspectiveLaneGeometry.PathX(lane, PerspectiveLaneGeometry.TouchFeedbackY),
+                        PerspectiveLaneGeometry.TouchFeedbackY);
+                    float padWidth = Width(start, end, songTime, touch.y) * 0.5f;
+                    Quad(mesh, touch + Vector2.left * padWidth, touch + Vector2.up * 15,
+                        touch + Vector2.right * padWidth, touch + Vector2.down * 15, WithAlpha(tint, 0.65f));
+                    Stroke(mesh, touch + Vector2.left * padWidth, touch + Vector2.up * 15, 3, Color.white);
+                    Stroke(mesh, touch + Vector2.up * 15, touch + Vector2.right * padWidth, 3, Color.white);
+                    Stroke(mesh, touch + Vector2.right * padWidth, touch + Vector2.down * 15, 3, Color.white);
+                    Stroke(mesh, touch + Vector2.down * 15, touch + Vector2.left * padWidth, 3, Color.white);
                 }
             }
         }
@@ -82,7 +98,7 @@ namespace Gonggam.Rhythm
         private Vector2 Point(ChartNote start, ChartNote end, double time)
         {
             float t = (float)((time - start.time) / (end.time - start.time));
-            float lane = Mathf.Lerp(start.lane, end.lane, t);
+            float lane = Mathf.Lerp(start.Position, end.Position, t);
             float travel = Mathf.Clamp01((float)(1 - (time - songTime) / approach));
             float y = PerspectiveLaneGeometry.JudgementY * Mathf.Pow(travel, 1.65f);
             return new Vector2(PerspectiveLaneGeometry.PathX(lane, y), y);
@@ -92,6 +108,23 @@ namespace Gonggam.Rhythm
         {
             float lane = Mathf.Lerp(start.lane, end.lane, (float)((time - start.time) / (end.time - start.time)));
             return PerspectiveLaneGeometry.PathX(lane + 0.22f, y) - PerspectiveLaneGeometry.PathX(lane - 0.22f, y);
+        }
+
+        private void DrawSpecial(VertexHelper mesh, ChartNote start, ChartNote end, double from, double to, bool active, bool tracking)
+        {
+            Color tint = active && !tracking ? new Color(1, 0.65f, 0.2f) : RhythmNoteGraphic.Gold;
+            Vector2 prior = Point(start, end, from);
+            const int samples = 28;
+            for (int step = 1; step <= samples; step++)
+            {
+                Vector2 p = Point(start, end, from + (to - from) * step / samples);
+                float width = Mathf.Max(1.5f, PerspectiveLaneGeometry.LaneWidth(start.lane, p.y) * .028f);
+                Stroke(mesh, prior, p, width * 2.8f, WithAlpha(tint, 0.12f));
+                Stroke(mesh, prior, p, width * 1.35f, new Color(0.22f, 0.12f, 0.015f, 0.9f));
+                Stroke(mesh, prior, p, width, tint);
+                Stroke(mesh, prior, p, width * 0.24f, new Color(1, 1, 0.74f, 0.9f));
+                prior = p;
+            }
         }
 
         private static Color WithAlpha(Color color, float alpha) { color.a = alpha; return color; }

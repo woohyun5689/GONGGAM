@@ -103,12 +103,22 @@ namespace Gonggam.Rhythm.Tests
         public void DemoChartCanBePerfectlyCompleted()
         {
             var game = new RhythmSession(DemoSong.CreateChart());
-            for (int i = 0; i < game.TotalNotes; i++)
+            var ids = new System.Collections.Generic.HashSet<int>();
+            foreach (ChartNote note in DemoSong.CreateChart()) if (note.chainId > 0) ids.Add(note.chainId);
+            int cursor = 0;
+            for (double time = 0; time < DemoSong.Duration; time += 1.0 / 120)
             {
-                ChartNote note = game.GetNote(i);
-                game.TryHit(note.lane, note.time);
+                while (cursor < game.TotalNotes && game.GetNote(cursor).time <= time)
+                {
+                    ChartNote note = game.GetNote(cursor);
+                    if (game.PreviousInChain(cursor) < 0)
+                        GestureNoteTests.PlayHead(game, cursor);
+                    cursor++;
+                }
+                foreach (int id in ids) GestureNoteTests.MoveHeld(game, id, time);
+                game.Advance(time);
             }
-            Assert.That(game.TotalNotes, Is.EqualTo(78));
+            Assert.That(game.TotalNotes, Is.EqualTo(DemoSong.CreateChart().Count));
             Assert.That(game.Score, Is.EqualTo(1000000));
             Assert.That(game.Accuracy, Is.EqualTo(100));
             Assert.That(game.MaxCombo, Is.EqualTo(game.TotalNotes));

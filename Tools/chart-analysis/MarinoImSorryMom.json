@@ -1,213 +1,935 @@
 {
   "song": "MarinoImSorryMom",
   "draft": true,
-  "chart_version": 3,
+  "chart_version": 8,
+  "special_paths": [
+    {
+      "chainId": 23,
+      "start_seconds": 3.289234,
+      "end_seconds": 4.789234,
+      "offsets": [
+        0,
+        0.3,
+        -0.3,
+        0
+      ]
+    },
+    {
+      "chainId": 24,
+      "start_seconds": 11.038893,
+      "end_seconds": 12.538893,
+      "offsets": [
+        0,
+        0.3,
+        0.3,
+        -0.3,
+        0
+      ]
+    },
+    {
+      "chainId": 25,
+      "start_seconds": 14.539302,
+      "end_seconds": 16.039302,
+      "offsets": [
+        0,
+        0.3,
+        -0.3,
+        0
+      ]
+    },
+    {
+      "chainId": 26,
+      "start_seconds": 21.040889,
+      "end_seconds": 22.540889,
+      "offsets": [
+        0,
+        -0.3,
+        0.3,
+        0
+      ]
+    },
+    {
+      "chainId": 27,
+      "start_seconds": 28.2681,
+      "end_seconds": 29.7681,
+      "offsets": [
+        0,
+        -0.3,
+        -0.3,
+        0.3,
+        0
+      ]
+    },
+    {
+      "chainId": 28,
+      "start_seconds": 31.803338,
+      "end_seconds": 33.303338,
+      "offsets": [
+        0,
+        -0.3,
+        0.3,
+        0
+      ]
+    },
+    {
+      "chainId": 29,
+      "start_seconds": 36.08742,
+      "end_seconds": 37.58742,
+      "offsets": [
+        0,
+        0.3,
+        -0.3,
+        0
+      ]
+    },
+    {
+      "chainId": 30,
+      "start_seconds": 40.040617,
+      "end_seconds": 41.540617,
+      "offsets": [
+        0,
+        0.3,
+        0.3,
+        -0.3,
+        0
+      ]
+    },
+    {
+      "chainId": 31,
+      "start_seconds": 43.790639,
+      "end_seconds": 45.290639,
+      "offsets": [
+        0,
+        0.3,
+        -0.3,
+        0
+      ]
+    },
+    {
+      "chainId": 32,
+      "start_seconds": 52.045333,
+      "end_seconds": 53.545333,
+      "offsets": [
+        0,
+        -0.3,
+        0.3,
+        0
+      ]
+    },
+    {
+      "chainId": 33,
+      "start_seconds": 57.049234,
+      "end_seconds": 58.549234,
+      "offsets": [
+        0,
+        -0.3,
+        -0.3,
+        0.3,
+        0
+      ]
+    },
+    {
+      "chainId": 34,
+      "start_seconds": 62.262113,
+      "end_seconds": 63.762113,
+      "offsets": [
+        0,
+        -0.3,
+        0.3,
+        0
+      ]
+    },
+    {
+      "chainId": 35,
+      "start_seconds": 65.803156,
+      "end_seconds": 67.303156,
+      "offsets": [
+        0,
+        0.3,
+        -0.3,
+        0
+      ]
+    },
+    {
+      "chainId": 36,
+      "start_seconds": 70.284608,
+      "end_seconds": 71.784608,
+      "offsets": [
+        0,
+        0.3,
+        0.3,
+        -0.3,
+        0
+      ]
+    },
+    {
+      "chainId": 37,
+      "start_seconds": 76.048961,
+      "end_seconds": 77.548961,
+      "offsets": [
+        0,
+        0.3,
+        -0.3,
+        0
+      ]
+    },
+    {
+      "chainId": 38,
+      "start_seconds": 80.042794,
+      "end_seconds": 81.542794,
+      "offsets": [
+        0,
+        -0.3,
+        0.3,
+        0
+      ]
+    },
+    {
+      "chainId": 39,
+      "start_seconds": 86.544381,
+      "end_seconds": 88.044381,
+      "offsets": [
+        0,
+        -0.3,
+        -0.3,
+        0.3,
+        0
+      ]
+    },
+    {
+      "chainId": 40,
+      "start_seconds": 90.044789,
+      "end_seconds": 91.544789,
+      "offsets": [
+        0,
+        -0.3,
+        0.3,
+        0
+      ]
+    },
+    {
+      "chainId": 41,
+      "start_seconds": 94.810685,
+      "end_seconds": 96.310685,
+      "offsets": [
+        0,
+        0.3,
+        -0.3,
+        0
+      ]
+    },
+    {
+      "chainId": 42,
+      "start_seconds": 101.550277,
+      "end_seconds": 103.050277,
+      "offsets": [
+        0,
+        0.3,
+        0.3,
+        -0.3,
+        0
+      ]
+    },
+    {
+      "chainId": 43,
+      "start_seconds": 105.793723,
+      "end_seconds": 107.293723,
+      "offsets": [
+        0,
+        0.3,
+        -0.3,
+        0
+      ]
+    }
+  ],
+  "special_basis": "Authored beat-grid gestures inside the centre lane; not sustained-note transcription.",
   "bpm": 120.0,
   "hold_paths": [
     {
-      "chain_id": 1,
+      "start": 2.035356,
+      "end": 2.542585,
+      "beats": 1.0145,
+      "phrase": 0,
+      "role": "bass",
+      "evidence": {
+        "midi_component": 50,
+        "continuity": 0.8176,
+        "active_fraction": 1.0,
+        "longest_gap_seconds": 0.0,
+        "rms_ratio": 0.6976,
+        "audibility": 0.2927,
+        "silent_gap_seconds": 0.0,
+        "prominence": 1.0,
+        "quality": 0.7491,
+        "onset_gain": 19.6574,
+        "edge_active_fraction": 1.0,
+        "onset_prominence": 1.0
+      },
+      "end_basis": "component_release",
+      "beat_position": 4.0,
       "points": [
         {
-          "lane": 2,
-          "time": 15.044336,
+          "lane": 4,
+          "time": 2.035356,
           "chainId": 1
         },
         {
-          "lane": 3,
-          "time": 15.30556,
-          "chainId": 1
-        },
-        {
-          "lane": 2,
-          "time": 15.53776,
-          "chainId": 1
-        },
-        {
-          "lane": 1,
-          "time": 15.793179,
+          "lane": 4,
+          "time": 2.542585,
           "chainId": 1
         }
       ],
-      "duration_seconds": 0.748843
+      "shape": "straight",
+      "duration_seconds": 0.507229,
+      "retained_accents": 0,
+      "replaced_attack_events": 3,
+      "chain_id": 1
     },
     {
-      "chain_id": 2,
+      "start": 6.040798,
+      "end": 6.548027,
+      "beats": 1.0145,
+      "phrase": 0,
+      "role": "bass",
+      "evidence": {
+        "midi_component": 50,
+        "continuity": 0.6189,
+        "active_fraction": 1.0,
+        "longest_gap_seconds": 0.0,
+        "rms_ratio": 0.628,
+        "audibility": 0.6539,
+        "silent_gap_seconds": 0.0,
+        "prominence": 1.0,
+        "quality": 0.7021,
+        "onset_gain": 32.9624,
+        "edge_active_fraction": 1.0,
+        "onset_prominence": 0.7727
+      },
+      "end_basis": "component_release",
+      "beat_position": 12.0,
+      "points": [
+        {
+          "lane": 1,
+          "time": 6.040798,
+          "chainId": 2
+        },
+        {
+          "lane": 1,
+          "time": 6.548027,
+          "chainId": 2
+        }
+      ],
+      "shape": "straight",
+      "duration_seconds": 0.507229,
+      "retained_accents": 0,
+      "replaced_attack_events": 3,
+      "chain_id": 2
+    },
+    {
+      "start": 8.043519,
+      "end": 8.602993,
+      "beats": 1.1189,
+      "phrase": 1,
+      "role": "bass",
+      "evidence": {
+        "midi_component": 48,
+        "continuity": 0.473,
+        "active_fraction": 0.95,
+        "longest_gap_seconds": 0.0232,
+        "rms_ratio": 0.3867,
+        "audibility": 0.4307,
+        "silent_gap_seconds": 0.0,
+        "prominence": 0.735,
+        "quality": 0.56,
+        "onset_gain": 12831792638.9357,
+        "edge_active_fraction": 0.95,
+        "onset_prominence": 0.286
+      },
+      "end_basis": "component_reattack",
+      "beat_position": 16.0,
+      "points": [
+        {
+          "lane": 1,
+          "time": 8.043519,
+          "chainId": 3
+        },
+        {
+          "lane": 1,
+          "time": 8.602993,
+          "chainId": 3
+        }
+      ],
+      "shape": "straight",
+      "duration_seconds": 0.559474,
+      "retained_accents": 0,
+      "replaced_attack_events": 3,
+      "chain_id": 3
+    },
+    {
+      "start": 10.040435,
+      "end": 10.541859,
+      "beats": 1.0028,
+      "phrase": 1,
+      "role": "bass",
+      "evidence": {
+        "midi_component": 50,
+        "continuity": 0.6607,
+        "active_fraction": 1.0,
+        "longest_gap_seconds": 0.0,
+        "rms_ratio": 0.6391,
+        "audibility": 0.7045,
+        "silent_gap_seconds": 0.0,
+        "prominence": 1.0,
+        "quality": 0.7373,
+        "onset_gain": 39.3762,
+        "edge_active_fraction": 1.0,
+        "onset_prominence": 0.8105
+      },
+      "end_basis": "component_release",
+      "beat_position": 20.0,
+      "points": [
+        {
+          "lane": 1,
+          "time": 10.040435,
+          "chainId": 4
+        },
+        {
+          "lane": 1,
+          "time": 10.541859,
+          "chainId": 4
+        }
+      ],
+      "shape": "straight",
+      "duration_seconds": 0.501424,
+      "retained_accents": 0,
+      "replaced_attack_events": 3,
+      "chain_id": 4
+    },
+    {
+      "start": 19.043973,
+      "end": 19.574422,
+      "beats": 1.0609,
+      "phrase": 2,
+      "role": "bass",
+      "evidence": {
+        "midi_component": 46,
+        "continuity": 0.5493,
+        "active_fraction": 1.0,
+        "longest_gap_seconds": 0.0,
+        "rms_ratio": 0.8185,
+        "audibility": 0.7555,
+        "silent_gap_seconds": 0.0,
+        "prominence": 1.0,
+        "quality": 0.6807,
+        "onset_gain": 4.2642,
+        "edge_active_fraction": 1.0,
+        "onset_prominence": 0.722
+      },
+      "end_basis": "component_release",
+      "beat_position": 38.0,
+      "points": [
+        {
+          "lane": 1,
+          "time": 19.043973,
+          "chainId": 6
+        },
+        {
+          "lane": 1,
+          "time": 19.574422,
+          "chainId": 6
+        }
+      ],
+      "shape": "straight",
+      "duration_seconds": 0.530449,
+      "retained_accents": 0,
+      "replaced_attack_events": 2,
+      "chain_id": 6
+    },
+    {
+      "start": 23.04361,
+      "end": 23.579864,
+      "beats": 1.0725,
+      "phrase": 2,
+      "role": "bass",
+      "evidence": {
+        "midi_component": 46,
+        "continuity": 0.6289,
+        "active_fraction": 1.0,
+        "longest_gap_seconds": 0.0,
+        "rms_ratio": 0.722,
+        "audibility": 0.8208,
+        "silent_gap_seconds": 0.0,
+        "prominence": 1.0,
+        "quality": 0.7415,
+        "onset_gain": 1.6837,
+        "edge_active_fraction": 1.0,
+        "onset_prominence": 0.3761
+      },
+      "end_basis": "component_release",
+      "beat_position": 46.0,
       "points": [
         {
           "lane": 3,
           "time": 23.04361,
-          "chainId": 2
+          "chainId": 7
         },
         {
-          "lane": 2,
-          "time": 23.299029,
-          "chainId": 2
-        },
-        {
-          "lane": 1,
-          "time": 23.542839,
-          "chainId": 2
-        },
-        {
-          "lane": 2,
-          "time": 23.804063,
-          "chainId": 2
+          "lane": 3,
+          "time": 23.579864,
+          "chainId": 7
         }
       ],
-      "duration_seconds": 0.760453
+      "shape": "straight",
+      "duration_seconds": 0.536254,
+      "retained_accents": 0,
+      "replaced_attack_events": 3,
+      "chain_id": 7
     },
     {
-      "chain_id": 3,
+      "start": 27.043247,
+      "end": 27.573696,
+      "beats": 1.0609,
+      "phrase": 3,
+      "role": "bass",
+      "evidence": {
+        "midi_component": 46,
+        "continuity": 0.7004,
+        "active_fraction": 1.0,
+        "longest_gap_seconds": 0.0,
+        "rms_ratio": 0.6707,
+        "audibility": 0.7354,
+        "silent_gap_seconds": 0.0,
+        "prominence": 1.0,
+        "quality": 0.7673,
+        "onset_gain": 6.6557,
+        "edge_active_fraction": 0.9737,
+        "onset_prominence": 0.6991
+      },
+      "end_basis": "component_release",
+      "beat_position": 54.0,
       "points": [
         {
           "lane": 0,
-          "time": 32.790186,
-          "chainId": 3
+          "time": 27.043247,
+          "chainId": 8
         },
         {
-          "lane": 1,
-          "time": 33.045605,
-          "chainId": 3
-        },
-        {
-          "lane": 2,
-          "time": 33.544834,
-          "chainId": 3
-        },
-        {
-          "lane": 3,
-          "time": 34.044063,
-          "chainId": 3
+          "lane": 0,
+          "time": 27.573696,
+          "chainId": 8
         }
       ],
-      "duration_seconds": 1.253877
+      "shape": "straight",
+      "duration_seconds": 0.530449,
+      "retained_accents": 0,
+      "replaced_attack_events": 3,
+      "chain_id": 8
     },
     {
-      "chain_id": 4,
-      "points": [
-        {
-          "lane": 3,
-          "time": 40.80107,
-          "chainId": 4
-        },
-        {
-          "lane": 2,
-          "time": 41.039075,
-          "chainId": 4
-        },
-        {
-          "lane": 1,
-          "time": 41.544109,
-          "chainId": 4
-        },
-        {
-          "lane": 2,
-          "time": 42.043338,
-          "chainId": 4
-        }
-      ],
-      "duration_seconds": 1.242268
-    },
-    {
-      "chain_id": 5,
-      "points": [
-        {
-          "lane": 4,
-          "time": 62.796172,
-          "chainId": 5
-        },
-        {
-          "lane": 3,
-          "time": 63.045787,
-          "chainId": 5
-        },
-        {
-          "lane": 2,
-          "time": 63.545016,
-          "chainId": 5
-        },
-        {
-          "lane": 1,
-          "time": 63.79463,
-          "chainId": 5
-        }
-      ],
-      "duration_seconds": 0.998458
-    },
-    {
-      "chain_id": 6,
-      "points": [
-        {
-          "lane": 4,
-          "time": 69.802794,
-          "chainId": 6
-        },
-        {
-          "lane": 3,
-          "time": 70.058213,
-          "chainId": 6
-        },
-        {
-          "lane": 2,
-          "time": 70.284608,
-          "chainId": 6
-        },
-        {
-          "lane": 1,
-          "time": 70.592272,
-          "chainId": 6
-        }
-      ],
-      "duration_seconds": 0.789478
-    },
-    {
-      "chain_id": 7,
+      "start": 35.042522,
+      "end": 35.549751,
+      "beats": 1.0145,
+      "phrase": 4,
+      "role": "bass",
+      "evidence": {
+        "midi_component": 36,
+        "continuity": 0.597,
+        "active_fraction": 1.0,
+        "longest_gap_seconds": 0.0,
+        "rms_ratio": 0.8354,
+        "audibility": 0.9633,
+        "silent_gap_seconds": 0.0,
+        "prominence": 1.0,
+        "quality": 0.7508,
+        "onset_gain": 3.0635,
+        "edge_active_fraction": 1.0,
+        "onset_prominence": 0.9916
+      },
+      "end_basis": "component_reattack",
+      "beat_position": 70.0,
       "points": [
         {
           "lane": 1,
-          "time": 88.332317,
-          "chainId": 7
+          "time": 35.042522,
+          "chainId": 9
         },
         {
-          "lane": 2,
-          "time": 88.558712,
-          "chainId": 7
-        },
-        {
-          "lane": 3,
-          "time": 88.796717,
-          "chainId": 7
-        },
-        {
-          "lane": 2,
-          "time": 89.046331,
-          "chainId": 7
+          "lane": 1,
+          "time": 35.549751,
+          "chainId": 9
         }
       ],
-      "duration_seconds": 0.714014
+      "shape": "straight",
+      "duration_seconds": 0.507229,
+      "retained_accents": 0,
+      "replaced_attack_events": 2,
+      "chain_id": 9
     },
     {
-      "chain_id": 8,
+      "start": 49.049959,
+      "end": 49.562993,
+      "beats": 1.0261,
+      "phrase": 6,
+      "role": "bass",
+      "evidence": {
+        "midi_component": 46,
+        "continuity": 0.6488,
+        "active_fraction": 1.0,
+        "longest_gap_seconds": 0.0,
+        "rms_ratio": 0.8336,
+        "audibility": 0.7957,
+        "silent_gap_seconds": 0.0,
+        "prominence": 1.0,
+        "quality": 0.7484,
+        "onset_gain": 43.9251,
+        "edge_active_fraction": 1.0,
+        "onset_prominence": 1.0
+      },
+      "end_basis": "component_release",
+      "beat_position": 98.0,
       "points": [
         {
           "lane": 0,
-          "time": 100.789823,
-          "chainId": 8
+          "time": 49.049959,
+          "chainId": 13
+        },
+        {
+          "lane": 0,
+          "time": 49.562993,
+          "chainId": 13
+        }
+      ],
+      "shape": "straight",
+      "duration_seconds": 0.513034,
+      "retained_accents": 0,
+      "replaced_attack_events": 2,
+      "chain_id": 13
+    },
+    {
+      "start": 51.05268,
+      "end": 51.559909,
+      "beats": 1.0145,
+      "phrase": 6,
+      "role": "bass",
+      "evidence": {
+        "midi_component": 44,
+        "continuity": 0.893,
+        "active_fraction": 1.0,
+        "longest_gap_seconds": 0.0,
+        "rms_ratio": 0.6648,
+        "audibility": 0.707,
+        "silent_gap_seconds": 0.0,
+        "prominence": 0.4989,
+        "quality": 0.8772,
+        "onset_gain": 7.0203,
+        "edge_active_fraction": 1.0,
+        "onset_prominence": 0.7868
+      },
+      "end_basis": "component_release",
+      "beat_position": 102.0,
+      "points": [
+        {
+          "lane": 4,
+          "time": 51.05268,
+          "chainId": 14
+        },
+        {
+          "lane": 4,
+          "time": 51.559909,
+          "chainId": 14
+        }
+      ],
+      "shape": "straight",
+      "duration_seconds": 0.507229,
+      "retained_accents": 0,
+      "replaced_attack_events": 2,
+      "chain_id": 14
+    },
+    {
+      "start": 54.274449,
+      "end": 54.833923,
+      "beats": 1.1189,
+      "phrase": 6,
+      "role": "melody",
+      "evidence": {
+        "midi_component": 60,
+        "continuity": 0.736,
+        "active_fraction": 1.0,
+        "longest_gap_seconds": 0.0,
+        "rms_ratio": 0.6084,
+        "audibility": 0.5777,
+        "silent_gap_seconds": 0.0,
+        "prominence": 1.0,
+        "quality": 0.7571,
+        "onset_gain": 5.4342,
+        "edge_active_fraction": 1.0,
+        "onset_prominence": 0.8702
+      },
+      "end_basis": "component_release",
+      "beat_position": 108.5,
+      "points": [
+        {
+          "lane": 0,
+          "time": 54.274449,
+          "chainId": 15
+        },
+        {
+          "lane": 0,
+          "time": 54.833923,
+          "chainId": 15
+        }
+      ],
+      "shape": "straight",
+      "duration_seconds": 0.559474,
+      "retained_accents": 0,
+      "replaced_attack_events": 3,
+      "chain_id": 15
+    },
+    {
+      "start": 56.039166,
+      "end": 56.5522,
+      "beats": 1.0261,
+      "phrase": 7,
+      "role": "bass",
+      "evidence": {
+        "midi_component": 50,
+        "continuity": 0.8084,
+        "active_fraction": 1.0,
+        "longest_gap_seconds": 0.0,
+        "rms_ratio": 0.6,
+        "audibility": 0.5354,
+        "silent_gap_seconds": 0.0,
+        "prominence": 1.0,
+        "quality": 0.7921,
+        "onset_gain": 6.456,
+        "edge_active_fraction": 1.0,
+        "onset_prominence": 1.0
+      },
+      "end_basis": "component_release",
+      "beat_position": 112.0,
+      "points": [
+        {
+          "lane": 0,
+          "time": 56.039166,
+          "chainId": 16
+        },
+        {
+          "lane": 0,
+          "time": 56.5522,
+          "chainId": 16
+        }
+      ],
+      "shape": "straight",
+      "duration_seconds": 0.513034,
+      "retained_accents": 0,
+      "replaced_attack_events": 3,
+      "chain_id": 16
+    },
+    {
+      "start": 59.05776,
+      "end": 59.547574,
+      "beats": 0.9796,
+      "phrase": 7,
+      "role": "bass",
+      "evidence": {
+        "midi_component": 45,
+        "continuity": 0.763,
+        "active_fraction": 1.0,
+        "longest_gap_seconds": 0.0,
+        "rms_ratio": 0.4167,
+        "audibility": 0.3557,
+        "silent_gap_seconds": 0.0,
+        "prominence": 1.0,
+        "quality": 0.7289,
+        "onset_gain": 17.7129,
+        "edge_active_fraction": 1.0,
+        "onset_prominence": 1.0
+      },
+      "end_basis": "component_release",
+      "beat_position": 118.0,
+      "points": [
+        {
+          "lane": 4,
+          "time": 59.05776,
+          "chainId": 17
+        },
+        {
+          "lane": 4,
+          "time": 59.547574,
+          "chainId": 17
+        }
+      ],
+      "shape": "straight",
+      "duration_seconds": 0.489814,
+      "retained_accents": 0,
+      "replaced_attack_events": 3,
+      "chain_id": 17
+    },
+    {
+      "start": 75.056308,
+      "end": 75.592562,
+      "beats": 1.0725,
+      "phrase": 9,
+      "role": "bass",
+      "evidence": {
+        "midi_component": 46,
+        "continuity": 0.6829,
+        "active_fraction": 1.0,
+        "longest_gap_seconds": 0.0,
+        "rms_ratio": 0.8203,
+        "audibility": 0.7677,
+        "silent_gap_seconds": 0.0,
+        "prominence": 1.0,
+        "quality": 0.7633,
+        "onset_gain": 64.0236,
+        "edge_active_fraction": 1.0,
+        "onset_prominence": 0.7847
+      },
+      "end_basis": "component_release",
+      "beat_position": 150.0,
+      "points": [
+        {
+          "lane": 1,
+          "time": 75.056308,
+          "chainId": 19
         },
         {
           "lane": 1,
-          "time": 101.045243,
-          "chainId": 8
-        },
-        {
-          "lane": 2,
-          "time": 101.550277,
-          "chainId": 8
+          "time": 75.592562,
+          "chainId": 19
         }
       ],
-      "duration_seconds": 0.760454
+      "shape": "straight",
+      "duration_seconds": 0.536254,
+      "retained_accents": 0,
+      "replaced_attack_events": 2,
+      "chain_id": 19
+    },
+    {
+      "start": 79.050141,
+      "end": 79.574785,
+      "beats": 1.0493,
+      "phrase": 9,
+      "role": "bass",
+      "evidence": {
+        "midi_component": 46,
+        "continuity": 0.7039,
+        "active_fraction": 1.0,
+        "longest_gap_seconds": 0.0,
+        "rms_ratio": 0.7386,
+        "audibility": 0.7018,
+        "silent_gap_seconds": 0.0,
+        "prominence": 1.0,
+        "quality": 0.7627,
+        "onset_gain": 20.7619,
+        "edge_active_fraction": 1.0,
+        "onset_prominence": 1.0
+      },
+      "end_basis": "component_release",
+      "beat_position": 158.0,
+      "points": [
+        {
+          "lane": 3,
+          "time": 79.050141,
+          "chainId": 20
+        },
+        {
+          "lane": 3,
+          "time": 79.574785,
+          "chainId": 20
+        }
+      ],
+      "shape": "straight",
+      "duration_seconds": 0.524644,
+      "retained_accents": 0,
+      "replaced_attack_events": 2,
+      "chain_id": 20
+    },
+    {
+      "start": 85.569143,
+      "end": 86.064762,
+      "beats": 0.9912,
+      "phrase": 10,
+      "role": "bass",
+      "evidence": {
+        "midi_component": 37,
+        "continuity": 0.4249,
+        "active_fraction": 1.0,
+        "longest_gap_seconds": 0.0,
+        "rms_ratio": 0.5314,
+        "audibility": 0.5644,
+        "silent_gap_seconds": 0.0,
+        "prominence": 1.0,
+        "quality": 0.5678,
+        "onset_gain": 11.9762,
+        "edge_active_fraction": 1.0,
+        "onset_prominence": 0.9533
+      },
+      "end_basis": "component_reattack",
+      "beat_position": 171.0,
+      "points": [
+        {
+          "lane": 4,
+          "time": 85.569143,
+          "chainId": 21
+        },
+        {
+          "lane": 4,
+          "time": 86.064762,
+          "chainId": 21
+        }
+      ],
+      "shape": "straight",
+      "duration_seconds": 0.495619,
+      "retained_accents": 0,
+      "replaced_attack_events": 3,
+      "chain_id": 21
+    },
+    {
+      "start": 100.04098,
+      "end": 100.554014,
+      "beats": 1.0261,
+      "phrase": 12,
+      "role": "bass",
+      "evidence": {
+        "midi_component": 48,
+        "continuity": 0.6651,
+        "active_fraction": 1.0,
+        "longest_gap_seconds": 0.0,
+        "rms_ratio": 0.7621,
+        "audibility": 0.8637,
+        "silent_gap_seconds": 0.0,
+        "prominence": 0.8637,
+        "quality": 0.7718,
+        "onset_gain": 4.59,
+        "edge_active_fraction": 0.9722,
+        "onset_prominence": 0.3284
+      },
+      "end_basis": "component_release",
+      "beat_position": 200.0,
+      "points": [
+        {
+          "lane": 1,
+          "time": 100.04098,
+          "chainId": 22
+        },
+        {
+          "lane": 1,
+          "time": 100.554014,
+          "chainId": 22
+        }
+      ],
+      "shape": "straight",
+      "duration_seconds": 0.513034,
+      "retained_accents": 0,
+      "replaced_attack_events": 3,
+      "chain_id": 22
     }
   ],
+  "hold_basis": "Component onset, short-window release/reattack boundaries and long-window continuity; fixed-lane holds, not instrument or melody transcription.",
+  "hold_boundary_window_seconds": 0.09288,
+  "minimum_hold_seconds": 0.45,
+  "tap_draft_event_count": 377,
   "role_basis": "Mixed-audio frequency bands plus score-inspired design; not instrument isolation or full-score transcription.",
   "reference_observations": "Tools/chart_references.json",
   "percussion_role_starts_seconds": 0.044,
@@ -259,25 +981,20 @@
     "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-bass-tab-s5603244",
     "https://www.cifraclub.com.br/marino/im-sorry-mom/"
   ],
-  "hold_path_count": 8,
-  "hold_checkpoint_count": 31,
-  "note_count": 419,
-  "chord_count": 42,
+  "note_count": 427,
+  "special_path_count": 21,
+  "hold_path_count": 38,
   "lane_counts": [
-    99,
-    71,
-    100,
+    102,
+    84,
+    91,
     72,
-    77
+    78
   ],
   "first_note_seconds": 1.541932,
-  "last_note_seconds": 106.049143,
-  "minimum_same_lane_gap_seconds": 0.377324,
-  "minimum_event_gap_seconds": 0.098684,
-  "average_notes_per_second": 3.847,
-  "max_notes_in_one_second": 7,
+  "last_note_seconds": 107.293723,
   "median_grid_error_ms": 4.99,
-  "notes_sha256": "0518dec4d7fcf19a835b7c590ec4ff2016b22cd64f97c33e76bf9d152eba3320",
+  "notes_sha256": "a12653da596fa8e84254624f0487b80c4c02aedf6ed9571318f4093c9ce2bb70",
   "events": [
     {
       "time": 1.541932,
@@ -7149,5 +7866,8 @@
       "strength": 0.6704,
       "grid_error_ms": 5.14
     }
-  ]
+  ],
+  "flick_note_count": 21,
+  "song_id": "marino-im-sorry-mom-normal-v8-flicks",
+  "side_gesture_basis": "Flicks replace isolated side attacks outside hold/centre intervals. Side holds remain ordinary holds. All note times and centre traces are preserved."
 }

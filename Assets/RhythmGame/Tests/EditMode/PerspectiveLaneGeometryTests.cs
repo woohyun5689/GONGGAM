@@ -63,6 +63,30 @@ namespace Gonggam.Rhythm.Tests
         }
 
         [Test]
+        public void OnlyCharacterAreaAcceptsTouchWhileRoadGeometryStillCoversTheWholeScreen()
+        {
+            for (int lane = 0; lane < 5; lane++)
+            {
+                foreach (float y in new[] { 0f, 400f, 654f, 739.99f, 740f, 850f, 941f })
+                {
+                    var point = new Vector2(PerspectiveLaneGeometry.CenterX(lane, y), y);
+                    Assert.That(PerspectiveLaneGeometry.LaneAt(point), Is.EqualTo(lane), "Rendering geometry must not change.");
+                    Assert.That(PerspectiveLaneGeometry.TouchLaneAt(point), Is.EqualTo(y >= 740 ? lane : -1));
+                    float position = PerspectiveLaneGeometry.TouchLanePositionAt(point);
+                    if (y < 740) Assert.That(float.IsNaN(position), Is.True);
+                    else Assert.That(position, Is.EqualTo(lane).Within(0.0001f));
+                }
+            }
+            foreach (var point in new[] { new Vector2(0, 850), new Vector2(1672, 850),
+                new Vector2(834, 942), new Vector2(float.NaN, 850), new Vector2(834, float.NaN),
+                new Vector2(834, float.PositiveInfinity), new Vector2(float.NegativeInfinity, 850) })
+            {
+                Assert.That(PerspectiveLaneGeometry.TouchLaneAt(point), Is.EqualTo(-1));
+                Assert.That(float.IsNaN(PerspectiveLaneGeometry.TouchLanePositionAt(point)), Is.True);
+            }
+        }
+
+        [Test]
         public void ReferenceCoordinatesInvertVerticalAxisForUnityUi()
         {
             Assert.That(PerspectiveLaneGeometry.ReferenceToNormalized(Vector2.zero), Is.EqualTo(new Vector2(0, 1)));

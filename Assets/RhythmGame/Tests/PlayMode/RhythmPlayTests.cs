@@ -27,7 +27,11 @@ namespace Gonggam.Rhythm.Tests
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             root = new GameObject("Test Rhythm Game");
             game = root.AddComponent<RhythmGameController>();
+            SetTransitionDuration(0);
             yield return null;
+            // Input/rendering tests use the authored fixture, including deliberate
+            // simultaneous notes. Song loading/exclusivity is tested separately below.
+            UseChart(DemoSong.CreateChart().ToArray());
             Canvas.ForceUpdateCanvases();
         }
 
@@ -46,6 +50,83 @@ namespace Gonggam.Rhythm.Tests
                 .SetValue(game, AudioSettings.dspTime - value);
         }
 
+        private void SetTransitionDuration(float seconds) => typeof(RhythmGameController)
+            .GetField("sceneTransitionSeconds", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(game, seconds);
+
+        private IEnumerator WaitForTransition()
+        {
+            double deadline = Time.realtimeSinceStartupAsDouble + 5;
+            while (game.IsTransitioning && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+            Assert.That(game.IsTransitioning, Is.False, "A local screen transition must finish.");
+        }
+
+        [UnityTest]
+        public IEnumerator ScreenTransitionsShowLoadingAndKeepPauseInstant()
+        {
+            SetTransitionDuration(0.45f);
+            var loading = root.transform.Find("Rhythm Canvas/Scene transition");
+            game.ReturnToSelection();
+            Assert.That(game.IsTransitioning, Is.True);
+            Assert.That(loading.gameObject.activeInHierarchy, Is.True);
+            Assert.That(loading.GetSiblingIndex(), Is.EqualTo(loading.parent.childCount - 1));
+            game.StartSong(); // A click arriving from the covered destination must be ignored.
+            Assert.That(game.State, Is.EqualTo(PlayState.Ready));
+            yield return new WaitForSecondsRealtime(0.12f);
+            Assert.That(game.IsTransitioning, Is.True);
+            string screenshot = System.Environment.GetEnvironmentVariable("GONGGAM_TRANSITION_SCREENSHOT");
+            if (!string.IsNullOrEmpty(screenshot)) CaptureCanvas(screenshot, 1672, 941);
+            yield return WaitForTransition();
+            Assert.That(loading.gameObject.activeSelf, Is.False);
+            game.StartSong();
+            Assert.That(game.State, Is.EqualTo(PlayState.Loading));
+            Assert.That(root.GetComponent<AudioSource>().isPlaying, Is.False);
+            yield return WaitForTransition();
+            Assert.That(game.State, Is.EqualTo(PlayState.Playing));
+            Assert.That(game.SongTime, Is.InRange(-3.1, -2.7), "The countdown starts after the loading screen closes.");
+            game.PauseSong();
+            Assert.That(game.State, Is.EqualTo(PlayState.Paused));
+            Assert.That(game.IsTransitioning, Is.False);
+            game.ResumeSong();
+            Assert.That(game.State, Is.EqualTo(PlayState.Playing));
+            Assert.That(game.IsTransitioning, Is.False);
+            SetSongTime(36);
+            yield return null;
+            Assert.That(game.State, Is.EqualTo(PlayState.Results));
+            Assert.That(game.IsTransitioning, Is.True);
+            yield return WaitForTransition();
+            game.ReturnToSelection();
+            yield return WaitForTransition();
+            game.ReturnToTitle();
+            Assert.That(game.IsTransitioning, Is.True);
+            yield return WaitForTransition();
+            game.ShowSettings();
+            Assert.That(game.IsTransitioning, Is.True);
+            yield return WaitForTransition();
+            Assert.That(game.State, Is.EqualTo(PlayState.Settings));
+        }
+
+        [UnityTest]
+        public IEnumerator CancellingOrDisablingLoadingNeverStartsPlaybackLater()
+        {
+            SetTransitionDuration(0.45f);
+            game.StartSong();
+            var loading = root.transform.Find("Rhythm Canvas/Scene transition");
+            loading.Find("Safe Area/Content/Cancel").GetComponent<Button>().onClick.Invoke();
+            yield return WaitForTransition();
+            yield return new WaitForSecondsRealtime(0.55f);
+            Assert.That(game.State, Is.EqualTo(PlayState.Ready));
+            Assert.That(root.GetComponent<AudioSource>().isPlaying, Is.False);
+            game.StartSong();
+            game.enabled = false;
+            yield return new WaitForSecondsRealtime(0.6f);
+            game.enabled = true;
+            yield return null;
+            Assert.That(game.State, Is.EqualTo(PlayState.Ready));
+            Assert.That(game.IsTransitioning, Is.False);
+            Assert.That(loading.gameObject.activeSelf, Is.False);
+            Assert.That(root.GetComponent<AudioSource>().isPlaying, Is.False);
+        }
+
         private Vector2 ReferenceScreenPoint(Vector2 referencePoint)
         {
             var rect = (RectTransform)root.transform.Find("Rhythm Canvas/Safe Area/Content");
@@ -59,8 +140,11 @@ namespace Gonggam.Rhythm.Tests
         [UnityTest]
         public IEnumerator ScreenBuildsAndRestartClearsState()
         {
+            Assert.That(game.State, Is.EqualTo(PlayState.Title));
+            game.ReturnToSelection();
             Assert.That(game.State, Is.EqualTo(PlayState.Ready));
             Assert.That(root.GetComponentsInChildren<LaneTouchArea>().Length, Is.EqualTo(5));
+            UseChart(DemoSong.CreateChart().ToArray());
             game.StartSong();
             SetSongTime(2);
             game.PressLane(0);
@@ -72,6 +156,57 @@ namespace Gonggam.Rhythm.Tests
             Assert.That(game.Session.JudgedNotes, Is.Zero);
             Assert.That(game.SongTime, Is.LessThan(0));
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator PauseDialogSupportsButtonEscapeResumeAndSongSelection()
+        {
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                game.StartSong();
+                SetSongTime(2);
+                root.transform.Find("Rhythm Canvas/Safe Area/Content/Pause").GetComponent<Button>().onClick.Invoke();
+                var menu = root.transform.Find("Rhythm Canvas/Video-first menu");
+                Assert.That(game.State, Is.EqualTo(PlayState.Paused));
+                Assert.That(menu.gameObject.activeInHierarchy, Is.True);
+                Assert.That(menu.GetComponentInChildren<RawImage>(true).gameObject.activeSelf, Is.False);
+                Assert.That(menu.Find("Safe Area/Content/Page/Title").GetComponent<Text>().text, Is.EqualTo("PAUSE"));
+                yield return null; // Let the newly created controls enter the canvas raycast registry.
+                Canvas.ForceUpdateCanvases();
+                foreach (string name in new[] { "Song select", "Restart", "Primary" })
+                {
+                    var target = (RectTransform)menu.Find("Safe Area/Content/Page/" + name);
+                    var pointer = new PointerEventData(EventSystem.current)
+                    {
+                        position = RectTransformUtility.WorldToScreenPoint(null, target.TransformPoint(target.rect.center)),
+                        button = PointerEventData.InputButton.Left
+                    };
+                    var hits = new System.Collections.Generic.List<RaycastResult>();
+                    EventSystem.current.RaycastAll(pointer, hits);
+                    Assert.That(hits.Count, Is.GreaterThan(0));
+                    Assert.That(hits[0].gameObject, Is.EqualTo(target.gameObject), "Pause control must receive pointer input: " + name);
+                    if (name == "Primary") ExecuteEvents.Execute(target.gameObject, pointer, ExecuteEvents.pointerClickHandler);
+                }
+                Assert.That(game.State, Is.EqualTo(PlayState.Playing));
+                Assert.That(menu.gameObject.activeSelf, Is.False);
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
+                yield return null;
+                Assert.That(game.State, Is.EqualTo(PlayState.Paused));
+                Assert.That(menu.gameObject.activeInHierarchy, Is.True);
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
+                yield return null;
+                Assert.That(game.State, Is.EqualTo(PlayState.Playing));
+                Assert.That(menu.gameObject.activeSelf, Is.False);
+                game.PauseSong();
+                menu.Find("Safe Area/Content/Page/Song select").GetComponent<Button>().onClick.Invoke();
+                Assert.That(game.State, Is.EqualTo(PlayState.Ready));
+                Assert.That(menu.GetComponentInChildren<RawImage>(true).gameObject.activeSelf, Is.True);
+                Assert.That(root.GetComponent<AudioSource>().isPlaying, Is.False);
+            }
+            finally { InputSystem.RemoveDevice(keyboard); }
         }
 
         [UnityTest]
@@ -110,10 +245,90 @@ namespace Gonggam.Rhythm.Tests
                 Assert.That(hits.isPlaying, Is.True, expected[i] + " should play a hit sound.");
                 Assert.That(music.clip, Is.SameAs(musicClip));
                 Assert.That(game.SongTime, Is.EqualTo(before).Within(0.02), "Hit sounds must not reset the song clock.");
-                // Allow the 150ms snare and queued output buffers to drain.
+                // Allow the short drum impact and queued output buffers to drain.
                 yield return new WaitForSecondsRealtime(0.35f);
                 Assert.That(hits.isPlaying, Is.False, "Hit sounds must finish without looping.");
             }
+        }
+
+        [UnityTest]
+        public IEnumerator EachLaneRoutesToItsOwnDrumAndChordsKeepEarlierVoices()
+        {
+            root.AddComponent<AudioListener>();
+            UseChart(new ChartNote(0, 2), new ChartNote(1, 2), new ChartNote(2, 2),
+                new ChartNote(3, 2), new ChartNote(4, 2));
+            var player = (HitSoundPlayer)typeof(RhythmGameController)
+                .GetField("hitSounds", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(game);
+            var drums = (AudioClip[])typeof(HitSoundPlayer)
+                .GetField("drums", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(player);
+            var hits = root.transform.Find("Note hit sounds").GetComponent<AudioSource>();
+            // Only the expected lane gets a long voice. This tests the clip actually played,
+            // rather than relying on AudioSource.clip (which PlayOneShot does not set).
+            var probe = AudioClip.Create("Lane routing probe", 44100, 1, 44100, false);
+            try
+            {
+                for (int lane = 0; lane < 5; lane++)
+                {
+                    AudioClip original = drums[lane];
+                    drums[lane] = probe;
+                    try
+                    {
+                        game.StartSong();
+                        SetSongTime(2);
+                        game.PressLane(lane);
+                        Assert.That(game.Session.Combo, Is.EqualTo(1));
+                        yield return new WaitForSecondsRealtime(0.4f);
+                        Assert.That(hits.isPlaying, Is.True, "Wrong drum selected for lane " + lane);
+                        game.PauseSong();
+                        Assert.That(hits.isPlaying, Is.False);
+                    }
+                    finally { drums[lane] = original; }
+                }
+
+                AudioClip kick = drums[0];
+                drums[0] = probe;
+                try
+                {
+                    game.StartSong();
+                    SetSongTime(2);
+                    game.PressLane(0);
+                    game.PressLane(2);
+                    Assert.That(game.Session.Combo, Is.EqualTo(2));
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    Assert.That(hits.isPlaying, Is.True, "The hi-hat must not cut off the kick voice.");
+                }
+                finally { drums[0] = kick; }
+            }
+            finally
+            {
+                hits.Stop();
+                Object.Destroy(probe);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator HoldCheckpointsAndReleaseStaySilentButAnIndependentTapStillSounds()
+        {
+            root.AddComponent<AudioListener>();
+            UseChart(new ChartNote(2, 2, 1), new ChartNote(2, 2.6f, 1),
+                new ChartNote(2, 3.13f, 1), new ChartNote(4, 3.13f));
+            game.StartSong();
+            var hits = root.transform.Find("Note hit sounds").GetComponent<AudioSource>();
+            SetSongTime(2);
+            game.Session.Press(7, 2, 2);
+            Assert.That(hits.isPlaying, Is.True, "The hold head is a real attack.");
+            hits.Stop();
+            game.Session.Move(7, 2, 2.6f);
+            Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(2));
+            Assert.That(hits.isPlaying, Is.False, "Holding must not retrigger the drum.");
+            SetSongTime(3.13f);
+            game.Session.Move(7, 2, 3.13f);
+            Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(3));
+            Assert.That(hits.isPlaying, Is.False, "An audio release must not sound like another attack.");
+            game.PressLane(4);
+            Assert.That(hits.isPlaying, Is.True, "A separate tap at the release still plays normally.");
+            Assert.That(game.Session.Score, Is.EqualTo(1000000));
+            yield return null;
         }
 
         [UnityTest]
@@ -155,6 +370,7 @@ namespace Gonggam.Rhythm.Tests
 
             typeof(RhythmGameController).GetField("hitSoundVolume", BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(game, 0f);
+            UseChart(DemoSong.CreateChart().ToArray());
             game.StartSong();
             SetSongTime(2);
             game.PressLane(0);
@@ -164,11 +380,11 @@ namespace Gonggam.Rhythm.Tests
         }
 
         [UnityTest]
-        public IEnumerator PointerRaycastReachesLaneAtTopMiddleAndBottom()
+        public IEnumerator PointerRaycastReachesEveryLaneWithinCharacterArea()
         {
             var lanes = root.GetComponentsInChildren<LaneTouchArea>();
             foreach (var lane in lanes)
-            foreach (float y in new[] { 100f, 400f, 850f })
+            foreach (float y in new[] { 740.1f, 850f, 940f })
             {
                 game.StartSong();
                 Canvas.ForceUpdateCanvases();
@@ -263,7 +479,7 @@ namespace Gonggam.Rhythm.Tests
                 Canvas.ForceUpdateCanvases();
                 foreach (int lane in new[] { 1, 3 })
                 {
-                    const float y = 654;
+                    const float y = 850;
                     Vector2 position = ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.CenterX(lane, y), y));
                     InputSystem.QueueStateEvent(touchscreen, new TouchState {
                         touchId = lane + 1, phase = UnityEngine.InputSystem.TouchPhase.Began, position = position
@@ -283,6 +499,69 @@ namespace Gonggam.Rhythm.Tests
             finally { InputSystem.RemoveDevice(touchscreen); }
         }
 
+        [UnityTest]
+        public IEnumerator ConfiguredSpecialPatternsRestoreSidePreviewsAndScoreEveryOutsideNote()
+        {
+            var song = ScriptableObject.CreateInstance<SongChart>();
+            song.music = root.GetComponent<AudioSource>().clip;
+            song.songId = "test-exclusive-" + System.Guid.NewGuid().ToString("N");
+            song.notes.AddRange(new[] {
+                new ChartNote(0, 2),
+                new ChartNote(1, 6, 2), new ChartNote(1, 9, 2),
+                new ChartNote(2, 10, 1, true),
+                new ChartNote(4, 11, gesture: NoteGesture.FlickLeft),
+                new ChartNote(2, 12, 1, true), new ChartNote(3, 13), new ChartNote(4, 16)
+            });
+            try
+            {
+                typeof(RhythmGameController).GetField("song", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(game, song);
+                typeof(RhythmGameController).GetMethod("ConfigureSong", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(game, new object[] { false });
+                game.StartSong();
+                yield return null;
+                Assert.That(game.Session.TotalNotes, Is.EqualTo(7));
+                Assert.That(root.GetComponentsInChildren<RhythmNoteGraphic>(true).Length, Is.EqualTo(7),
+                    "Rendering and scoring must use the same restored chart.");
+                SetSongTime(2);
+                game.PressLane(0);
+                Assert.That(game.Session.Combo, Is.EqualTo(1));
+                SetSongTime(6);
+                game.Session.Press(70, 1, 6);
+                SetSongTime(8.21);
+                yield return null;
+                var visible = root.GetComponentsInChildren<RhythmNoteGraphic>();
+                Assert.That(System.Array.Exists(visible, note => note.Special), Is.True);
+                Assert.That(System.Array.Exists(visible, note => !note.Special), Is.True,
+                    "A restored hold can finish while the next special is approaching.");
+                SetSongTime(9);
+                game.Session.Move(70, 1, 9);
+                Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(3));
+                SetSongTime(10);
+                game.Session.Press(71, 2, 10);
+                SetSongTime(11.3);
+                yield return null;
+                Assert.That(System.Array.Exists(root.GetComponentsInChildren<RhythmNoteGraphic>(), note => note.Lane == 3), Is.True,
+                    "The side note at 13 may approach during the special, since its actual hit is later.");
+                SetSongTime(12);
+                game.Session.Move(71, 2, 12);
+                SetSongTime(13);
+                game.PressLane(3);
+                SetSongTime(16);
+                game.PressLane(4);
+                game.Session.Advance(17);
+                Assert.That(game.Session.Count(Judgement.Miss), Is.Zero, "Excluded notes cannot produce hidden misses.");
+                Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(7));
+                Assert.That(game.Session.Score, Is.EqualTo(1000000));
+                Assert.That(game.Session.Complete, Is.True);
+            }
+            finally
+            {
+                PlayerPrefs.DeleteKey("Gonggam.Best." + song.songId + SpecialPatternExclusivity.ScoreKeySuffix);
+                PlayerPrefs.DeleteKey("Gonggam.Best." + song.songId + SpecialPatternExclusivity.ScoreKeySuffix + RhythmSession.SpecialScoreKeySuffix);
+                Object.Destroy(song);
+            }
+        }
+
         private void UseChart(params ChartNote[] notes)
         {
             typeof(RhythmGameController).GetField("chart", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(game, notes);
@@ -297,7 +576,7 @@ namespace Gonggam.Rhythm.Tests
         }
 
         [UnityTest]
-        public IEnumerator NativeTouchesHitEveryLaneAtAnyHeightWithoutGraphicRaycasts()
+        public IEnumerator NativeTouchesHitEveryLaneInCharacterAreaWithoutGraphicRaycasts()
         {
             var touchscreen = InputSystem.AddDevice<Touchscreen>();
             try
@@ -307,7 +586,7 @@ namespace Gonggam.Rhythm.Tests
                 yield return null;
                 // A culled transparent input graphic must not stop gameplay on mobile.
                 root.GetComponentInChildren<GraphicRaycaster>().enabled = false;
-                foreach (float y in new[] { 100f, 400f, 850f })
+                foreach (float y in new[] { 740.1f, 850f, 940f })
                 {
                     game.StartSong();
                     Canvas.ForceUpdateCanvases();
@@ -409,7 +688,7 @@ namespace Gonggam.Rhythm.Tests
             yield return null;
             yield return null;
             Assert.That(game.State, Is.EqualTo(PlayState.Results));
-            Assert.That(game.Session.Count(Judgement.Miss), Is.EqualTo(78));
+            Assert.That(game.Session.Count(Judgement.Miss), Is.EqualTo(game.Session.TotalNotes));
             var title = root.transform.Find("Rhythm Canvas/Safe Area/Content/Menu overlay/Title").GetComponent<Text>();
             Assert.That(title.text, Is.EqualTo("TRACK COMPLETE"));
             game.StartSong();
@@ -418,7 +697,7 @@ namespace Gonggam.Rhythm.Tests
         }
 
         [UnityTest]
-        public IEnumerator LanesBlendWithBackdropWithoutNeonBoundariesAndPreserveForeground()
+        public IEnumerator TransparentRailsPreserveVideoAndForeground()
         {
             game.StartSong();
             SetSongTime(2);
@@ -426,6 +705,7 @@ namespace Gonggam.Rhythm.Tests
             var content = root.transform.Find("Rhythm Canvas/Safe Area/Content");
             foreach (string name in new[] { "Menu overlay", "Notes", "Judgement", "Original PERFECT lettering", "Countdown" })
                 content.Find(name).gameObject.SetActive(false);
+            root.transform.Find("Rhythm Canvas/Video-first menu").gameObject.SetActive(false);
             yield return null;
 
             // Render the same floor over two backgrounds to distinguish partial transparency
@@ -440,7 +720,8 @@ namespace Gonggam.Rhythm.Tests
             string screenshot = System.Environment.GetEnvironmentVariable("GONGGAM_SCREENSHOT");
             string proofPath = string.IsNullOrEmpty(screenshot) ? null :
                 System.IO.Path.ChangeExtension(screenshot, null) + "-semitransparency-proof.png";
-            int[] floorRows = { 400, 920 };
+            // Sample between the thin rails; their bright strokes intentionally differ from the floor.
+            int[] floorRows = { 400, 600 };
             var colouredFloor = new Color[floorRows.Length, PerspectiveLaneGeometry.LaneCount];
             Color colouredBackground = Color.black;
             try
@@ -455,20 +736,17 @@ namespace Gonggam.Rhythm.Tests
                     for (int lane = 0; lane < PerspectiveLaneGeometry.LaneCount; lane++)
                     {
                         int y = floorRows[row];
-                        int x = Mathf.RoundToInt(PerspectiveLaneGeometry.CenterX(lane, y));
+                        int x = Mathf.RoundToInt(PerspectiveLaneGeometry.CenterX(lane, y) + PerspectiveLaneGeometry.LaneWidth(lane, y) * .22f);
                         Color floor = ReferencePixel(image, x, y);
                         colouredFloor[row, lane] = floor;
-                        Assert.That(RgbDifference(floor, background), Is.InRange(0.005f, 0.12f),
-                            "Lane " + (lane + 1) + " must apply only a subtle tint at reference (" + x + ", " + y + ").");
+                        Assert.That(RgbDifference(floor, background), Is.InRange(0.02f, 0.45f),
+                            "The neutral road must remain visible over the video at reference (" + x + ", " + y + ").");
                     }
-                    foreach (int y in new[] { 400, 800 })
-                    for (int boundary = 0; boundary <= PerspectiveLaneGeometry.LaneCount; boundary++)
-                    foreach (int offset in new[] { -4, 0, 4 })
+                    for (int lane = 0; lane < PerspectiveLaneGeometry.LaneCount; lane++)
                     {
-                        int x = Mathf.RoundToInt(PerspectiveLaneGeometry.BoundaryX(boundary, y)) + offset;
-                        Color edge = ReferencePixel(image, x, y);
-                        Assert.That(Mathf.Max(edge.r, edge.g, edge.b), Is.LessThan(0.65f),
-                            "Neon must not remain at boundary " + boundary + " near reference (" + x + ", " + y + ").");
+                        int x = Mathf.RoundToInt(PerspectiveLaneGeometry.CenterX(lane, 935));
+                        Assert.That(RgbDifference(ReferencePixel(image, x, 935), background), Is.LessThan(.02f),
+                            "The road should fade out below the characters.");
                     }
                     Assert.That(RgbDifference(ReferencePixel(image, 832, 825), background), Is.GreaterThan(0.2f),
                         "The cream character must remain visible over the semi-transparent floor.");
@@ -484,10 +762,10 @@ namespace Gonggam.Rhythm.Tests
                     for (int lane = 0; lane < PerspectiveLaneGeometry.LaneCount; lane++)
                     {
                         int y = floorRows[row];
-                        int x = Mathf.RoundToInt(PerspectiveLaneGeometry.CenterX(lane, y));
+                        int x = Mathf.RoundToInt(PerspectiveLaneGeometry.CenterX(lane, y) + PerspectiveLaneGeometry.LaneWidth(lane, y) * .22f);
                         float floorChange = RgbDifference(ReferencePixel(image, x, y).linear, colouredFloor[row, lane].linear);
-                        Assert.That(floorChange / backgroundChange, Is.InRange(0.75f, 0.95f),
-                            "Lane " + (lane + 1) + " must preserve most background contrast while retaining a slight tint at Y=" + y + ".");
+                        Assert.That(floorChange / backgroundChange, Is.InRange(0.5f, 0.8f),
+                            "The movie must remain legible through the road at Y=" + y + ".");
                     }
                 });
             }
@@ -517,7 +795,7 @@ namespace Gonggam.Rhythm.Tests
                 for (int step = 0; step <= 20; step++)
                 {
                     float lane = step / 10f;
-                    // Native movement must work at any road height, without UI raycasts.
+                    // Native movement must work in the character area without UI raycasts.
                     root.GetComponentInChildren<GraphicRaycaster>().enabled = false;
                     Vector2 point = ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.PathX(lane, 850), 850));
                     QueueTouch(touchscreen, 1, step == 0 ? UnityEngine.InputSystem.TouchPhase.Began : UnityEngine.InputSystem.TouchPhase.Moved, point);
@@ -544,7 +822,7 @@ namespace Gonggam.Rhythm.Tests
                 UseChart(new ChartNote(2, 2, 1), new ChartNote(2, 3, 1));
                 game.StartSong();
                 yield return null;
-                Vector2 point = ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.PathX(2, 654), 654));
+                Vector2 point = ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.PathX(2, 850), 850));
                 QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Began, point);
                 SetSongTime(2);
                 InputSystem.Update();
@@ -574,13 +852,133 @@ namespace Gonggam.Rhythm.Tests
             var data = new PointerEventData(EventSystem.current) { pointerId = -1, button = PointerEventData.InputButton.Left };
             for (int step = 0; step <= 20; step++)
             {
-                data.position = ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.PathX(1 + step / 20f, 654), 654));
+                data.position = ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.PathX(1 + step / 20f, 850), 850));
                 SetSongTime(2 + step / 20.0);
                 if (step == 0) ExecuteEvents.Execute(lane.gameObject, data, ExecuteEvents.pointerDownHandler);
                 else ExecuteEvents.Execute(lane.gameObject, data, ExecuteEvents.dragHandler);
             }
             ExecuteEvents.Execute(lane.gameObject, data, ExecuteEvents.pointerUpHandler);
             Assert.That(game.Session.Score, Is.EqualTo(1000000));
+        }
+
+        [UnityTest]
+        public IEnumerator UpperRoadAndJudgementLineRejectMouseAndNativeTouch()
+        {
+            var touchscreen = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                UseChart(new ChartNote(2, 2));
+                game.StartSong();
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                var lane = root.GetComponentsInChildren<LaneTouchArea>()[2];
+                Vector2 c = ReferenceScreenPoint(new Vector2(834, 850));
+                foreach (float y in new[] { 100f, 400f, 654f, 739f })
+                {
+                    game.StartSong();
+                    Vector2 point = ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.CenterX(2, y), y));
+                    var data = new PointerEventData(EventSystem.current) { position = point, button = PointerEventData.InputButton.Left };
+                    var hits = new System.Collections.Generic.List<RaycastResult>();
+                    EventSystem.current.RaycastAll(data, hits);
+                    foreach (var hit in hits) Assert.That(hit.gameObject.GetComponent<LaneTouchArea>(), Is.Null);
+                    SetSongTime(2);
+                    ExecuteEvents.Execute(lane.gameObject, data, ExecuteEvents.pointerDownHandler);
+                    QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Began, point);
+                    InputSystem.Update();
+                    Assert.That(game.Session.JudgedNotes, Is.Zero, "A/B must not hit even at perfect timing.");
+                    QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Moved, c);
+                    InputSystem.Update();
+                    Assert.That(game.Session.JudgedNotes, Is.Zero, "Sliding into C is not a fresh tap.");
+                    QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Ended, c);
+                    InputSystem.Update();
+                    SetSongTime(2);
+                    QueueTouch(touchscreen, 2, UnityEngine.InputSystem.TouchPhase.Began, c);
+                    InputSystem.Update();
+                    Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(1));
+                    QueueTouch(touchscreen, 2, UnityEngine.InputSystem.TouchPhase.Ended, c);
+                    InputSystem.Update();
+                }
+            }
+            finally { InputSystem.RemoveDevice(touchscreen); }
+        }
+
+        [UnityTest]
+        public IEnumerator DraggingOutOfCharacterAreaBreaksHoldAfterGrace()
+        {
+            UseChart(new ChartNote(2, 2, 1), new ChartNote(2, 3, 1));
+            game.StartSong();
+            yield return null;
+            SetSongTime(2);
+            game.BeginPointer(7, ReferenceScreenPoint(new Vector2(834, 850)));
+            Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(1));
+            SetSongTime(2.1);
+            game.MovePointer(7, ReferenceScreenPoint(new Vector2(834, 654)));
+            SetSongTime(2.25);
+            game.MovePointer(7, ReferenceScreenPoint(new Vector2(834, 654)));
+            Assert.That(game.Session.Count(Judgement.Miss), Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator SuccessfulHitsBurstAndPulseThenExpireInLandscapeAndPortrait()
+        {
+            UseChart(new ChartNote(0, 2), new ChartNote(1, 2), new ChartNote(2, 2), new ChartNote(3, 2), new ChartNote(4, 2),
+                new ChartNote(0, 2.8f), new ChartNote(2, 3.1f), new ChartNote(4, 2.8f));
+            game.StartSong();
+            yield return null;
+            var bursts = root.GetComponentInChildren<NoteHitBurstGraphic>();
+            Assert.That(bursts.raycastTarget, Is.False);
+            SetSongTime(2);
+            for (int lane = 0; lane < 5; lane++) game.PressLane(lane);
+            Assert.That(bursts.ActiveBurstCount, Is.EqualTo(5), "Simultaneous hits must each have their own burst.");
+            yield return new WaitForSecondsRealtime(0.06f);
+            Canvas.ForceUpdateCanvases();
+            Assert.That(bursts.canvasRenderer.GetMesh().vertexCount, Is.GreaterThan(500));
+            string path = System.Environment.GetEnvironmentVariable("GONGGAM_BURST_SCREENSHOT");
+            if (!string.IsNullOrEmpty(path))
+            {
+                CaptureCanvas(path, 1672, 941);
+                CaptureCanvas(System.IO.Path.ChangeExtension(path, null) + "-portrait.png", 900, 1200);
+            }
+            yield return new WaitForSecondsRealtime(NoteHitBurstGraphic.Duration);
+            bursts.Tick();
+            Canvas.ForceUpdateCanvases();
+            Assert.That(bursts.ActiveBurstCount, Is.Zero);
+            Assert.That(bursts.canvasRenderer.GetMesh().vertexCount, Is.Zero, "No stale flash after the animation ends.");
+        }
+
+        [UnityTest]
+        public IEnumerator EmptyPressesAndMissesDoNotBurstAndTransitionsClearEffects()
+        {
+            var bursts = root.GetComponentInChildren<NoteHitBurstGraphic>();
+            foreach (double offset in new[] { 0.0, 0.065, 0.12 })
+            {
+                game.StartSong();
+                SetSongTime(1.8);
+                game.PressLane(0);
+                Assert.That(bursts.ActiveBurstCount, Is.Zero);
+                SetSongTime(2 + offset);
+                game.PressLane(4);
+                Assert.That(bursts.ActiveBurstCount, Is.Zero);
+                game.PressLane(0);
+                Assert.That(bursts.ActiveBurstCount, Is.EqualTo(1));
+                game.PauseSong();
+                Assert.That(bursts.ActiveBurstCount, Is.Zero);
+            }
+            game.StartSong();
+            SetSongTime(2.2);
+            game.PressLane(0);
+            Assert.That(game.Session.Count(Judgement.Miss), Is.EqualTo(1));
+            Assert.That(bursts.ActiveBurstCount, Is.Zero);
+            game.StartSong();
+            SetSongTime(2);
+            game.PressLane(0);
+            game.StartSong();
+            Assert.That(bursts.ActiveBurstCount, Is.Zero);
+            SetSongTime(2);
+            game.PressLane(0);
+            game.ReturnToSelection();
+            Assert.That(bursts.ActiveBurstCount, Is.Zero);
+            yield return null;
         }
 
         [UnityTest]
@@ -596,6 +994,7 @@ namespace Gonggam.Rhythm.Tests
             game.Session.ResumeHolds(game.SongTime);
             game.Session.Press(8, 0.8571429f, game.SongTime);
             root.transform.Find("Rhythm Canvas/Safe Area/Content/Menu overlay").gameObject.SetActive(false);
+            root.transform.Find("Rhythm Canvas/Video-first menu").gameObject.SetActive(false);
             yield return null;
             Canvas.ForceUpdateCanvases();
             var ribbons = root.GetComponentInChildren<LongNoteRibbonGraphic>();
@@ -625,6 +1024,7 @@ namespace Gonggam.Rhythm.Tests
             game.PauseSong();
             // Freeze the note positions while retaining the playfield for a deterministic visual check.
             root.transform.Find("Rhythm Canvas/Safe Area/Content/Menu overlay").gameObject.SetActive(false);
+            root.transform.Find("Rhythm Canvas/Video-first menu").gameObject.SetActive(false);
             yield return null;
             string path = System.Environment.GetEnvironmentVariable("GONGGAM_SCREENSHOT");
             if (!string.IsNullOrEmpty(path))
@@ -633,6 +1033,667 @@ namespace Gonggam.Rhythm.Tests
                 CaptureCanvas(System.IO.Path.ChangeExtension(path, null) + "-portrait.png", 900, 1200);
             }
             Assert.That(root.GetComponentsInChildren<Canvas>().Length, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator NativeTouchTracesWideCentreWhileSecondFingerTaps()
+        {
+            var touchscreen = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                UseChart(new ChartNote(2, 2, 1, true), new ChartNote(2, 2.5f, 1, true, .3f),
+                    new ChartNote(2, 3, 1, true, -.3f), new ChartNote(2, 3.5f, 1, true), new ChartNote(4, 2.5f));
+                game.StartSong();
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                for (int step = 0; step <= 180; step++)
+                {
+                    double time = 2 + step / 120.0;
+                    float position = time <= 2.5 ? 2 + (float)(time - 2) * .6f :
+                        time <= 3 ? 2.3f - (float)(time - 2.5) * 1.2f : 1.7f + (float)(time - 3) * .6f;
+                    SetSongTime(time);
+                    QueueTouch(touchscreen, 1, step == 0 ? UnityEngine.InputSystem.TouchPhase.Began : UnityEngine.InputSystem.TouchPhase.Moved,
+                        ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.PathX(position, 918), 918)));
+                    InputSystem.Update();
+                    if (step == 60)
+                    {
+                        QueueTouch(touchscreen, 2, UnityEngine.InputSystem.TouchPhase.Began,
+                            ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.CenterX(4, 850), 850)));
+                        InputSystem.Update();
+                    }
+                }
+                Assert.That(game.Session.Score, Is.EqualTo(1000000));
+                Assert.That(game.Session.Count(Judgement.Miss), Is.Zero);
+            }
+            finally { InputSystem.RemoveDevice(touchscreen); }
+        }
+
+        [UnityTest]
+        public IEnumerator SpecialJudgementGuideShowsCalibratedTargetActualCursorAndIndependentFeedback()
+        {
+            UseChart(new ChartNote(2, 2, 1, true), new ChartNote(2, 2.5f, 1, true, .3f),
+                new ChartNote(2, 3, 1, true, -.3f), new ChartNote(0, 2.4f), new ChartNote(4, 2.4f));
+            game.StartSong();
+            yield return null;
+            var guide = root.GetComponentInChildren<SpecialJudgementGraphic>();
+            var view = (ReferencePlayfieldView)typeof(RhythmGameController).GetField("view", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(game);
+            typeof(RhythmGameController).GetField("inputOffsetMs", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(game, 80f);
+            SetSongTime(2.08);
+            float x = PerspectiveLaneGeometry.CenterX(2, 885);
+            game.BeginPointer(7, ReferenceScreenPoint(new Vector2(x, 810)));
+            SetSongTime(2.48);
+            game.MovePointer(7, ReferenceScreenPoint(new Vector2(x + .24f * PerspectiveLaneGeometry.LaneWidth(2, 885), 810)));
+            game.PressLane(0);
+            game.PressLane(4);
+            view.RenderNotes(game.Session, game.SongTime, 3);
+            Assert.That(guide.TargetPosition, Is.EqualTo(2.24f).Within(.003), "Guide must include the input timing calibration.");
+            Assert.That(guide.PlayerPosition, Is.EqualTo(game.CenterControlPosition).Within(.001));
+            Assert.That(guide.Active && guide.InRange && guide.Holding, Is.True);
+            Assert.That(guide.Status, Is.EqualTo("누른 채 유지"));
+            foreach (int lane in new[] { 0, 4 })
+                Assert.That(view.Content.Find("Lane judgement " + lane).GetComponent<Text>().text, Is.EqualTo("PERFECT"));
+            Canvas.ForceUpdateCanvases();
+            Assert.That(guide.canvasRenderer.GetMesh().vertexCount, Is.GreaterThan(40));
+            Assert.That(guide.raycastTarget, Is.False, "The guide cannot consume simultaneous input.");
+            string capture = System.Environment.GetEnvironmentVariable("GONGGAM_JUDGEMENT_SCREENSHOT");
+            if (!string.IsNullOrEmpty(capture))
+            {
+                SetSongTime(2.48);
+                CaptureCanvas(capture, 1672, 941);
+                SetSongTime(2.48);
+                CaptureCanvas(System.IO.Path.ChangeExtension(capture, null) + "-portrait.png", 900, 1200);
+            }
+            SetSongTime(2.48);
+            game.MovePointer(7, ReferenceScreenPoint(new Vector2(x - .12f * PerspectiveLaneGeometry.LaneWidth(2, 885), 810)));
+            view.RenderNotes(game.Session, game.SongTime, 3);
+            Assert.That(guide.InRange, Is.False);
+            Assert.That(guide.FeedbackColor.r, Is.GreaterThan(guide.FeedbackColor.g));
+            Assert.That(guide.Status, Is.EqualTo("오른쪽으로 →"));
+            game.EndPointer(7);
+            view.RenderNotes(game.Session, game.SongTime, 3);
+            Assert.That(guide.HasTarget, Is.False, "A broken path must not keep showing a valid target.");
+        }
+
+        [UnityTest]
+        public IEnumerator SimultaneousNativeSideTapsAndCharacterMovementWorkInEitherEventOrder()
+        {
+            var touchscreen = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                foreach (bool tapFirst in new[] { true, false })
+                {
+                    UseChart(new ChartNote(2, 2, 1, true), new ChartNote(2, 2.5f, 1, true, .3f),
+                        new ChartNote(0, 2.4f), new ChartNote(1, 2.4f), new ChartNote(3, 2.4f), new ChartNote(4, 2.4f));
+                    game.StartSong();
+                    yield return null;
+                    float x = PerspectiveLaneGeometry.CenterX(2, 885);
+                    Vector2 grab = ReferenceScreenPoint(new Vector2(x, 810));
+                    SetSongTime(2);
+                    QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Began, grab);
+                    InputSystem.Update();
+                    Vector2 moved = ReferenceScreenPoint(new Vector2(x + .24f * PerspectiveLaneGeometry.LaneWidth(2, 885), 810));
+                    SetSongTime(2.4);
+                    if (!tapFirst) QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Moved, moved);
+                    foreach (int lane in new[] { 0, 1, 3, 4 })
+                        QueueTouch(touchscreen, lane + 2, UnityEngine.InputSystem.TouchPhase.Began,
+                            ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.CenterX(lane, 850), 850)));
+                    if (tapFirst) QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Moved, moved);
+                    InputSystem.Update();
+                    SetSongTime(2.5);
+                    QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Moved,
+                        ReferenceScreenPoint(new Vector2(x + .3f * PerspectiveLaneGeometry.LaneWidth(2, 885), 810)));
+                    InputSystem.Update();
+                    Assert.That(game.Session.Count(Judgement.Miss), Is.Zero, "Tap first: " + tapFirst);
+                    Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(6));
+                    foreach (int id in new[] { 1, 2, 3, 5, 6 })
+                        QueueTouch(touchscreen, id, UnityEngine.InputSystem.TouchPhase.Ended, grab);
+                    InputSystem.Update();
+                }
+            }
+            finally { InputSystem.RemoveDevice(touchscreen); }
+        }
+
+        [UnityTest]
+        public IEnumerator HeldCharacterOverlappingSideLaneDoesNotStealSecondFinger()
+        {
+            UseChart(new ChartNote(2, 2, 1, true), new ChartNote(2, 3, 1, true, .34f), new ChartNote(3, 3));
+            game.StartSong();
+            yield return null;
+            float x = PerspectiveLaneGeometry.CenterX(2, 885);
+            SetSongTime(2);
+            game.BeginPointer(7, ReferenceScreenPoint(new Vector2(x, 810)));
+            SetSongTime(3);
+            game.MovePointer(7, ReferenceScreenPoint(new Vector2(x + .34f * PerspectiveLaneGeometry.LaneWidth(2, 885), 810)));
+            Vector2 side = ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.BoundaryX(3, 750) + 5, 750));
+            var view = (ReferencePlayfieldView)typeof(RhythmGameController).GetField("view", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(game);
+            Assert.That(view.CanGrabCenterCharacter(side), Is.True, "Reproduce the moved body's overlap.");
+            Assert.That(view.LaneAtScreenPoint(side), Is.EqualTo(3));
+            game.BeginPointer(8, side);
+            Assert.That(game.IsCenterCharacterHeld, Is.True);
+            Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(3));
+        }
+
+        [UnityTest]
+        public IEnumerator EasySpecialStartsOffCentreAndContinuesAfterOneMissedTurn()
+        {
+            var touchscreen = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                UseChart(new ChartNote(2, 2, 1, true, -.3f), new ChartNote(2, 3, 1, true, .3f),
+                    new ChartNote(2, 4, 1, true, -.3f), new ChartNote(2, 5, 1, true, .3f));
+                game.StartSong();
+                yield return null;
+                float x = PerspectiveLaneGeometry.CenterX(2, 885), width = PerspectiveLaneGeometry.LaneWidth(2, 885);
+                Vector2 grab = ReferenceScreenPoint(new Vector2(x, 810));
+                SetSongTime(1.5);
+                QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Began, grab);
+                InputSystem.Update();
+                game.SendMessage("Update");
+                var guide = root.GetComponentInChildren<SpecialJudgementGraphic>();
+                Assert.That(guide.Status, Is.EqualTo("준비 완료 · 자동 시작"));
+                Assert.That(game.Session.JudgedNotes, Is.Zero);
+                SetSongTime(2);
+                game.SendMessage("Update");
+                Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(1), "Start without aligning to the left-hand head.");
+                SetSongTime(3.1);
+                game.SendMessage("Update");
+                Assert.That(guide.Status, Is.EqualTo("오른쪽으로 →"));
+                Assert.That(game.Session.Count(Judgement.Miss), Is.Zero);
+                string screenshot = System.Environment.GetEnvironmentVariable("GONGGAM_EASY_SPECIAL_SCREENSHOT");
+                if (!string.IsNullOrEmpty(screenshot))
+                {
+                    SetSongTime(3.1);
+                    CaptureCanvas(screenshot, 1672, 941);
+                    SetSongTime(3.1);
+                    CaptureCanvas(System.IO.Path.ChangeExtension(screenshot, null) + "-portrait.png", 900, 1200);
+                }
+                SetSongTime(3.35);
+                game.SendMessage("Update");
+                Assert.That(game.Session.Count(Judgement.Miss), Is.EqualTo(1));
+                Assert.That(game.Session.IsChainActive(0), Is.True);
+                SetSongTime(4);
+                QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Moved,
+                    ReferenceScreenPoint(new Vector2(x - .1f * width, 810)));
+                InputSystem.Update();
+                SetSongTime(5);
+                QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Moved,
+                    ReferenceScreenPoint(new Vector2(x + .1f * width, 810)));
+                InputSystem.Update();
+                Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(3));
+                Assert.That(game.Session.Count(Judgement.Miss), Is.EqualTo(1));
+                Assert.That(game.Session.Complete, Is.True);
+                Assert.That(game.IsCenterCharacterHeld, Is.True, "No second grab is needed after a missed turn.");
+            }
+            finally { InputSystem.RemoveDevice(touchscreen); }
+        }
+
+        [UnityTest]
+        public IEnumerator SpaceCanArmBeforeArrivalButMustBePressedAgainAfterPause()
+        {
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                UseChart(new ChartNote(2, 2, 1, true, -.3f), new ChartNote(2, 3, 1, true));
+                game.StartSong();
+                yield return null;
+                SetSongTime(1.5);
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));
+                InputSystem.Update();
+                game.SendMessage("Update");
+                Assert.That(game.Session.JudgedNotes, Is.Zero);
+                SetSongTime(2);
+                game.SendMessage("Update");
+                Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(1));
+                InputSystem.Update(); // The held key is no longer a fresh press after the pause.
+                game.PauseSong();
+                game.ResumeSong();
+                SetSongTime(2.25);
+                game.SendMessage("Update");
+                Assert.That(float.IsNaN(game.Session.PointerTarget(-102, game.JudgementTime)), Is.True);
+                Assert.That(game.IsCenterInputHeld, Is.False, "A held stale key must not show an armed guide after pause.");
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                InputSystem.Update();
+                game.SendMessage("Update");
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));
+                InputSystem.Update();
+                game.SendMessage("Update");
+                Assert.That(float.IsNaN(game.Session.PointerTarget(-102, game.JudgementTime)), Is.False);
+            }
+            finally { InputSystem.RemoveDevice(keyboard); }
+        }
+
+        [UnityTest]
+        public IEnumerator MobileCharacterGrabArmsThenTracesWithAnotherFinger()
+        {
+            var touchscreen = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                UseChart(new ChartNote(2, 2, 1, true), new ChartNote(2, 2.5f, 1, true, .3f),
+                    new ChartNote(2, 3, 1, true, -.3f), new ChartNote(4, 2.5f));
+                game.StartSong();
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                float grabX = PerspectiveLaneGeometry.CenterX(2, 885) + 40;
+                SetSongTime(1.5);
+                QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Began, ReferenceScreenPoint(new Vector2(grabX, 710)));
+                InputSystem.Update();
+                Assert.That(game.IsCenterCharacterHeld, Is.True, "The head above C is part of the character.");
+                Assert.That(game.CenterControlPosition, Is.EqualTo(2), "Grabbing the edge must not make the body jump.");
+                Assert.That(game.Session.JudgedNotes, Is.Zero);
+                for (int step = 0; step <= 120; step++)
+                {
+                    double time = 2 + step / 120.0;
+                    float position = time <= 2.5 ? 2 + (float)(time - 2) * .6f : 2.3f - (float)(time - 2.5) * 1.2f;
+                    SetSongTime(time);
+                    float x = grabX + (position - 2) * PerspectiveLaneGeometry.LaneWidth(2, 885);
+                    QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Moved,
+                        ReferenceScreenPoint(new Vector2(x, 800 + Mathf.Sin(step * .1f) * 160)));
+                    InputSystem.Update();
+                    Assert.That(game.CenterControlPosition, Is.EqualTo(position).Within(.001));
+                    var body = (RectTransform)root.transform.Find("Rhythm Canvas/Safe Area/Content/Animated characters/Character 3");
+                    Assert.That((body.anchorMin.x + body.anchorMax.x) * .5f * 1672,
+                        Is.EqualTo(PerspectiveLaneGeometry.PathX(position, 885)).Within(.01));
+                    if (step == 60)
+                    {
+                        QueueTouch(touchscreen, 2, UnityEngine.InputSystem.TouchPhase.Began,
+                            ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.CenterX(4, 850), 850)));
+                        InputSystem.Update();
+                    }
+                }
+                Assert.That(game.Session.Score, Is.EqualTo(1000000));
+                Assert.That(game.Session.Count(Judgement.Miss), Is.Zero);
+                string screenshot = System.Environment.GetEnvironmentVariable("GONGGAM_MOBILE_DRAG_SCREENSHOT");
+                if (!string.IsNullOrEmpty(screenshot))
+                {
+                    game.PauseSong();
+                    root.transform.Find("Rhythm Canvas/Safe Area/Content/Menu overlay").gameObject.SetActive(false);
+                    root.transform.Find("Rhythm Canvas/Video-first menu").gameObject.SetActive(false);
+                    CaptureCanvas(screenshot, 1672, 941);
+                    CaptureCanvas(System.IO.Path.ChangeExtension(screenshot, null) + "-portrait.png", 900, 1200);
+                }
+            }
+            finally { InputSystem.RemoveDevice(touchscreen); }
+        }
+
+        [UnityTest]
+        public IEnumerator MobileStationaryGrabStartsOnArrivalAndCancellationStopsIt()
+        {
+            var touchscreen = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                UseChart(new ChartNote(2, 2, 1, true), new ChartNote(2, 3, 1, true),
+                    new ChartNote(2, 4, 2, true), new ChartNote(2, 5, 2, true));
+                game.StartSong();
+                yield return null;
+                float x = PerspectiveLaneGeometry.CenterX(2, 885);
+                SetSongTime(1);
+                game.BeginPointer(99, ReferenceScreenPoint(new Vector2(x, 400)));
+                Assert.That(game.IsCenterCharacterHeld, Is.False, "The road itself is not the character.");
+                Vector2 grab = ReferenceScreenPoint(new Vector2(x, 710));
+                QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Began, grab);
+                InputSystem.Update();
+                Assert.That(game.IsCenterCharacterHeld, Is.True);
+                Assert.That(game.Session.JudgedNotes, Is.Zero);
+                SetSongTime(2);
+                game.SendMessage("Update"); // No movement event; a stationary held finger must still be sampled.
+                Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(1));
+                SetSongTime(2.1);
+                QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Canceled, grab);
+                InputSystem.Update();
+                Assert.That(game.IsCenterCharacterHeld, Is.False);
+                Assert.That(game.CenterControlPosition, Is.EqualTo(2));
+                Assert.That(game.Session.Count(Judgement.Miss), Is.EqualTo(1));
+                SetSongTime(4.02);
+                game.SendMessage("Update");
+                Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(1), "Cancellation must not leave an armed touch.");
+                QueueTouch(touchscreen, 2, UnityEngine.InputSystem.TouchPhase.Began, grab);
+                InputSystem.Update();
+                Assert.That(game.IsCenterCharacterHeld, Is.True);
+                Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(2));
+            }
+            finally { InputSystem.RemoveDevice(touchscreen); }
+        }
+
+        [UnityTest]
+        public IEnumerator MobileCharacterOwnershipReleasePauseAndRestartAreExplicit()
+        {
+            UseChart(new ChartNote(2, 2, 1, true), new ChartNote(2, 3, 1, true, .3f), new ChartNote(4, 2.2f));
+            game.StartSong();
+            yield return null;
+            float x = PerspectiveLaneGeometry.CenterX(2, 885);
+            Vector2 grab = ReferenceScreenPoint(new Vector2(x, 810));
+            SetSongTime(2);
+            game.BeginPointer(71, grab);
+            SetSongTime(2.2);
+            game.MovePointer(71, ReferenceScreenPoint(new Vector2(x + .06f * PerspectiveLaneGeometry.LaneWidth(2, 885), 810)));
+            float owned = game.CenterControlPosition;
+            game.BeginPointer(72, grab);
+            game.MovePointer(72, ReferenceScreenPoint(new Vector2(x - 500, 810)));
+            game.EndPointer(72);
+            Assert.That(game.IsCenterCharacterHeld, Is.True);
+            Assert.That(game.CenterControlPosition, Is.EqualTo(owned));
+            game.PauseSong();
+            Assert.That(game.IsCenterCharacterHeld, Is.False);
+            game.MovePointer(71, ReferenceScreenPoint(new Vector2(x + 500, 810)));
+            Assert.That(game.CenterControlPosition, Is.EqualTo(owned));
+            game.ResumeSong();
+            game.MovePointer(71, grab);
+            Assert.That(game.IsCenterCharacterHeld, Is.False, "A stale contact cannot grab after resume.");
+            game.BeginPointer(73, ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.PathX(owned, 885), 810)));
+            Assert.That(game.IsCenterCharacterHeld, Is.True);
+            game.EndPointer(73);
+            Assert.That(game.Session.Count(Judgement.Miss), Is.GreaterThanOrEqualTo(1));
+            Assert.That(game.CenterControlPosition, Is.EqualTo(2));
+            game.StartSong();
+            SetSongTime(1);
+            game.BeginPointer(74, grab);
+            game.MovePointer(74, ReferenceScreenPoint(new Vector2(x + 1000, 300)));
+            Assert.That(game.CenterControlPosition, Is.EqualTo(2.34f), "Dragging clamps to the special lane.");
+            game.StartSong();
+            Assert.That(game.IsCenterCharacterHeld, Is.False);
+            Assert.That(game.CenterControlPosition, Is.EqualTo(2));
+            Assert.That(game.Session.JudgedNotes, Is.Zero);
+        }
+
+        [UnityTest]
+        public IEnumerator SpaceDoesNotAutomaticallyFollowSpecialTurns()
+        {
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                UseChart(new ChartNote(2, 2, 1, true), new ChartNote(2, 2.5f, 1, true, .3f), new ChartNote(2, 3, 1, true));
+                game.StartSong();
+                SetSongTime(2);
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));
+                yield return null;
+                Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(1));
+                SetSongTime(2.82);
+                yield return null;
+                Assert.That(game.Session.Count(Judgement.Miss), Is.EqualTo(1), "The missed turn must not end the next segment.");
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.RightArrow));
+                yield return new WaitForSecondsRealtime(.08f);
+                Assert.That(game.CenterKeyboardPosition, Is.GreaterThan(2.03f));
+                game.StartSong();
+                Assert.That(game.CenterKeyboardPosition, Is.EqualTo(2));
+            }
+            finally { InputSystem.RemoveDevice(keyboard); }
+        }
+
+        [UnityTest]
+        public IEnumerator CaptureSpecialLaneLayout()
+        {
+            UseChart(new ChartNote(2, 3, 1, true), new ChartNote(2, 3.5f, 1, true, .3f),
+                new ChartNote(2, 3.7f, 1, true, .3f), new ChartNote(2, 4.2f, 1, true, -.3f),
+                new ChartNote(2, 4.5f, 1, true), new ChartNote(0, 3.15f), new ChartNote(1, 3.4f),
+                new ChartNote(3, 3.15f), new ChartNote(4, 3.4f));
+            game.StartSong();
+            SetSongTime(2.85);
+            yield return null;
+            game.PauseSong();
+            root.transform.Find("Rhythm Canvas/Safe Area/Content/Menu overlay").gameObject.SetActive(false);
+            root.transform.Find("Rhythm Canvas/Video-first menu").gameObject.SetActive(false);
+            yield return null;
+            var ribbon = root.GetComponentInChildren<LongNoteRibbonGraphic>();
+            Assert.That(ribbon.canvasRenderer.GetMesh().vertexCount, Is.GreaterThan(100));
+            var heads = root.GetComponentsInChildren<RhythmNoteGraphic>(true);
+            Assert.That(System.Array.Exists(heads, n => n.Special), Is.True);
+            foreach (var head in heads)
+            {
+                Assert.That(head.GetComponent<CanvasRenderer>(), Is.Not.Null, "Every rebuilt note must render.");
+                int index = int.Parse(head.name.Substring(5));
+                Assert.That(head.Lane, Is.EqualTo(game.Session.GetNote(index).lane));
+                Assert.That(head.Special, Is.EqualTo(game.Session.GetNote(index).special));
+            }
+            Assert.That(root.GetComponentInChildren<SpecialLaneGuideGraphic>().GetComponent<CanvasRenderer>(), Is.Not.Null);
+            string path = System.Environment.GetEnvironmentVariable("GONGGAM_SPECIAL_SCREENSHOT");
+            if (!string.IsNullOrEmpty(path))
+            {
+                CaptureCanvas(path, 1672, 941);
+                CaptureCanvas(System.IO.Path.ChangeExtension(path, null) + "-portrait.png", 900, 1200);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator SideHoldNeedsNoShakingWhileOtherFingerTaps()
+        {
+            var touchscreen = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                UseChart(new ChartNote(1, 2, 1), new ChartNote(4, 2.4f),
+                    new ChartNote(1, 2.8f, 1));
+                game.StartSong();
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                SetSongTime(2);
+                QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Began,
+                    ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.PathX(1, 850), 850)));
+                InputSystem.Update();
+                for (int step = 1; step <= 96; step++)
+                {
+                    double time = 2 + step / 120.0;
+                    const float position = 1;
+                    SetSongTime(time);
+                    QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Moved,
+                        ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.PathX(position, 850), 850)));
+                    if (step == 48) QueueTouch(touchscreen, 2, UnityEngine.InputSystem.TouchPhase.Began,
+                        ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.PathX(4, 850), 850)));
+                    InputSystem.Update();
+                    game.Session.Advance(game.JudgementTime);
+                }
+                Assert.That(game.Session.Score, Is.EqualTo(1000000));
+                Assert.That(game.IsCenterCharacterHeld, Is.False);
+                Assert.That(game.CenterControlPosition, Is.EqualTo(2));
+            }
+            finally { InputSystem.RemoveDevice(touchscreen); }
+        }
+
+        [UnityTest]
+        public IEnumerator SideFlickRequiresNativeSwipeAndKeyboardArrow()
+        {
+            var touchscreen = InputSystem.AddDevice<Touchscreen>();
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                UseChart(new ChartNote(0, 2, 0, false, 0, NoteGesture.FlickRight),
+                    new ChartNote(3, 3, 0, false, 0, NoteGesture.FlickLeft),
+                    new ChartNote(4, 4, 0, false, 0, NoteGesture.FlickLeft));
+                game.StartSong();
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                SetSongTime(1.94);
+                QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Began,
+                    ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.PathX(0, 850), 850)));
+                InputSystem.Update();
+                Assert.That(game.Session.JudgedNotes, Is.Zero);
+                SetSongTime(2);
+                QueueTouch(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Moved,
+                    ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.PathX(.25f, 850), 850)));
+                InputSystem.Update();
+                Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(1));
+                SetSongTime(2.94);
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.J));
+                yield return null;
+                Assert.That(game.Session.JudgedNotes, Is.EqualTo(1));
+                SetSongTime(3);
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.J, Key.LeftArrow));
+                yield return null;
+                Assert.That(game.Session.Count(Judgement.Miss), Is.Zero);
+                Assert.That(game.Session.JudgedNotes, Is.EqualTo(2));
+                Assert.That(game.IsCenterCharacterHeld, Is.False);
+                Assert.That(game.CenterControlPosition, Is.EqualTo(2), "Side gestures must not steer the centre character.");
+                SetSongTime(3.94);
+                QueueTouch(touchscreen, 3, UnityEngine.InputSystem.TouchPhase.Began,
+                    ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.PathX(4, 850), 850)));
+                InputSystem.Update();
+                SetSongTime(4);
+                QueueTouch(touchscreen, 3, UnityEngine.InputSystem.TouchPhase.Canceled,
+                    ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.PathX(3.75f, 850), 850)));
+                InputSystem.Update();
+                game.Session.Advance(4.2);
+                Assert.That(game.Session.Count(Judgement.Miss), Is.EqualTo(1), "Canceled movement cannot score a flick.");
+            }
+            finally { InputSystem.RemoveDevice(touchscreen); InputSystem.RemoveDevice(keyboard); }
+        }
+
+        [UnityTest]
+        public IEnumerator KeyboardSideHoldCompletesWithoutArrowKeys()
+        {
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                UseChart(new ChartNote(1, 2, 1),
+                    new ChartNote(1, 3.2f, 1));
+                game.StartSong();
+                yield return null;
+                SetSongTime(1.97);
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.F));
+                yield return null;
+                // Let the DSP clock advance naturally. Repeatedly seeking it
+                // backwards after real-time waits makes this test frame-rate dependent.
+                double deadline = Time.realtimeSinceStartupAsDouble + 5;
+                while (game.JudgementTime < 3.25 && Time.realtimeSinceStartupAsDouble < deadline)
+                {
+                    yield return new WaitForSecondsRealtime(.12f);
+                }
+                Assert.That(game.Session.Count(Judgement.Miss), Is.Zero);
+                Assert.That(game.Session.Complete, Is.True);
+                Assert.That(game.CenterControlPosition, Is.EqualTo(2));
+            }
+            finally { InputSystem.RemoveDevice(keyboard); }
+        }
+
+        [UnityTest]
+        public IEnumerator VerticalFingerMovementCannotScoreASideFlick()
+        {
+            UseChart(new ChartNote(0, 2, 0, false, 0, NoteGesture.FlickRight));
+            game.StartSong();
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            float x = PerspectiveLaneGeometry.CenterX(0, 750);
+            SetSongTime(1.94);
+            game.BeginPointer(7, ReferenceScreenPoint(new Vector2(x, 750)));
+            SetSongTime(2);
+            game.MovePointer(7, ReferenceScreenPoint(new Vector2(x, 930)));
+            game.Session.Advance(2.2);
+            Assert.That(game.Session.Count(Judgement.Miss), Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator CaptureSideGestureNotes()
+        {
+            UseChart(new ChartNote(0, 2, 1),
+                new ChartNote(3, 2.2f, 0, false, 0, NoteGesture.FlickRight),
+                new ChartNote(4, 2.6f, 0, false, 0, NoteGesture.FlickLeft),
+                new ChartNote(0, 3, 1),
+                new ChartNote(2, 3.2f, 2, true), new ChartNote(2, 4.2f, 2, true, .3f));
+            game.StartSong();
+            yield return null;
+            SetSongTime(1.7);
+            game.PauseSong();
+            var view = (ReferencePlayfieldView)typeof(RhythmGameController).GetField("view", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(game);
+            var menus = (VideoFirstMenuView)typeof(RhythmGameController).GetField("menus", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(game);
+            menus.Hide();
+            view.HideMenu();
+            string directory = System.Environment.GetEnvironmentVariable("GONGGAM_GESTURE_CAPTURE");
+            if (!string.IsNullOrEmpty(directory))
+            {
+                System.IO.Directory.CreateDirectory(directory);
+                CaptureCanvas(System.IO.Path.Combine(directory, "side-gestures.png"), 1672, 941);
+                CaptureCanvas(System.IO.Path.Combine(directory, "side-gestures-portrait.png"), 900, 1200);
+            }
+            Assert.That(game.Session.GetNote(0).lane, Is.EqualTo(0));
+            Assert.That(game.Session.HasGestureNotes, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator MobileFlickKeepsItsFingerAfterLeavingTheBottomTouchRegion()
+        {
+            var screen = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                UseChart(new ChartNote(3, 2, 0, false, 0, NoteGesture.FlickRight));
+                game.StartSong();
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                float x = PerspectiveLaneGeometry.CenterX(3, 760);
+                float width = PerspectiveLaneGeometry.LaneWidth(3, 760);
+                SetSongTime(1.94);
+                QueueTouch(screen, 1, UnityEngine.InputSystem.TouchPhase.Began, ReferenceScreenPoint(new Vector2(x, 760)));
+                InputSystem.Update();
+                SetSongTime(2);
+                QueueTouch(screen, 1, UnityEngine.InputSystem.TouchPhase.Ended,
+                    ReferenceScreenPoint(new Vector2(x + width * .8f, 700)));
+                InputSystem.Update();
+                Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(1));
+                Assert.That(game.IsCenterCharacterHeld, Is.False);
+            }
+            finally { InputSystem.RemoveDevice(screen); }
+        }
+
+        [UnityTest]
+        public IEnumerator MobileFlickAfterSlowPreparationKeepsRecentMovementInEverySideLane()
+        {
+            var screen = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                UseChart(new ChartNote(0, 2, gesture: NoteGesture.FlickLeft),
+                    new ChartNote(1, 3, gesture: NoteGesture.FlickRight),
+                    new ChartNote(3, 4, gesture: NoteGesture.FlickLeft),
+                    new ChartNote(4, 5, gesture: NoteGesture.FlickRight));
+                game.StartSong();
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                int[] lanes = { 0, 1, 3, 4 };
+                for (int i = 0; i < lanes.Length; i++)
+                {
+                    float x = PerspectiveLaneGeometry.CenterX(lanes[i], 850);
+                    float width = PerspectiveLaneGeometry.LaneWidth(lanes[i], 850);
+                    int direction = i % 2 == 0 ? -1 : 1;
+                    double beat = 2 + i;
+                    SetSongTime(beat - .2);
+                    QueueTouch(screen, i + 1, UnityEngine.InputSystem.TouchPhase.Began,
+                        ReferenceScreenPoint(new Vector2(x, 850)));
+                    InputSystem.Update();
+                    double[] times = { beat - .1, beat - .05, beat };
+                    float[] distances = { .02f, .10f, .21f };
+                    for (int step = 0; step < times.Length; step++)
+                    {
+                        SetSongTime(times[step]);
+                        QueueTouch(screen, i + 1, step == 2 ? UnityEngine.InputSystem.TouchPhase.Ended : UnityEngine.InputSystem.TouchPhase.Moved,
+                            ReferenceScreenPoint(new Vector2(x + direction * width * distances[step], 850)));
+                        InputSystem.Update();
+                    }
+                    Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(i + 1));
+                }
+                Assert.That(game.Session.Score, Is.EqualTo(1000000));
+            }
+            finally { InputSystem.RemoveDevice(screen); }
+        }
+
+        [UnityTest]
+        public IEnumerator MobileFlickCanStartOnTheVisibleJudgementLine()
+        {
+            var screen = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                UseChart(new ChartNote(3, 3, 0, false, 0, NoteGesture.FlickRight));
+                game.StartSong();
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                const float y = PerspectiveLaneGeometry.JudgementY;
+                float x = PerspectiveLaneGeometry.CenterX(3, y);
+                float width = PerspectiveLaneGeometry.LaneWidth(3, y);
+                SetSongTime(2.94);
+                QueueTouch(screen, 2, UnityEngine.InputSystem.TouchPhase.Began, ReferenceScreenPoint(new Vector2(x, y)));
+                InputSystem.Update();
+                SetSongTime(3);
+                QueueTouch(screen, 2, UnityEngine.InputSystem.TouchPhase.Ended,
+                    ReferenceScreenPoint(new Vector2(x + width * .9f, y - 80)));
+                InputSystem.Update();
+                Assert.That(game.Session.Score, Is.EqualTo(1000000));
+                Assert.That(game.CenterControlPosition, Is.EqualTo(2));
+            }
+            finally { InputSystem.RemoveDevice(screen); }
         }
 
         private void CaptureCanvas(string path, int width, int height, System.Action<Texture2D> inspect = null)
@@ -652,8 +1713,10 @@ namespace Gonggam.Rhythm.Tests
             Canvas.ForceUpdateCanvases();
             game.SendMessage("RefreshLayout");
             Canvas.ForceUpdateCanvases();
-            typeof(RhythmGameController).GetMethod("RenderNotes", BindingFlags.Instance | BindingFlags.NonPublic)
-                .Invoke(game, new object[] { game.SongTime });
+            if (game.Session != null)
+                typeof(RhythmGameController).GetMethod("RenderNotes", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(game, new object[] { game.SongTime });
+            foreach (var text in canvas.GetComponentsInChildren<Text>()) text.SetAllDirty();
             Canvas.ForceUpdateCanvases();
             var composition = (RectTransform)root.transform.Find("Rhythm Canvas/Safe Area/Content");
             Assert.That(composition.rect.width / composition.rect.height, Is.EqualTo(1672f / 941f).Within(0.001f));

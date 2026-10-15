@@ -12,1268 +12,2576 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cda995ec908248c2a0e1e6f2d57839fa, type: 3}
   m_Name: MarinoImSorryMom
   m_EditorClassIdentifier:
-  songId: marino-im-sorry-mom-normal-v3
+  songId: marino-im-sorry-mom-normal-v8-flicks
   title: "I'm Sorry Mom"
   artist: MARINO
   music: {fileID: 8300000, guid: 1b0736c922274ba2b500f71149cfcab9, type: 3}
   backgroundVideo: {fileID: 32900000, guid: d4d82edb39dd487791c896af4687937f, type: 3}
+  menuThumbnail: {fileID: 2800000, guid: 5d6a662079d54413851701624c8cf18e, type: 3}
+  previewStartSeconds: 24.044
+  previewDurationSeconds: 30
   bpm: 120
   approachSeconds: 1.8
   notes:
   - lane: 0
     time: 1.541932
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 3
     time: 1.541932
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 1.785741
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 2.035356
-    chainId: 0
-  - lane: 2
-    time: 2.284971
-    chainId: 0
-  - lane: 3
-    time: 2.534585
-    chainId: 0
+    chainId: 1
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 4
+    time: 2.542585
+    chainId: 1
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 2.795810
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 3.028009
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 3.289234
-    chainId: 0
+    chainId: 23
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 3.538848
     chainId: 0
-  - lane: 4
-    time: 3.538848
-    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 3.794268
-    chainId: 0
+    time: 3.789234
+    chainId: 23
+    special: 1
+    offset: 0.300000
+    gesture: 0
   - lane: 0
     time: 4.043882
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 4.247057
-    chainId: 0
+    time: 4.289234
+    chainId: 23
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 0
     time: 4.548916
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 4.789234
+    chainId: 23
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 4.792726
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 5.042340
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 3
     time: 5.512544
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 3
   - lane: 0
     time: 5.785379
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 6.040798
-    chainId: 0
-  - lane: 4
-    time: 6.040798
-    chainId: 0
-  - lane: 3
-    time: 6.267193
-    chainId: 0
-  - lane: 2
-    time: 6.534222
-    chainId: 0
+    chainId: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 1
+    time: 6.548027
+    chainId: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 6.801252
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 7.045061
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 7.538485
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 7.811320
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 8.043519
-    chainId: 0
-  - lane: 4
-    time: 8.043519
-    chainId: 0
-  - lane: 2
-    time: 8.269914
-    chainId: 0
-  - lane: 3
-    time: 8.525333
-    chainId: 0
+    chainId: 3
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 1
+    time: 8.602993
+    chainId: 3
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 8.792363
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 9.041977
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 1
     time: 9.541206
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 2
   - lane: 0
     time: 9.790821
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 10.040435
-    chainId: 0
-  - lane: 4
-    time: 10.040435
-    chainId: 0
-  - lane: 2
-    time: 10.284245
-    chainId: 0
+    chainId: 4
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
-    time: 10.516444
-    chainId: 0
+    time: 10.541859
+    chainId: 4
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 10.800889
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 11.038893
-    chainId: 0
+    chainId: 24
+    special: 1
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 11.438893
+    chainId: 24
+    special: 1
+    offset: 0.300000
+    gesture: 0
   - lane: 0
     time: 11.526512
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 11.738893
+    chainId: 24
+    special: 1
+    offset: 0.300000
+    gesture: 0
   - lane: 4
     time: 11.816762
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 12.043156
     chainId: 0
-  - lane: 3
-    time: 12.043156
-    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 12.238893
+    chainId: 24
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 4
     time: 12.275356
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 12.538893
+    chainId: 24
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 12.548190
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 12.797805
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 13.047420
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 13.546649
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 3
   - lane: 1
     time: 13.802068
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 0
     time: 14.045878
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 14.045878
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 14.283882
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 14.539302
-    chainId: 0
+    chainId: 25
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 14.794721
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 15.044336
-    chainId: 1
-  - lane: 3
-    time: 15.305560
-    chainId: 1
+    time: 15.039302
+    chainId: 25
+    special: 1
+    offset: 0.300000
+    gesture: 0
   - lane: 2
-    time: 15.537760
-    chainId: 1
+    time: 15.539302
+    chainId: 25
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 1
     time: 15.793179
-    chainId: 1
-  - lane: 2
-    time: 16.042794
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 16.039302
+    chainId: 25
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 16.042794
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 16.274993
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 3
     time: 16.530413
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 16.791637
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 3
     time: 17.047057
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 17.546286
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 1
     time: 17.784290
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 2
   - lane: 0
     time: 18.045515
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 18.318349
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 18.538939
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 18.538939
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 18.794358
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 19.043973
-    chainId: 0
-  - lane: 2
-    time: 19.537397
-    chainId: 0
+    chainId: 6
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 1
+    time: 19.574422
+    chainId: 6
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 19.804426
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 20.042431
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 20.274630
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 20.547465
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 20.797079
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 21.040889
-    chainId: 0
+    chainId: 26
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 21.290503
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 21.545923
-    chainId: 0
+    time: 21.540889
+    chainId: 26
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 4
     time: 21.545923
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 22.027737
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 22.040889
+    chainId: 26
+    special: 1
+    offset: 0.300000
+    gesture: 0
   - lane: 0
     time: 22.294766
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 22.540889
+    chainId: 26
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 22.544381
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 22.793995
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 23.043610
-    chainId: 2
-  - lane: 2
-    time: 23.299029
-    chainId: 2
-  - lane: 1
-    time: 23.542839
-    chainId: 2
-  - lane: 2
-    time: 23.804063
-    chainId: 2
+    chainId: 7
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 3
+    time: 23.579864
+    chainId: 7
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 24.042068
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 24.042068
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 24.274268
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 3
   - lane: 4
     time: 24.547102
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 24.796717
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 25.046331
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 4
     time: 25.295946
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 25.545560
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 0
     time: 25.771955
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 26.027374
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 26.027374
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 4
     time: 26.288599
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 26.544018
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 26.799438
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 27.043247
-    chainId: 0
-  - lane: 2
-    time: 27.298667
-    chainId: 0
+    chainId: 8
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
-    time: 27.548281
-    chainId: 0
-  - lane: 2
-    time: 27.797896
-    chainId: 0
+    time: 27.573696
+    chainId: 8
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 28.041705
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 28.041705
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 28.268100
-    chainId: 0
+    chainId: 27
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 28.546739
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 28.668100
+    chainId: 27
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 4
     time: 28.796354
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 28.968100
+    chainId: 27
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 3
     time: 29.045968
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 29.539392
-    chainId: 0
+    time: 29.468100
+    chainId: 27
+    special: 1
+    offset: 0.300000
+    gesture: 0
+  - lane: 2
+    time: 29.768100
+    chainId: 27
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 29.789007
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 3
     time: 30.044426
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 30.044426
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 30.323066
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 3
   - lane: 4
     time: 30.543655
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 30.799075
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 3
     time: 31.042884
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 31.547918
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 31.803338
-    chainId: 0
+    chainId: 28
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 32.041342
     chainId: 0
-  - lane: 3
-    time: 32.041342
-    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 32.285152
-    chainId: 0
+    time: 32.303338
+    chainId: 28
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 3
     time: 32.546376
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 32.790186
-    chainId: 3
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 32.803338
+    chainId: 28
+    special: 1
+    offset: 0.300000
+    gesture: 0
   - lane: 1
     time: 33.045605
-    chainId: 3
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
+    time: 33.303338
+    chainId: 28
+    special: 1
+    offset: 0.000000
+    gesture: 0
+  - lane: 1
     time: 33.544834
-    chainId: 3
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 34.044063
-    chainId: 3
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 34.322703
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 34.543293
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 2
   - lane: 4
     time: 34.798712
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 35.042522
-    chainId: 0
-  - lane: 3
-    time: 35.042522
-    chainId: 0
-  - lane: 2
-    time: 35.547556
-    chainId: 0
+    chainId: 9
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 1
+    time: 35.549751
+    chainId: 9
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 35.802975
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 36.087420
-    chainId: 0
+    chainId: 29
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 36.302204
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 36.546014
-    chainId: 0
+    time: 36.587420
+    chainId: 29
+    special: 1
+    offset: 0.300000
+    gesture: 0
   - lane: 1
     time: 36.795628
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 37.045243
-    chainId: 0
+    time: 37.087420
+    chainId: 29
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 0
     time: 37.556082
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
+    time: 37.587420
+    chainId: 29
+    special: 1
+    offset: 0.000000
+    gesture: 0
+  - lane: 4
     time: 37.799891
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 38.014676
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 38.014676
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 4
     time: 38.275900
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 38.542930
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 38.792544
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 38.920254
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 1
     time: 39.047964
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 39.309188
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 3
   - lane: 0
     time: 39.547193
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 39.796807
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 40.040617
-    chainId: 0
+    chainId: 30
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 40.307646
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 40.440617
+    chainId: 30
+    special: 1
+    offset: 0.300000
+    gesture: 0
   - lane: 0
     time: 40.545651
     chainId: 0
-  - lane: 4
-    time: 40.545651
-    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 40.740617
+    chainId: 30
+    special: 1
+    offset: 0.300000
+    gesture: 0
   - lane: 3
     time: 40.801070
-    chainId: 4
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 41.039075
-    chainId: 4
-  - lane: 1
-    time: 41.544109
-    chainId: 4
+    time: 41.240617
+    chainId: 30
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 2
+    time: 41.540617
+    chainId: 30
+    special: 1
+    offset: 0.000000
+    gesture: 0
+  - lane: 3
     time: 42.043338
-    chainId: 4
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 42.159438
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 42.548372
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 42.548372
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 42.797986
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 3
     time: 43.047601
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 43.546830
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 43.790639
-    chainId: 0
+    chainId: 31
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 44.046059
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 44.545288
-    chainId: 0
+    time: 44.290639
+    chainId: 31
+    special: 1
+    offset: 0.300000
+    gesture: 0
+  - lane: 2
+    time: 44.790639
+    chainId: 31
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 0
     time: 44.800707
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 45.044517
-    chainId: 0
-  - lane: 0
-    time: 45.532136
-    chainId: 0
-  - lane: 2
+    time: 45.290639
+    chainId: 31
+    special: 1
+    offset: 0.000000
+    gesture: 0
+  - lane: 1
     time: 46.042975
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 46.042975
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 46.275175
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 3
+  - lane: 3
     time: 46.530594
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 46.791819
     chainId: 0
-  - lane: 2
-    time: 47.053043
-    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 47.790277
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 4
     time: 47.906376
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 48.039891
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 48.039891
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 4
     time: 48.289506
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 48.579755
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 48.800345
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 49.049959
-    chainId: 0
-  - lane: 4
-    time: 49.502748
-    chainId: 0
+    chainId: 13
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 0
+    time: 49.562993
+    chainId: 13
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 50.042612
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 50.042612
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 50.274812
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 1
     time: 50.530231
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 2
   - lane: 0
     time: 50.791456
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 51.052680
-    chainId: 0
-  - lane: 2
-    time: 51.540299
-    chainId: 0
+    chainId: 14
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 4
+    time: 51.559909
+    chainId: 14
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 51.784109
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 51.946649
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 52.045333
-    chainId: 0
+    chainId: 32
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 52.045333
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 52.318168
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 52.538757
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 52.545333
+    chainId: 32
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 4
     time: 52.799982
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 53.045333
+    chainId: 32
+    special: 1
+    offset: 0.300000
+    gesture: 0
   - lane: 0
     time: 53.049596
     chainId: 0
-  - lane: 2
-    time: 53.299211
-    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 53.537215
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 54.048054
-    chainId: 0
+    time: 53.545333
+    chainId: 32
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 54.048054
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 54.274449
-    chainId: 0
-  - lane: 4
-    time: 54.547283
-    chainId: 0
+    chainId: 15
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
-    time: 54.791093
-    chainId: 0
+    time: 54.833923
+    chainId: 15
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 55.058122
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 55.284517
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 3
   - lane: 1
     time: 55.539937
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 55.783746
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 56.039166
-    chainId: 0
-  - lane: 1
-    time: 56.294585
-    chainId: 0
+    chainId: 16
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
-    time: 56.538395
-    chainId: 0
-  - lane: 3
-    time: 56.538395
-    chainId: 0
+    time: 56.552200
+    chainId: 16
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 56.799619
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 57.049234
-    chainId: 0
+    chainId: 33
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 57.293043
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 57.449234
+    chainId: 33
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 4
     time: 57.548463
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 57.749234
+    chainId: 33
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 3
     time: 57.798077
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 58.047692
-    chainId: 0
+    time: 58.249234
+    chainId: 33
+    special: 1
+    offset: 0.300000
+    gesture: 0
   - lane: 0
     time: 58.274086
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 58.529506
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 58.549234
+    chainId: 33
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 58.796535
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 59.057760
-    chainId: 0
-  - lane: 0
-    time: 59.284154
-    chainId: 0
-  - lane: 2
-    time: 59.539574
-    chainId: 0
+    chainId: 17
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
-    time: 59.539574
-    chainId: 0
+    time: 59.547574
+    chainId: 17
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 59.783383
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 60.038803
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 3
   - lane: 1
     time: 60.288417
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 3
     time: 60.543837
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 60.793451
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 61.298485
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 61.548100
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 61.826739
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 62.041524
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 62.041524
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 62.262113
-    chainId: 0
+    chainId: 34
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 62.546558
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 62.762113
+    chainId: 34
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 4
     time: 62.796172
-    chainId: 5
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 63.045787
-    chainId: 5
-  - lane: 2
-    time: 63.545016
-    chainId: 5
-  - lane: 1
-    time: 63.794630
-    chainId: 5
-  - lane: 2
-    time: 64.044245
     chainId: 0
-  - lane: 4
-    time: 64.044245
-    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 63.262113
+    chainId: 34
+    special: 1
+    offset: 0.300000
+    gesture: 0
+  - lane: 2
+    time: 63.762113
+    chainId: 34
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 64.317079
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 3
   - lane: 4
     time: 64.549279
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 64.798893
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 65.042703
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 65.547737
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 65.803156
-    chainId: 0
+    chainId: 35
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 66.041161
     chainId: 0
-  - lane: 3
-    time: 66.041161
-    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 66.302385
-    chainId: 0
+    time: 66.303156
+    chainId: 35
+    special: 1
+    offset: 0.300000
+    gesture: 0
   - lane: 3
     time: 66.540390
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 66.795810
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 66.803156
+    chainId: 35
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 1
     time: 67.045424
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 67.303156
+    chainId: 35
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 67.312454
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 67.550458
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 1
     time: 68.038077
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 68.543111
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 2
   - lane: 4
     time: 68.804336
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 69.048145
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 69.048145
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 69.315175
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 69.547374
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 69.802794
-    chainId: 6
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 70.058213
-    chainId: 6
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 70.284608
-    chainId: 6
+    chainId: 36
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 70.592272
-    chainId: 6
-  - lane: 2
-    time: 71.021841
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 70.684608
+    chainId: 36
+    special: 1
+    offset: 0.300000
+    gesture: 0
+  - lane: 2
+    time: 70.984608
+    chainId: 36
+    special: 1
+    offset: 0.300000
+    gesture: 0
   - lane: 3
     time: 71.294676
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 71.544290
-    chainId: 0
+    time: 71.484608
+    chainId: 36
+    special: 1
+    offset: -0.300000
+    gesture: 0
+  - lane: 2
+    time: 71.784608
+    chainId: 36
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 71.793905
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 72.037714
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 72.037714
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 72.293134
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 1
     time: 72.548553
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 2
   - lane: 0
     time: 72.809778
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 73.059392
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 73.564426
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 73.819846
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 74.046240
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 74.046240
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 74.301660
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 74.568689
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 74.795084
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 75.056308
-    chainId: 0
-  - lane: 2
-    time: 75.549732
-    chainId: 0
+    chainId: 19
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 1
+    time: 75.592562
+    chainId: 19
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 75.822567
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 76.048961
-    chainId: 0
+    chainId: 37
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 76.298576
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 76.548190
     chainId: 0
-  - lane: 4
-    time: 76.548190
-    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 76.548961
+    chainId: 37
+    special: 1
+    offset: 0.300000
+    gesture: 0
   - lane: 0
     time: 76.815220
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 77.048961
+    chainId: 37
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 4
     time: 77.059029
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 77.548961
+    chainId: 37
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 77.569868
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 77.744018
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 78.045878
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 3
+  - lane: 1
     time: 78.307102
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 78.550912
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 78.812136
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 79.050141
-    chainId: 0
-  - lane: 0
-    time: 79.549370
-    chainId: 0
+    chainId: 20
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 3
+    time: 79.574785
+    chainId: 20
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 79.828009
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 80.042794
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 80.042794
-    chainId: 0
+    chainId: 38
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 80.298213
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 80.542023
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 80.542794
+    chainId: 38
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 4
     time: 80.809052
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 81.047057
-    chainId: 0
+    time: 81.042794
+    chainId: 38
+    special: 1
+    offset: 0.300000
+    gesture: 0
   - lane: 1
     time: 81.302476
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 81.569506
-    chainId: 0
+    time: 81.542794
+    chainId: 38
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 82.045515
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 82.045515
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 4
     time: 82.306739
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 2
   - lane: 3
     time: 82.544744
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 82.800163
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 83.049778
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 83.270367
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 83.566422
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 83.827646
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 84.042431
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 84.042431
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 0
     time: 84.274630
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 84.547465
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 84.808689
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 85.040889
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 85.569143
-    chainId: 0
-  - lane: 3
-    time: 85.789732
-    chainId: 0
-  - lane: 2
-    time: 86.045152
-    chainId: 0
+    chainId: 21
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
-    time: 86.045152
-    chainId: 0
+    time: 86.064762
+    chainId: 21
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 86.283156
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 86.544381
-    chainId: 0
+    chainId: 39
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 86.793995
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 87.049415
-    chainId: 0
+    time: 86.944381
+    chainId: 39
+    special: 1
+    offset: -0.300000
+    gesture: 0
+  - lane: 2
+    time: 87.244381
+    chainId: 39
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 1
     time: 87.299029
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 87.542839
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 87.744381
+    chainId: 39
+    special: 1
+    offset: 0.300000
+    gesture: 0
   - lane: 0
     time: 87.821478
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 88.024653
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 88.044381
+    chainId: 39
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 88.332317
-    chainId: 7
-  - lane: 2
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 4
     time: 88.558712
-    chainId: 7
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 2
   - lane: 3
     time: 88.796717
-    chainId: 7
-  - lane: 2
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 0
     time: 89.046331
-    chainId: 7
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 89.313361
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 89.574585
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 89.818395
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 90.044789
-    chainId: 0
+    chainId: 40
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 90.306014
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 90.544789
+    chainId: 40
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 4
     time: 90.561433
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 90.799438
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 91.078077
-    chainId: 0
+    time: 91.044789
+    chainId: 40
+    special: 1
+    offset: 0.300000
+    gesture: 0
   - lane: 1
     time: 91.316082
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 91.544789
+    chainId: 40
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 91.554086
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 91.832726
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 92.030095
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 92.302930
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 4
     time: 92.511909
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 92.802159
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 3
+  - lane: 0
     time: 93.045968
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 93.307193
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 93.533587
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 93.800617
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 93.916717
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 94.038621
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 94.038621
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 94.305651
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 94.566875
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 94.810685
-    chainId: 0
+    chainId: 41
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 95.031274
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 95.304109
-    chainId: 0
+    time: 95.310685
+    chainId: 41
+    special: 1
+    offset: 0.300000
+    gesture: 0
   - lane: 0
     time: 95.553723
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 95.810685
+    chainId: 41
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 1
     time: 96.041342
     chainId: 0
-  - lane: 4
-    time: 96.041342
-    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 96.279347
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 96.310685
+    chainId: 41
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 96.552181
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 96.795991
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 97.045605
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 3
   - lane: 0
     time: 97.289415
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 1
     time: 97.544834
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 97.794449
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 1
     time: 98.044063
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 98.044063
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 98.543293
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 98.798712
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 99.042522
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 99.553361
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 100.040980
-    chainId: 0
-  - lane: 3
-    time: 100.040980
-    chainId: 0
-  - lane: 2
-    time: 100.296399
-    chainId: 0
-  - lane: 3
-    time: 100.551819
-    chainId: 0
+    chainId: 22
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 1
+    time: 100.554014
+    chainId: 22
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 100.789823
-    chainId: 8
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 101.045243
-    chainId: 8
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 101.550277
-    chainId: 8
+    chainId: 42
+    special: 1
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 101.950277
+    chainId: 42
+    special: 1
+    offset: 0.300000
+    gesture: 0
   - lane: 1
     time: 102.043701
     chainId: 0
-  - lane: 3
-    time: 102.043701
-    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
-    time: 102.542930
-    chainId: 0
+    time: 102.250277
+    chainId: 42
+    special: 1
+    offset: 0.300000
+    gesture: 0
+  - lane: 2
+    time: 102.750277
+    chainId: 42
+    special: 1
+    offset: -0.300000
+    gesture: 0
   - lane: 0
     time: 102.804154
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 103.042159
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 103.050277
+    chainId: 42
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 103.314993
     chainId: 0
-  - lane: 2
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 3
     time: 103.547193
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 3
   - lane: 0
     time: 103.791002
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 103.994177
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 104.313451
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 104.801070
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 1
     time: 105.050685
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 105.300299
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 3
     time: 105.549914
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 2
     time: 105.793723
-    chainId: 0
+    chainId: 43
+    special: 1
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 106.049143
     chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 106.293723
+    chainId: 43
+    special: 1
+    offset: 0.300000
+    gesture: 0
+  - lane: 2
+    time: 106.793723
+    chainId: 43
+    special: 1
+    offset: -0.300000
+    gesture: 0
+  - lane: 2
+    time: 107.293723
+    chainId: 43
+    special: 1
+    offset: 0.000000
+    gesture: 0

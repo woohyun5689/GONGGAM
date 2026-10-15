@@ -8,18 +8,6 @@ import generate_charts as charts
 
 
 class InstrumentCueTests(unittest.TestCase):
-    def test_hold_phrases_preserve_attacks_and_avoid_chords_and_jumps(self):
-        notes = [{"lane": lane, "time": 3 + index * 0.25} for index, lane in enumerate([0, 1, 2, 1, 4, 0])]
-        original = [(note["lane"], note["time"]) for note in notes]
-        paths = charts.add_hold_paths(notes)
-        self.assertEqual(len(paths), 1)
-        self.assertEqual(len(paths[0]["points"]), 4)
-        self.assertEqual([(note["lane"], note["time"]) for note in notes], original)
-        self.assertEqual(charts.add_hold_paths(notes), paths, "Regeneration must be deterministic.")
-        chord = [{"lane": 0, "time": 3.0}, {"lane": 1, "time": 3.5},
-                 {"lane": 3, "time": 3.5}, {"lane": 2, "time": 4.0}]
-        self.assertEqual(charts.add_hold_paths(chord), [])
-
     def test_silence_never_becomes_an_attack(self):
         self.assertEqual(len(charts.detect_attacks(np.zeros(200), np.zeros((200, 3)), np.zeros(200))), 0)
 

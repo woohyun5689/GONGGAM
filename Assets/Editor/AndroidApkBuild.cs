@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -16,10 +17,26 @@ public static class AndroidApkBuild
             throw new BuildFailedException("Switch the active platform to Android first, or launch Unity with -buildTarget Android.");
         }
 
+        string version = PlayerSettings.bundleVersion;
+        if (!Regex.IsMatch(version, @"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$"))
+        {
+            throw new BuildFailedException("Set Player Settings > Version to a three-part version such as 0.0.1.");
+        }
+
+        string fileName = $"Gonggam-{version}.apk";
         string outputPath = Environment.GetEnvironmentVariable("GONGGAM_APK_OUTPUT");
         if (string.IsNullOrWhiteSpace(outputPath))
         {
-            outputPath = Path.GetFullPath(Path.Combine(Application.dataPath, "../Builds/Android/Gonggam-test.apk"));
+            outputPath = Path.Combine(Application.dataPath, "../Builds/Android", fileName);
+        }
+        outputPath = Path.GetFullPath(outputPath);
+        if (!string.Equals(Path.GetFileName(outputPath), fileName, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new BuildFailedException($"The APK filename must be {fileName}. Update GONGGAM_APK_OUTPUT to match the configured version.");
+        }
+        if (File.Exists(outputPath))
+        {
+            throw new BuildFailedException($"APK already exists: {outputPath}. For a new version, increase Version and Android Bundle Version Code in Player Settings.");
         }
 
         var scenes = EditorBuildSettings.scenes
@@ -32,6 +49,14 @@ public static class AndroidApkBuild
         }
 
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outputPath)));
+        PlayerSettings.productName = $"Gonggam {version}";
+        // Fix the launch activity's orientation before Unity or its splash screen starts.
+        // Auto Rotation follows the device settings and can launch in portrait.
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+        PlayerSettings.allowedAutorotateToPortrait = false;
+        PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+        PlayerSettings.allowedAutorotateToLandscapeRight = false;
+        PlayerSettings.allowedAutorotateToLandscapeLeft = true;
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.gonggam.rhythm");
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
@@ -51,7 +76,8 @@ public static class AndroidApkBuild
         });
 
         var summary = report.summary;
-        string details = $"Result: {summary.result}\nOutput: {summary.outputPath}\nBytes: {summary.totalSize}\nDuration: {summary.totalTime}\nErrors: {summary.totalErrors}\nWarnings: {summary.totalWarnings}\n";
+        long apkBytes = File.Exists(outputPath) ? new FileInfo(outputPath).Length : 0;
+        string details = $"Result: {summary.result}\nVersion: {version}\nAndroidVersionCode: {PlayerSettings.Android.bundleVersionCode}\nAppName: {PlayerSettings.productName}\nOutput: {summary.outputPath}\nApkBytes: {apkBytes}\nDuration: {summary.totalTime}\nErrors: {summary.totalErrors}\nWarnings: {summary.totalWarnings}\n";
         File.WriteAllText(Path.ChangeExtension(outputPath, ".build.txt"), details);
         if (summary.result != BuildResult.Succeeded)
         {
