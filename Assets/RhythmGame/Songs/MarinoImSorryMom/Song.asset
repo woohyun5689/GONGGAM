@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cda995ec908248c2a0e1e6f2d57839fa, type: 3}
   m_Name: MarinoImSorryMom
   m_EditorClassIdentifier:
-  songId: marino-im-sorry-mom-normal-v12-score-instruments
+  songId: marino-im-sorry-mom-normal-v14-special-phrases
   title: "I'm Sorry Mom"
   artist: MARINO
   music: {fileID: 8300000, guid: 1b0736c922274ba2b500f71149cfcab9, type: 3}
@@ -173,6 +173,12 @@ MonoBehaviour:
     special: 0
     offset: 0.000000
     gesture: 3
+  - lane: 4
+    time: 11.293000
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 0
     time: 12.043000
     chainId: 0
@@ -767,35 +773,35 @@ MonoBehaviour:
     special: 0
     offset: 0.000000
     gesture: 0
-  - lane: 4
+  - lane: 2
     time: 46.043000
-    chainId: 0
-    special: 0
+    chainId: 4
+    special: 1
     offset: 0.000000
     gesture: 0
-  - lane: 3
+  - lane: 2
     time: 46.543000
-    chainId: 0
-    special: 0
-    offset: 0.000000
+    chainId: 4
+    special: 1
+    offset: -0.120000
     gesture: 0
-  - lane: 0
+  - lane: 2
     time: 46.793000
-    chainId: 0
-    special: 0
-    offset: 0.000000
+    chainId: 4
+    special: 1
+    offset: -0.260000
     gesture: 0
-  - lane: 1
+  - lane: 2
     time: 47.293000
-    chainId: 0
-    special: 0
-    offset: 0.000000
+    chainId: 4
+    special: 1
+    offset: 0.020000
     gesture: 0
-  - lane: 4
+  - lane: 2
     time: 47.793000
-    chainId: 0
-    special: 0
-    offset: 0.000000
+    chainId: 4
+    special: 1
+    offset: 0.200000
     gesture: 0
   - lane: 0
     time: 48.043000
@@ -1000,6 +1006,24 @@ MonoBehaviour:
     chainId: 0
     special: 0
     offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 61.043000
+    chainId: 5
+    special: 1
+    offset: 0.000000
+    gesture: 0
+  - lane: 2
+    time: 61.293000
+    chainId: 5
+    special: 1
+    offset: 0.200000
+    gesture: 0
+  - lane: 2
+    time: 61.543000
+    chainId: 5
+    special: 1
+    offset: 0.060000
     gesture: 0
   - lane: 0
     time: 61.793000
@@ -1217,6 +1241,24 @@ MonoBehaviour:
     special: 0
     offset: 0.000000
     gesture: 0
+  - lane: 0
+    time: 73.793000
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 1
+    time: 74.043000
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 4
+    time: 74.293000
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
   - lane: 4
     time: 74.793000
     chainId: 0
@@ -1279,6 +1321,18 @@ MonoBehaviour:
     gesture: 0
   - lane: 3
     time: 77.793000
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 0
+    time: 78.043000
+    chainId: 0
+    special: 0
+    offset: 0.000000
+    gesture: 0
+  - lane: 3
+    time: 78.293000
     chainId: 0
     special: 0
     offset: 0.000000

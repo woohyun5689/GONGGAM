@@ -8,26 +8,36 @@ using UnityEngine.InputSystem.LowLevel;
 
 namespace Gonggam.Rhythm
 {
-    public enum PlayState { Ready, Playing, Paused, Results, Loading, Title, Settings }
+    public enum PlayState { Ready, Playing, Paused, Results, Loading, Title, Settings, Calibration }
 
     [DisallowMultipleComponent]
     [RequireComponent(typeof(VideoBackdrop))]
     public sealed class RhythmGameController : MonoBehaviour
     {
         public const string InputOffsetPreferenceKey = "Gonggam.InputOffsetMs";
+        public const string AudioOffsetPreferenceKey = "Gonggam.AudioOffsetMs";
+        private const string AudioMixRevisionKey = "Gonggam.AudioMixRevision";
+        private const float DefaultMusicVolume = 0.70f;
+        private const float DefaultHitSoundVolume = 0.90f;
+        public const float MinNoteSpeed = 0.5f, MaxNoteSpeed = 3f;
+        private float noteSpeed = 1f, backgroundBrightness = 1f, laneOpacity = .48f;
+        private bool backgroundVideoEnabled = true, simpleHitEffects;
         [SerializeField] private SongChart song;
         [SerializeField] private SongChart[] songLibrary = Array.Empty<SongChart>();
-        [SerializeField, Range(0, 1)] private float musicVolume = 0.7f;
+        [SerializeField, Range(0, 1)] private float musicVolume = DefaultMusicVolume;
         [Tooltip("Volume of successful note hits. Set to 0 to mute hit sounds.")]
-        [SerializeField, Range(0, 1)] private float hitSoundVolume = 0.65f;
+        [SerializeField, Range(0, 1)] private float hitSoundVolume = DefaultHitSoundVolume;
         [Tooltip("Positive values compensate for late input, in milliseconds.")]
         [SerializeField, Range(-TimingCalibration.MaxOffsetMs, TimingCalibration.MaxOffsetMs)] private float inputOffsetMs;
+        [Tooltip("Positive values play music earlier to compensate for output latency, in milliseconds.")]
+        [SerializeField, Range(-TimingCalibration.MaxOffsetMs, TimingCalibration.MaxOffsetMs)] private float audioOffsetMs;
         [Tooltip("Minimum time for loading between screens. Zero disables decorative menu transitions.")]
         [SerializeField, Range(0, 2)] private float sceneTransitionSeconds = 0.45f;
         private readonly Key[] keys = { Key.D, Key.F, Key.Space, Key.J, Key.K };
         private ReferencePlayfieldView view;
         private VideoFirstMenuView menus;
         private SceneTransitionView transition;
+        private TouchFeedbackGraphic touchFeedback;
         private VideoBackdrop backdrop;
         private AudioSource source;
         private HitSoundPlayer hitSounds;
@@ -80,20 +90,45 @@ namespace Gonggam.Rhythm
         public float MusicVolume => musicVolume;
         public float HitSoundVolume => hitSoundVolume;
         public float InputOffsetMs => inputOffsetMs;
+        public float AudioOffsetMs => audioOffsetMs;
+        public float NoteSpeed => noteSpeed;
+        public float BackgroundBrightness => backgroundBrightness;
+        public float LaneOpacity => laneOpacity;
+        public bool BackgroundVideoEnabled => backgroundVideoEnabled;
+        public bool SimpleHitEffects => simpleHitEffects;
+        private float DisplayApproach => Mathf.Max(.5f, approach / noteSpeed);
+        private double MusicStartDsp => startDsp - audioOffsetMs / 1000.0;
+        private double MusicEndTime => source.clip == null ? duration : Math.Max(duration, source.clip.length - audioOffsetMs / 1000.0);
+        private bool MusicHasStarted(double songTime) => songTime + audioOffsetMs / 1000.0 >= 0;
         public UnityEngine.Video.VideoClip MenuBackgroundClip => menus?.BackgroundClip;
         public SongChart SongAt(int index) => index >= 0 && index < songLibrary.Length ? songLibrary[index] : null;
 
         public PlayState State { get; private set; } = PlayState.Ready;
+        private bool CanShowTouchFeedback => !applicationSuspended && State != PlayState.Title && State != PlayState.Playing;
         public RhythmSession Session { get; private set; }
         public double SongTime => State == PlayState.Paused ? pausedTime : AudioSettings.dspTime - startDsp;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void DisablePlayerRenderingDebugger()
+        {
+#if !UNITY_EDITOR
+            // URP's development-player touch shortcut conflicts with rhythm-game multitouch.
+            // Disable its updater before AfterSceneLoad registers the debug input gestures.
+            var debug = UnityEngine.Rendering.DebugManager.instance;
+            debug.enableRuntimeUI = false;
+            debug.displayRuntimeUI = false;
+            debug.displayPersistentRuntimeUI = false;
+#endif
+        }
 
         private void Awake()
         {
             Application.targetFrameRate = 120;
             source = gameObject.AddComponent<AudioSource>();
-            musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat("Gonggam.MusicVolume", musicVolume));
-            hitSoundVolume = Mathf.Clamp01(PlayerPrefs.GetFloat("Gonggam.HitSoundVolume", hitSoundVolume));
+            LoadAudioVolumes();
+            LoadPlaySettings();
             inputOffsetMs = TimingCalibration.ClampOffset(PlayerPrefs.GetFloat(InputOffsetPreferenceKey, inputOffsetMs));
+            audioOffsetMs = TimingCalibration.ClampOffset(PlayerPrefs.GetFloat(AudioOffsetPreferenceKey, audioOffsetMs));
             source.playOnAwake = false;
             source.volume = musicVolume;
             source.spatialBlend = 0;
@@ -102,6 +137,7 @@ namespace Gonggam.Rhythm
             view = new ReferencePlayfieldView(this, transform);
             backdrop = GetComponent<VideoBackdrop>();
             if (backdrop == null) backdrop = gameObject.AddComponent<VideoBackdrop>();
+            backdrop.SetPresentation(backgroundVideoEnabled, backgroundBrightness);
             backdrop.Initialize(view.Canvas.transform);
             defaultBackground = backdrop.Clip;
             // Ignore unassigned library entries when constructing selection controls.
@@ -110,6 +146,7 @@ namespace Gonggam.Rhythm
             var videos = new MenuVideoPlaylist(songLibrary, song != null ? song.backgroundVideo : defaultBackground, song);
             menus = new VideoFirstMenuView(this, view.Canvas, view.Content, videos);
             transition = new SceneTransitionView(view.Canvas, view.Content);
+            touchFeedback = TouchFeedbackGraphic.Create(view.Canvas);
             ConfigureSong(false);
             if (configured)
             {
@@ -160,6 +197,8 @@ namespace Gonggam.Rhythm
 
         private void BeginInputEpoch()
         {
+            // Starting, restarting or resuming play must also remove unfinished menu bursts.
+            touchFeedback?.ClearTouches();
             heldTouches.Clear();
             sideGestureGrabs.Clear();
             inputEpoch = InputState.currentTime;
@@ -198,6 +237,8 @@ namespace Gonggam.Rhythm
             // the contact ahead of the buffered move/release about to be delivered.
             if (touchEventDevice != touch.device || Math.Abs(context.time - touchEventTime) > .000001) return;
             TouchState state = context.ReadValue<TouchState>();
+            if (CanShowTouchFeedback && state.phase == UnityEngine.InputSystem.TouchPhase.Began)
+                touchFeedback?.ShowTouch(state.position);
             if (State == PlayState.Title && state.phase == UnityEngine.InputSystem.TouchPhase.Began)
             {
                 ContinueFromTitle(state.position);
@@ -395,7 +436,13 @@ namespace Gonggam.Rhythm
 
         public void ReplayTutorial()
         {
-            if (configured && HasChart && State == PlayState.Ready && !IsTransitioning) BeginTutorial(false);
+            bool fromMenu = State == PlayState.Settings && settingsReturnState == PlayState.Ready;
+            if (configured && HasChart && (State == PlayState.Ready || fromMenu) && !IsTransitioning)
+            {
+                PlayerPrefs.Save();
+                menus.CloseMenu();
+                BeginTutorial(false);
+            }
         }
 
         private void BeginTutorial(bool startSongAfter)
@@ -430,8 +477,7 @@ namespace Gonggam.Rhythm
 
         private void UpdateTutorialCaption(string status)
         {
-            bool keyboard = !Application.isMobilePlatform && Keyboard.current != null;
-            view.SetLesson(tutorialStep, FirstPlayLesson.Instruction(tutorialStep, keyboard), status);
+            view.SetLesson(tutorialStep, FirstPlayLesson.Instruction(tutorialStep, false), status);
         }
 
         private void TickTutorial(double time)
@@ -526,9 +572,9 @@ namespace Gonggam.Rhythm
             source.Stop();
             Session = HasChart ? new RhythmSession(chart) : null;
             if (Session != null) Session.Judged += OnJudged;
-            startDsp = AudioSettings.dspTime + Math.Max(3, approach);
+            startDsp = AudioSettings.dspTime + Math.Max(3, DisplayApproach);
             source.timeSamples = 0;
-            source.PlayScheduled(startDsp);
+            source.PlayScheduled(MusicStartDsp);
             State = PlayState.Playing;
             BeginInputEpoch();
             menus.Hide();
@@ -591,19 +637,117 @@ namespace Gonggam.Rhythm
             ReturnToSelection();
         }
 
+        public void ShowMenu()
+        {
+            if (State != PlayState.Ready || IsTransitioning) return;
+            settingsReturnState = State;
+            State = PlayState.Settings;
+            menus.ShowMenu();
+        }
+
         public void ShowSettings()
         {
             if ((State != PlayState.Title && State != PlayState.Ready) || IsTransitioning) return;
             settingsReturnState = State;
-            BeginTransition("설정", () => { State = PlayState.Settings; menus.ShowSettings(); }, () => menus.BackgroundReady);
+            State = PlayState.Settings;
+            menus.ShowSettings();
         }
 
         public void CloseSettings()
         {
             if (State != PlayState.Settings || IsTransitioning) return;
             PlayerPrefs.Save();
-            if (settingsReturnState == PlayState.Ready) ReturnToSelection();
-            else ReturnToTitle();
+            if (menus.BackToMenu()) return;
+            menus.CloseMenu();
+            State = settingsReturnState;
+            if (State == PlayState.Ready) menus.ShowSelection();
+            else menus.ShowTitle();
+        }
+
+        public void ShowTimingCalibration()
+        {
+            if (State != PlayState.Settings || IsTransitioning) return;
+            PlayerPrefs.Save();
+            BeginTransition("판정 보정", () => { State = PlayState.Calibration; menus.ShowTimingCalibration(); });
+        }
+
+        public void CloseTimingCalibration()
+        {
+            if (State != PlayState.Calibration || IsTransitioning) return;
+            PlayerPrefs.Save();
+            BeginTransition("설정으로", () => { State = PlayState.Settings; menus.ShowSettings(true); }, () => menus.BackgroundReady);
+        }
+
+        private static float FiniteSetting(float value, float fallback, float min, float max) =>
+            float.IsNaN(value) || float.IsInfinity(value) ? fallback : Mathf.Clamp(value, min, max);
+
+        private void LoadPlaySettings()
+        {
+            noteSpeed = Mathf.Round(FiniteSetting(PlayerPrefs.GetFloat("Gonggam.NoteSpeed", 1), 1,
+                MinNoteSpeed, MaxNoteSpeed) * 10) / 10;
+            backgroundBrightness = FiniteSetting(PlayerPrefs.GetFloat("Gonggam.BackgroundBrightness", 1), 1, 0, 1);
+            laneOpacity = FiniteSetting(PlayerPrefs.GetFloat("Gonggam.LaneOpacity", .48f), .48f, 0, 1);
+            backgroundVideoEnabled = PlayerPrefs.GetInt("Gonggam.BackgroundVideoEnabled", 1) != 0;
+            simpleHitEffects = PlayerPrefs.GetInt("Gonggam.SimpleHitEffects", 0) != 0;
+        }
+
+        public void SetNoteSpeed(float value)
+        {
+            noteSpeed = Mathf.Round(FiniteSetting(value, 1, MinNoteSpeed, MaxNoteSpeed) * 10) / 10;
+            PlayerPrefs.SetFloat("Gonggam.NoteSpeed", noteSpeed);
+        }
+
+        public void SetBackgroundBrightness(float value)
+        {
+            backgroundBrightness = FiniteSetting(value, 1, 0, 1);
+            PlayerPrefs.SetFloat("Gonggam.BackgroundBrightness", backgroundBrightness);
+            ApplyBackgroundSettings();
+        }
+
+        public void SetLaneOpacity(float value)
+        {
+            laneOpacity = FiniteSetting(value, .48f, 0, 1);
+            PlayerPrefs.SetFloat("Gonggam.LaneOpacity", laneOpacity);
+            view?.ApplyPlaySettings();
+        }
+
+        public void SetBackgroundVideoEnabled(bool value)
+        {
+            backgroundVideoEnabled = value;
+            PlayerPrefs.SetInt("Gonggam.BackgroundVideoEnabled", value ? 1 : 0);
+            ApplyBackgroundSettings();
+        }
+
+        private void ApplyBackgroundSettings()
+        {
+            backdrop?.SetPresentation(backgroundVideoEnabled, backgroundBrightness);
+            menus?.ApplyBackgroundSettings();
+        }
+
+        public void SetSimpleHitEffects(bool value)
+        {
+            simpleHitEffects = value;
+            PlayerPrefs.SetInt("Gonggam.SimpleHitEffects", value ? 1 : 0);
+            view?.ApplyPlaySettings();
+        }
+
+        private void LoadAudioVolumes()
+        {
+            const string musicKey = "Gonggam.MusicVolume";
+            const string hitsKey = "Gonggam.HitSoundVolume";
+            int mixRevision = PlayerPrefs.GetInt(AudioMixRevisionKey, 0);
+            if (mixRevision < 2)
+            {
+                // Restore revision 1's music default, retaining other levels and mute.
+                if (mixRevision == 1 && PlayerPrefs.HasKey(musicKey) && Mathf.Approximately(PlayerPrefs.GetFloat(musicKey), 0.45f))
+                    PlayerPrefs.SetFloat(musicKey, DefaultMusicVolume);
+                if (mixRevision < 1 && PlayerPrefs.HasKey(hitsKey) && Mathf.Approximately(PlayerPrefs.GetFloat(hitsKey), 0.65f))
+                    PlayerPrefs.SetFloat(hitsKey, DefaultHitSoundVolume);
+                PlayerPrefs.SetInt(AudioMixRevisionKey, 2);
+                PlayerPrefs.Save();
+            }
+            musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(musicKey, musicVolume));
+            hitSoundVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(hitsKey, hitSoundVolume));
         }
 
         public void SetMusicVolume(float value)
@@ -627,6 +771,15 @@ namespace Gonggam.Rhythm
             if (State == PlayState.Playing || State == PlayState.Paused || State == PlayState.Loading) return;
             inputOffsetMs = TimingCalibration.ClampOffset(value);
             PlayerPrefs.SetFloat(InputOffsetPreferenceKey, inputOffsetMs);
+            PlayerPrefs.Save();
+        }
+
+        public void SetAudioOffsetMs(float value)
+        {
+            // A scheduled or paused song must keep its original audio/visual relationship.
+            if (State == PlayState.Playing || State == PlayState.Paused || State == PlayState.Loading) return;
+            audioOffsetMs = TimingCalibration.ClampOffset(value);
+            PlayerPrefs.SetFloat(AudioOffsetPreferenceKey, audioOffsetMs);
             PlayerPrefs.Save();
         }
 
@@ -670,6 +823,9 @@ namespace Gonggam.Rhythm
             menus?.Tick();
             transition?.Tick();
             if (applicationSuspended) return;
+            Mouse mouse = Mouse.current;
+            if (CanShowTouchFeedback && mouse != null && mouse.leftButton.wasPressedThisFrame && !HasTouchPressThisFrame())
+                touchFeedback?.ShowTouch(mouse.position.ReadValue());
             Keyboard keyboard = Keyboard.current;
             if (IsTransitioning)
             {
@@ -684,7 +840,6 @@ namespace Gonggam.Rhythm
             }
             if (State == PlayState.Title)
             {
-                Mouse mouse = Mouse.current;
                 if (mouse != null && mouse.leftButton.wasPressedThisFrame)
                     ContinueFromTitle(mouse.position.ReadValue());
                 else if (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame))
@@ -700,12 +855,14 @@ namespace Gonggam.Rhythm
             {
                 if (State == PlayState.Ready) ReturnToTitle();
                 else if (State == PlayState.Settings) CloseSettings();
+                else if (State == PlayState.Calibration) CloseTimingCalibration();
                 else if (State == PlayState.Loading || State == PlayState.Results) ReturnToSelection();
                 else TogglePause();
             }
             if (keyboard != null && keyboard.enterKey.wasPressedThisFrame)
             {
                 if (State == PlayState.Settings) CloseSettings();
+                else if (State == PlayState.Calibration) CloseTimingCalibration();
                 else if (State == PlayState.Paused) ResumeSong();
                 else if (State == PlayState.Ready || State == PlayState.Results) StartSong();
             }
@@ -777,7 +934,7 @@ namespace Gonggam.Rhythm
                 else
                 {
                     backdrop.Synchronize(time, true);
-                    if (time >= duration && (Session == null || Session.Complete)) FinishSong();
+                    if (time >= MusicEndTime && (Session == null || Session.Complete)) FinishSong();
                 }
             }
             else if (State == PlayState.Paused)
@@ -795,7 +952,7 @@ namespace Gonggam.Rhythm
             transition?.RefreshLayout();
         }
         private void RenderNotes(double time) => view.RenderNotes(Session, time - (IsTutorial ? 0 : inputOffsetMs / 1000.0),
-            IsTutorial ? FirstPlayLesson.Approach : approach);
+            IsTutorial ? FirstPlayLesson.Approach : DisplayApproach);
 
         public void TogglePause()
         {
@@ -813,7 +970,7 @@ namespace Gonggam.Rhythm
             CenterKeyboardPosition = CenterControlPosition;
             centerCharacterPointer = null; // Focus loss and pause require a fresh character grab.
             hitSounds.Stop();
-            if (pausedTime < 0) source.Stop();
+            if (!MusicHasStarted(pausedTime)) source.Stop();
             else source.Pause();
             State = PlayState.Paused;
             backdrop.Pause();
@@ -828,7 +985,11 @@ namespace Gonggam.Rhythm
             // Restart only the current practice step after focus loss or a pause.
             if (IsTutorial) { BeginTutorialStep(); return; }
             startDsp = AudioSettings.dspTime - pausedTime;
-            if (pausedTime < 0) source.PlayScheduled(startDsp);
+            if (!MusicHasStarted(pausedTime))
+            {
+                source.timeSamples = 0;
+                source.PlayScheduled(MusicStartDsp);
+            }
             else source.UnPause();
             State = PlayState.Playing;
             BeginInputEpoch();
@@ -858,6 +1019,16 @@ namespace Gonggam.Rhythm
             BeginTransition("플레이 결과", () => { view.ShowResults(Session, best); menus.ShowResults(Session, best, newRecord); }, () => menus.BackgroundReady);
         }
 
+        private static bool HasTouchPressThisFrame()
+        {
+            // Touch simulation can report the same press as both a mouse click and a finger.
+            foreach (InputDevice device in InputSystem.devices)
+                if (device is Touchscreen screen)
+                    foreach (TouchControl touch in screen.touches)
+                        if (touch.press.wasPressedThisFrame) return true;
+            return false;
+        }
+
         private double ForegroundTime
         {
             get
@@ -877,7 +1048,11 @@ namespace Gonggam.Rhythm
                 else suspendedDuration += now - suspensionStarted;
                 applicationSuspended = suspended;
             }
-            if (suspended) PauseSong();
+            if (suspended)
+            {
+                touchFeedback?.ClearTouches();
+                PauseSong();
+            }
             menus?.Suspend(suspended);
         }
 

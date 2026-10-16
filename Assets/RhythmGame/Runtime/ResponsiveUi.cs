@@ -15,6 +15,24 @@ namespace Gonggam.Rhythm
         public static readonly Vector2 BottomCenter = new Vector2(.5f, 0);
         private static readonly Vector2 ReferenceSize = new Vector2(1672, 941);
 
+        // Use physical touch sizes on devices, and a phone-sized viewport in the editor.
+        // Some Android displays report no DPI; use the short edge as a fallback.
+        public static float PixelDensity => Application.isMobilePlatform && Screen.dpi >= 120 && Screen.dpi <= 800
+            ? Screen.dpi / 160f : Mathf.Max(1, Mathf.Min(Screen.width, Screen.height) / 420f);
+
+        public static float TouchUnits(Canvas canvas, float dp = 48) =>
+            dp * PixelDensity / Mathf.Max(.01f, canvas.scaleFactor);
+
+        // Settings artwork uses two local units per density-independent pixel.
+        public static float PanelScale(Canvas canvas) => TouchUnits(canvas, 1) / 2;
+
+        public static void SetBounds(RectTransform rect, Rect bounds)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = TopLeft;
+            rect.anchoredPosition = new Vector2(bounds.x, -bounds.y);
+            rect.sizeDelta = bounds.size;
+        }
+
         // Increase readable UI independently of the lane/input coordinate system.
         public static int ReadableFontSize(int authored) => authored >= 90 ? authored :
             Mathf.RoundToInt(authored * (authored <= 32 ? 1.2f : 1.1f));
@@ -47,6 +65,24 @@ namespace Gonggam.Rhythm
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
             rect.offsetMin = rect.offsetMax = Vector2.zero;
+        }
+
+        // Unfolded landscape displays gain height, not a different composition.
+        // Keep the authored stage centred without scaling text or touch targets down.
+        // Portrait fallback and wider phones retain their existing responsive layout.
+        public static void FitLandscapeComposition(RectTransform rect)
+        {
+            var parent = rect.parent as RectTransform;
+            if (parent == null) return;
+            parent.ForceUpdateRectTransforms();
+            Vector2 size = parent.rect.size;
+            float inset = 0;
+            if (size.x >= size.y && size.y > 0)
+                inset = Mathf.Max(0, (1 - size.x / size.y * ReferenceSize.y / ReferenceSize.x) * .5f);
+            rect.anchorMin = new Vector2(0, inset);
+            rect.anchorMax = new Vector2(1, 1 - inset);
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            rect.ForceUpdateRectTransforms();
         }
 
         public static void Place(RectTransform rect, Rect bounds)

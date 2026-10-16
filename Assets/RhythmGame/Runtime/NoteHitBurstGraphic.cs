@@ -17,6 +17,18 @@ namespace Gonggam.Rhythm
         private readonly Burst[] bursts = new Burst[24];
         private int count;
         public int ActiveBurstCount => count;
+        private bool simple;
+        public bool Simple
+        {
+            get => simple;
+            set
+            {
+                if (simple == value) return;
+                simple = value;
+                Clear();
+            }
+        }
+        private float EffectDuration => simple ? .22f : Duration;
 
         protected override void Awake()
         {
@@ -45,7 +57,7 @@ namespace Gonggam.Rhythm
             if (count == 0) return;
             int live = 0;
             for (int i = 0; i < count; i++)
-                if (Time.unscaledTime - bursts[i].Started < Duration) bursts[live++] = bursts[i];
+                if (Time.unscaledTime - bursts[i].Started < EffectDuration) bursts[live++] = bursts[i];
             count = live;
             SetVerticesDirty();
         }
@@ -62,7 +74,7 @@ namespace Gonggam.Rhythm
             for (int i = 0; i < count; i++)
             {
                 Burst burst = bursts[i];
-                float t = Mathf.Clamp01((Time.unscaledTime - burst.Started) / Duration);
+                float t = Mathf.Clamp01((Time.unscaledTime - burst.Started) / EffectDuration);
                 if (t >= 1) continue;
                 float spread = 1 - Mathf.Pow(1 - t, 3);
                 float alpha = Mathf.Pow(1 - t, 1.35f) * burst.Strength;
@@ -70,6 +82,14 @@ namespace Gonggam.Rhythm
                 Vector2 hit = new Vector2(PerspectiveLaneGeometry.PathX(burst.Position, PerspectiveLaneGeometry.JudgementY), PerspectiveLaneGeometry.JudgementY);
                 float radius = PerspectiveLaneGeometry.NoteDiameter(burst.Lane, hit.y) * .5f;
                 Rect rect = rectTransform.rect;
+
+                if (simple)
+                {
+                    // Keep success feedback, without flashes, particles or the foot pulse.
+                    RhythmCircleMesh.Ring(mesh, rect, hit, radius * (.8f + spread * .15f),
+                        3, WithAlpha(tint, alpha * .7f));
+                    continue;
+                }
 
                 // A dark rim preserves contrast against bright movie frames.
                 RhythmCircleMesh.Ring(mesh, rect, hit, radius * (.8f + spread * .9f) + 2,

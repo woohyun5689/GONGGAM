@@ -71,7 +71,8 @@ namespace Gonggam.Rhythm.Tests
         public IEnumerator EveryScreenUsesAvailableAreaAndKeepsControlsVisibleAfterResizing()
         {
             foreach (Vector2Int size in new[] { new Vector2Int(1280, 720), new Vector2Int(2400, 1080),
-                new Vector2Int(2560, 1080), new Vector2Int(1024, 768), new Vector2Int(960, 540), new Vector2Int(900, 1200) })
+                new Vector2Int(2560, 1080), new Vector2Int(2160, 1856), new Vector2Int(1024, 768),
+                new Vector2Int(960, 540), new Vector2Int(900, 1200) })
             {
                 Resize(size.x, size.y);
                 menus.ShowTitle();
@@ -79,9 +80,18 @@ namespace Gonggam.Rhythm.Tests
                 var stage = root.GetComponentInChildren<TitleStageView>();
                 Rect art = ScreenBounds(stage.ArtworkRect);
                 Assert.That(art.xMin, Is.LessThanOrEqualTo(1));
-                Assert.That(art.yMin, Is.LessThanOrEqualTo(1));
                 Assert.That(art.xMax, Is.GreaterThanOrEqualTo(size.x - 1));
-                Assert.That(art.yMax, Is.GreaterThanOrEqualTo(size.y - 1));
+                if (CompositionHeight(size) < size.y)
+                {
+                    Assert.That(art.height, Is.EqualTo(CompositionHeight(size)).Within(1));
+                    Assert.That(art.center.y, Is.EqualTo(size.y * .5f).Within(1));
+                    AssertInside(stage.ArtworkRect, size);
+                }
+                else
+                {
+                    Assert.That(art.yMin, Is.LessThanOrEqualTo(1));
+                    Assert.That(art.yMax, Is.GreaterThanOrEqualTo(size.y - 1));
+                }
                 Assert.That(art.width / art.height, Is.EqualTo(1672f / 941).Within(.002));
                 Save("title", size);
 
@@ -132,8 +142,8 @@ namespace Gonggam.Rhythm.Tests
                     case "results": menus.ShowResults(null, 0); break;
                     default: menus.ShowTitle(); break;
                 }
-                foreach (Vector2Int size in new[] { new Vector2Int(2560, 1080), new Vector2Int(1024, 768),
-                    new Vector2Int(2400, 1080), new Vector2Int(960, 540) })
+                foreach (Vector2Int size in new[] { new Vector2Int(2560, 1080), new Vector2Int(2160, 1856),
+                    new Vector2Int(1024, 768), new Vector2Int(2400, 1080), new Vector2Int(2160, 1856), new Vector2Int(960, 540) })
                 {
                     Resize(size.x, size.y);
                     // Exercise the existing page after Unity's normal frame update.
@@ -142,10 +152,18 @@ namespace Gonggam.Rhythm.Tests
                     if (screen == "selection")
                     {
                         Assert.That(page.GetComponent<SongSelectionFanView>(), Is.Not.Null);
-                        foreach (string name in new[] { "Back", "Settings", "Previous song", "Next song", "Primary" })
+                        if (size == new Vector2Int(2160, 1856))
+                        {
+                            Assert.That(page.Find("Mobile controls panel").gameObject.activeSelf, Is.False,
+                                "Unfolding must keep the landscape song-selection arrangement.");
+                            Rect cover = ScreenBounds((RectTransform)page.Find("Song " + game.SelectedSongIndex));
+                            Rect titleBounds = ScreenBounds((RectTransform)page.Find("Title"));
+                            Assert.That(cover.xMax, Is.LessThan(titleBounds.xMin));
+                        }
+                        foreach (string name in new[] { "Menu", "Previous song", "Next song", "Primary" })
                         {
                             Rect control = ScreenBounds((RectTransform)page.Find(name));
-                            float minimum = name == "Primary" ? 56 : 48;
+                            float minimum = (name == "Primary" ? 56 : 48) * ResponsiveUi.PixelDensity;
                             Assert.That(control.width, Is.GreaterThanOrEqualTo(minimum - 1), name);
                             Assert.That(control.height, Is.GreaterThanOrEqualTo(minimum - 1), name);
                         }
@@ -179,20 +197,30 @@ namespace Gonggam.Rhythm.Tests
                     }
                     else if (screen == "settings")
                     {
-                        AssertInset(page, "Timing calibration", right: 72, width: 700, height: 760);
-                        AssertInset(page, "Slider 음악", left: 72, width: 700, height: 72);
+                        var frame = (RectTransform)root.transform.Find("Rhythm Canvas/Video-first menu/Safe Area/Content/Menu overlay/Settings workbench");
+                        AssertInside(frame, size);
+                        var scroll = frame.GetComponentInChildren<ScrollRect>();
+                        Assert.That(scroll, Is.Not.Null);
+                        AssertInside(scroll.viewport, size);
+                        foreach (var control in frame.GetComponentsInChildren<Selectable>())
+                        {
+                            Rect bounds = ScreenBounds((RectTransform)control.transform);
+                            Assert.That(Mathf.Min(bounds.width, bounds.height),
+                                Is.GreaterThanOrEqualTo(48 * ResponsiveUi.PixelDensity - 1), control.name);
+                        }
                     }
                     else if (screen == "results")
                     {
                         AssertInset(page, "Results panel", left: 374, right: 64, bottom: 197, height: 354);
                         AssertInset(page, "Cover frame", left: 62, top: 80, width: 224, height: 224);
                         AssertInset(page, "Rank medallion", right: 68, top: 78, width: 234, height: 234);
-                        AssertInset(page, "Primary", bottom: 21, width: 360, height: 90);
+                        Rect replayTouch = ScreenBounds((RectTransform)page.Find("Primary"));
+                        Assert.That(replayTouch.height, Is.GreaterThanOrEqualTo(48 * ResponsiveUi.PixelDensity - 1));
+                        AssertInside((RectTransform)page.Find("Primary"), size);
                         Rect replay = RelativeBounds((RectTransform)page.Find("Primary"), page);
-                        Assert.That(replay.center.x, Is.EqualTo(page.rect.center.x).Within(.1));
-                        Rect back = RelativeBounds((RectTransform)page.Find("Back"), page);
+                        Assert.That(page.Find("Back"), Is.Null);
                         Rect select = RelativeBounds((RectTransform)page.Find("Song select"), page);
-                        Assert.That(replay.xMin - back.xMax, Is.EqualTo(76).Within(.1));
+                        Assert.That((replay.center.x + select.center.x) * .5f, Is.EqualTo(page.rect.center.x).Within(.1));
                         Assert.That(select.xMin - replay.xMax, Is.EqualTo(76).Within(.1));
                     }
                     else
@@ -244,8 +272,9 @@ namespace Gonggam.Rhythm.Tests
                 Canvas.ForceUpdateCanvases();
                 Rect expected = ScreenBounds(safe);
                 var page = (RectTransform)root.transform.Find("Rhythm Canvas/Video-first menu/Safe Area/Content/Page");
-                AssertInset(page, "Timing calibration", right: 72, width: 700, height: 760);
-                AssertInset(page, "Background credit panel", top: 30, right: 62, width: 592, height: 54);
+                var frame = (RectTransform)root.transform.Find("Rhythm Canvas/Video-first menu/Safe Area/Content/Menu overlay/Settings workbench");
+                Rect settings = ScreenBounds(frame);
+                Assert.That(expected.Contains(settings.min) && expected.Contains(settings.max), Is.True);
                 foreach (string path in new[] { "Rhythm Canvas/Video-first menu/Safe Area", "Rhythm Canvas/Scene transition/Safe Area" })
                 {
                     Rect actual = ScreenBounds((RectTransform)root.transform.Find(path));
@@ -258,7 +287,7 @@ namespace Gonggam.Rhythm.Tests
         }
 
         [UnityTest]
-        public IEnumerator ExpandedLanesNotesCharactersAndHitCoordinatesAgree()
+        public IEnumerator ResizedLanesNotesCharactersAndHitCoordinatesAgree()
         {
             game.ReturnToSelection();
             yield return null;
@@ -267,14 +296,19 @@ namespace Gonggam.Rhythm.Tests
             double deadline = Time.realtimeSinceStartupAsDouble + 4;
             while (game.State != PlayState.Playing && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
             Assert.That(game.State, Is.EqualTo(PlayState.Playing));
-            foreach (Vector2Int size in new[] { new Vector2Int(2400, 1080), new Vector2Int(1024, 768), new Vector2Int(1280, 720) })
+            foreach (Vector2Int size in new[] { new Vector2Int(2400, 1080), new Vector2Int(2160, 1856),
+                new Vector2Int(1024, 768), new Vector2Int(1280, 720), new Vector2Int(2160, 1856) })
             {
                 Resize(size.x, size.y);
                 menus.Hide();
                 view.HideMenu();
                 Rect area = ScreenBounds(view.Content);
                 Assert.That(area.width, Is.EqualTo(size.x).Within(1));
-                Assert.That(area.height, Is.EqualTo(size.y).Within(1));
+                Assert.That(area.height, Is.EqualTo(CompositionHeight(size)).Within(1));
+                Assert.That(area.center.y, Is.EqualTo(size.y * .5f).Within(1));
+                if (CompositionHeight(size) < size.y)
+                    Assert.That(view.LaneAtScreenPoint(new Vector2(size.x * .5f, 1)), Is.EqualTo(-1),
+                        "The margin outside the stage must not receive lane input.");
                 for (int lane = 0; lane < 5; lane++)
                 {
                     Vector2 point = new Vector2(PerspectiveLaneGeometry.CenterX(lane, 850), 850);
@@ -304,6 +338,9 @@ namespace Gonggam.Rhythm.Tests
             }
         }
 
+        private static float CompositionHeight(Vector2Int size) => size.x >= size.y
+            ? Mathf.Min(size.y, size.x * 941f / 1672f) : size.y;
+
         private void Resize(int width, int height)
         {
             camera.targetTexture = null;
@@ -326,10 +363,20 @@ namespace Gonggam.Rhythm.Tests
             var content = (RectTransform)root.transform.Find("Rhythm Canvas/Video-first menu/Safe Area/Content");
             Rect bounds = ScreenBounds(content);
             Assert.That(bounds.width, Is.EqualTo(size.x).Within(1), name);
-            Assert.That(bounds.height, Is.EqualTo(size.y).Within(1), name);
+            Assert.That(bounds.height, Is.EqualTo(CompositionHeight(size)).Within(1), name);
+            Assert.That(bounds.center.y, Is.EqualTo(size.y * .5f).Within(1), name);
             foreach (var selectable in content.GetComponentsInChildren<Selectable>())
             {
-                AssertInside(selectable.transform as RectTransform, size);
+                Transform menuOverlay = content.Find("Menu overlay");
+                if (menuOverlay != null && menuOverlay.gameObject.activeSelf && !selectable.transform.IsChildOf(menuOverlay)) continue;
+                var scroll = selectable.GetComponentInParent<ScrollRect>();
+                if (scroll != null && selectable.transform.IsChildOf(scroll.content))
+                {
+                    AssertInside(scroll.viewport, size);
+                    // Clipped modules are reached by scrolling, not by shrinking their controls.
+                    if (!ScreenBounds(scroll.viewport).Contains(ScreenBounds((RectTransform)selectable.transform).center)) continue;
+                }
+                else AssertInside(selectable.transform as RectTransform, size);
                 if (!selectable.interactable) continue;
                 Vector2 point = RectTransformUtility.WorldToScreenPoint(camera,
                     selectable.transform.TransformPoint(((RectTransform)selectable.transform).rect.center));

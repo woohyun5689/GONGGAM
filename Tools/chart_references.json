@@ -1,15 +1,13 @@
 {
-  "checked_date": "2026-10-15",
-  "current_revision": 12,
-  "scope": "Source research and chart history for MarinoImSorryMom and TakPppp. Both songs remain registered in the game. TakPppp is excluded only from the current chart-authoring work; its existing v11 chart is retained. Removing it from the game was an incorrect interpretation, corrected on 2026-10-15. Community arrangements, not official full instrumental master scores. No isolated stems or full-song manual listening.",
+  "checked_date": "2026-10-16",
+  "current_revision": 15,
+  "scope": "Both registered songs retain all prior input timestamps and counts. MARINO v14 converts two guitar phrases to centre traces (3 to 5); PPPP v15 converts two added piano phrases (5 to 7). Other nodes and previous special paths remain unchanged.",
   "registered_songs": [
     "MarinoImSorryMom",
     "TakPppp"
   ],
   "excluded_songs": [],
-  "excluded_from_current_chart_work": [
-    "TakPppp"
-  ],
+  "excluded_from_current_chart_work": [],
   "additional_candidates_checked_2026_10_15": [
     {
       "song": "MarinoImSorryMom",
@@ -133,7 +131,7 @@
       "snapshot_root": "../.verification/score-rechart-20261015/before-v12"
     },
     "TakPppp": {
-      "registration_status": "registered; existing v11 chart retained, excluded only from current chart-authoring work",
+      "registration_status": "Historical vocal chart, superseded by piano v12 on 2026-10-16",
       "song_id": "tak-pppp-normal-v11-score-phrases",
       "source_urls": [
         "https://narzumfolder.carrd.co/",
@@ -147,12 +145,32 @@
       "special_path_count": 5,
       "flick_note_count": 12,
       "chord_event_count": 0,
-      "report": "Tools/score-analysis/TakPppp.json",
+      "report": "../.verification/pppp-piano-chart-20261016/before/Tools/score-analysis/TakPppp.json",
       "applied": "Nine register passages and 54 score-derived phrases. Pitch register and melodic direction determine lanes; thumb recovery is a fallback. Source-gap cadence flicks and five selected centre windows replace periodic triggers. No simultaneous-pitch chord met all selection conditions; none was forced.",
       "credit": "Original: TAK. UST: Narzum. Distributor README requests both credits; voicebank and tuning were not executed or redistributed."
     }
   },
-  "current_v12": {
+  "historical_v12": {
+    "TakPppp": {
+      "song_id": "tak-pppp-normal-v12-score-piano",
+      "registration_status": "registered in existing SampleScene",
+      "source_pdf": "D:\\NEW_MUSIC_GAME\\output\\pppp-score\\revision\\PPPP_piano_corrected.pdf",
+      "source_pdf_sha256": "650939b1cc346438af1ee9d8d27d5aa8d739c373461e51cc8fe72ae622987672",
+      "source_musicxml": "D:\\NEW_MUSIC_GAME\\output\\pppp-score\\revision\\PPPP_piano_corrected.musicxml",
+      "source_musicxml_sha256": "4267310d22d9b08a91e7ce49dcafa6d65a95a0655d05fa8a78f0c6257d8db2ad",
+      "source_credit": "TAK; piano cover THIS IS PIANO; user-provided video/audio cross-checked revision 2026-10-16",
+      "arrangement_plan": "../.verification/pppp-piano-chart-20261016/before-phrases/Tools/chart-arrangements/TakPppp-piano.json",
+      "arrangement_sha256": "9d002e6972006f76fb404f16d653b0143d119f85af6bc8bde6451df5a41b4d4b",
+      "note_count": 872,
+      "hold_path_count": 13,
+      "special_path_count": 2,
+      "flick_note_count": 5,
+      "chord_event_count": 122,
+      "selected_tuplet_attacks": 51,
+      "report": "../.verification/pppp-piano-chart-20261016/before-phrases/Tools/score-analysis/TakPppp.json",
+      "applied": "97-bar piano score, 1951 measured note attacks plus 45 unmeasured graces; graces omitted. Rational rhythms, ties and two staves parsed from the PDF companion MusicXML. Source positions aligned +60 ms to existing WAV; 20 section roles, pitch-directed lanes and two-thumb reductions.",
+      "original_backup": "../.verification/pppp-piano-chart-20261016/before"
+    },
     "MarinoImSorryMom": {
       "song_id": "marino-im-sorry-mom-normal-v12-score-instruments",
       "source_urls": [
@@ -177,9 +195,125 @@
         "bass": 32,
         "synth_1": 13
       },
-      "report": "Tools/score-analysis/MarinoImSorryMom.json",
-      "applied": "Instrument-only chart: explicit guitar/drum/bass/synth source per hit, globally fitted 120 BPM beat grid (+43 ms), sparse synth/rest section replacing vocal notes at measures 45-48; no per-note snapping to mixed/vocal transients. PPPP remains registered with its existing v11 chart and is excluded only from this authoring work.",
+      "report": "../.verification/marino-gap-fill-20261016/before/Tools/score-analysis/MarinoImSorryMom.json",
+      "applied": "Instrument-only chart: explicit guitar/drum/bass/synth source per hit, globally fitted 120 BPM beat grid (+43 ms), sparse synth/rest section replacing vocal notes at measures 45-48; no per-note snapping to mixed/vocal transients. PPPP was outside this MARINO authoring task; its later piano chart is recorded separately.",
       "timing_limitations": "Five selected instrument attacks have no mixed-audio transient within 45 ms (largest absolute distance 56.19 ms); score timing retained. No isolated stems, manual whole-song audition or device run."
+    }
+  },
+  "historical_v13": {
+    "TakPppp": {
+      "song_id": "tak-pppp-normal-v13-score-piano-phrases",
+      "registration_status": "registered in existing SampleScene",
+      "source_pdf": "D:\\NEW_MUSIC_GAME\\output\\pppp-score\\revision\\PPPP_piano_corrected.pdf",
+      "source_pdf_sha256": "650939b1cc346438af1ee9d8d27d5aa8d739c373461e51cc8fe72ae622987672",
+      "source_musicxml": "D:\\NEW_MUSIC_GAME\\output\\pppp-score\\revision\\PPPP_piano_corrected.musicxml",
+      "source_musicxml_sha256": "4267310d22d9b08a91e7ce49dcafa6d65a95a0655d05fa8a78f0c6257d8db2ad",
+      "source_credit": "TAK; piano cover THIS IS PIANO; user-provided video/audio cross-checked revision 2026-10-16",
+      "arrangement_plan": "Tools\\chart-arrangements\\TakPppp-piano.json",
+      "arrangement_sha256": "063840b6b400ab5837aa380f2715c97ebff9d3fa3e751aa161695644eb73e37b",
+      "note_count": 638,
+      "hold_path_count": 9,
+      "special_path_count": 2,
+      "flick_note_count": 10,
+      "chord_event_count": 39,
+      "selected_tuplet_attacks": 51,
+      "report": "../.verification/pppp-piano-chart-20261016/before-gap-fill/Tools/score-analysis/TakPppp.json",
+      "applied": "Phrase-local ordinal melody pitch across four lanes; explicit bar-level voice/beat selection and chord accents. Accompaniment no longer fills every melodic gap. Original measured score positions, 152 BPM and +60 ms retained.",
+      "original_backup": "../.verification/pppp-piano-chart-20261016/before-phrases",
+      "preview": "../output/pppp-piano-chart-v13/TakPppp-before-after.png"
+    },
+    "MarinoImSorryMom": {
+      "song_id": "marino-im-sorry-mom-normal-v13-instrument-gaps",
+      "source_urls": [
+        "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-tab-s5603244",
+        "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-bass-tab-s5603244",
+        "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-drum-tab-s5603244",
+        "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-tab-s5603244t5"
+      ],
+      "baseline_asset": "D:\\NEW_MUSIC_GAME\\.verification\\marino-gap-fill-20261016\\before\\Assets\\RhythmGame\\Songs\\MarinoImSorryMom\\Song.asset",
+      "baseline_asset_sha256": "55fe1ea0090ebc3ff4972e424ea3c6bdcf9ddd8e7e90e4fe5e0340184cbbf971",
+      "baseline_report": "D:\\NEW_MUSIC_GAME\\.verification\\marino-gap-fill-20261016\\before\\Tools\\score-analysis\\MarinoImSorryMom.json",
+      "baseline_node_count": 274,
+      "baseline_nodes_preserved": 274,
+      "note_count": 283,
+      "added_input_count": 9,
+      "added_inputs_by_part": {
+        "drums": 5,
+        "rhythm_guitar": 3,
+        "bass": 1
+      },
+      "hold_path_count": 0,
+      "special_path_count": 3,
+      "flick_note_count": 5,
+      "chord_event_count": 11,
+      "arrangement_plan": "Tools\\chart-arrangements\\MarinoImSorryMom-gap-fill.json",
+      "arrangement_sha256": "43bc07436b8800383fbfd231d11939d623266e22d6535fc9a07a8f93aadf8a0a",
+      "authoring_tool": "Tools/score_fill_marino_gaps.py",
+      "report": "../.verification/special-phrases-20261016/before/Tools/score-analysis/MarinoImSorryMom.json",
+      "preview": "../output/marino-gap-fill/MarinoImSorryMom-before-after.png",
+      "applied": "User explicitly selected the currently applied 274-node chart as the immutable baseline. Add only measured instrument attacks in unoccupied gaps; preserve all original note fields."
+    }
+  },
+  "current_v14": {
+    "MarinoImSorryMom": {
+      "song_id": "marino-im-sorry-mom-normal-v14-special-phrases",
+      "note_count": 283,
+      "converted_node_count": 8,
+      "preserved_timestamp_count": 283,
+      "hold_path_count": 0,
+      "special_path_count": 5,
+      "flick_note_count": 5,
+      "chord_event_count": 11,
+      "previous_report": "D:\\NEW_MUSIC_GAME\\.verification\\special-phrases-20261016\\before\\Tools\\score-analysis\\MarinoImSorryMom.json",
+      "arrangement_plan": "Tools\\chart-arrangements\\added-special-phrases.json",
+      "arrangement_sha256": "951572b4353655f090e3f3fbc9226e4fb9e579d44da0f9607217c5d9cf3c1bd7",
+      "authoring_tool": "Tools/author_added_special_phrases.py",
+      "report": "Tools/score-analysis/MarinoImSorryMom.json",
+      "preview": "../output/added-special-phrases/MarinoImSorryMom-before-after.png"
+    }
+  },
+  "historical_v14": {
+    "TakPppp": {
+      "song_id": "tak-pppp-normal-v14-vocal-piano-gaps",
+      "source_pdf": "D:\\NEW_MUSIC_GAME\\output\\pppp-score\\revision\\PPPP_piano_corrected.pdf",
+      "source_pdf_sha256": "650939b1cc346438af1ee9d8d27d5aa8d739c373461e51cc8fe72ae622987672",
+      "source_musicxml": "D:\\NEW_MUSIC_GAME\\output\\pppp-score\\revision\\PPPP_piano_corrected.musicxml",
+      "source_musicxml_sha256": "4267310d22d9b08a91e7ce49dcafa6d65a95a0655d05fa8a78f0c6257d8db2ad",
+      "source_credit": "Existing vocal chart: TAK / Narzum UST; added piano: user-provided THIS IS PIANO corrected score",
+      "baseline_asset": "D:\\NEW_MUSIC_GAME\\.verification\\pppp-piano-chart-20261016\\before\\Assets\\RhythmGame\\Songs\\TakPppp\\Song.asset",
+      "baseline_asset_sha256": "805813d49aea4aa7d5b85bd3685e918ca7643812bd8e68bfe1dd15fb3d17c593",
+      "baseline_report": "D:\\NEW_MUSIC_GAME\\.verification\\pppp-piano-chart-20261016\\before\\Tools\\score-analysis\\TakPppp.json",
+      "baseline_node_count": 556,
+      "baseline_nodes_preserved": 556,
+      "note_count": 638,
+      "added_node_count": 82,
+      "added_input_count": 80,
+      "hold_path_count": 45,
+      "special_path_count": 5,
+      "flick_note_count": 12,
+      "chord_event_count": 0,
+      "authoring_tool": "Tools/score_fill_pppp_piano_gaps.py",
+      "report": "../.verification/special-phrases-20261016/before/Tools/score-analysis/TakPppp.json",
+      "applied": "Preserve every pre-piano v11 node and add instrument inputs only in unoccupied gaps of at least 0.9 seconds.",
+      "preview": "../output/pppp-piano-chart-v14/TakPppp-before-after.png"
+    }
+  },
+  "current_v15": {
+    "TakPppp": {
+      "song_id": "tak-pppp-normal-v15-special-phrases",
+      "note_count": 638,
+      "converted_node_count": 15,
+      "preserved_timestamp_count": 638,
+      "hold_path_count": 45,
+      "special_path_count": 7,
+      "flick_note_count": 12,
+      "chord_event_count": 0,
+      "previous_report": "D:\\NEW_MUSIC_GAME\\.verification\\special-phrases-20261016\\before\\Tools\\score-analysis\\TakPppp.json",
+      "arrangement_plan": "Tools\\chart-arrangements\\added-special-phrases.json",
+      "arrangement_sha256": "951572b4353655f090e3f3fbc9226e4fb9e579d44da0f9607217c5d9cf3c1bd7",
+      "authoring_tool": "Tools/author_added_special_phrases.py",
+      "report": "Tools/score-analysis/TakPppp.json",
+      "preview": "../output/added-special-phrases/TakPppp-before-after.png"
     }
   }
 }

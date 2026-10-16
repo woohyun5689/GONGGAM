@@ -400,7 +400,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3b5ac8c4f8454461a192c46cd2767db9, type: 2}
   - {fileID: 11400000, guid: 236c05c23c124192b0cdeff6a3a0c74c, type: 2}
   musicVolume: 0.7
-  hitSoundVolume: 0.65
+  hitSoundVolume: 0.9
   inputOffsetMs: 0
 --- !u!114 &800000004
 MonoBehaviour:

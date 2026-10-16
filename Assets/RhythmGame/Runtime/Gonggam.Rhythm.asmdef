@@ -1,4 +1,4 @@
 {
   "name": "Gonggam.Rhythm",
-  "references": ["Unity.InputSystem", "Unity.ugui"]
+  "references": ["Unity.InputSystem", "Unity.ugui", "Unity.RenderPipelines.Core.Runtime"]
 }

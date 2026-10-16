@@ -26,13 +26,15 @@ def font(size):
     return ImageFont.truetype("C:/Windows/Fonts/malgun.ttf", size)
 
 
-def render(folder, title, bpm, phase, excerpts):
+def render(folder, title, bpm, phase, excerpts, before_dir=None, output_dir=None,
+           comparison_label="왼쪽: 이전 v11   오른쪽: 악기 기반 v12", canvas_width=1760):
     relative = Path("Assets/RhythmGame/Songs") / folder / "Song.asset"
-    before, after = read_notes(BEFORE / relative), read_notes(PROJECT / relative)
-    image = Image.new("RGB", (1760, 1000), "#101723")
+    before, after = read_notes((before_dir or BEFORE) / relative), read_notes(PROJECT / relative)
+    image = Image.new("RGB", (canvas_width, 1000), "#101723")
     draw = ImageDraw.Draw(image)
     draw.text((30, 20), title + " | 저장된 채보 비교", font=font(32), fill="#f0f4ff")
-    draw.text((30, 68), "왼쪽: 이전 v11   오른쪽: 악기 기반 v12   ·   위에서 아래로 음악 진행   ·   파일 도식이며 게임 실행 화면이 아닙니다", font=font(19), fill="#abbad2")
+    context = "   ·   위→아래 진행 · 저장 파일 도식(게임 실행 아님)" if canvas_width < 1200 else "   ·   위에서 아래로 음악 진행   ·   파일 도식이며 게임 실행 화면이 아닙니다"
+    draw.text((30, 68), comparison_label + context, font=font(19), fill="#abbad2")
     colors = ["#63caff", "#b293ff", "#ffd278", "#ff8faf", "#7ee1bb"]
     beat_seconds = 60 / bpm
     for panel, (bar, caption) in enumerate(excerpts):
@@ -72,8 +74,9 @@ def render(folder, title, bpm, phase, excerpts):
                     draw.line((nx + direction * 10, ny - 9, nx + direction * 6, ny - 13), fill="#ffffff", width=2)
             draw.text((lane_x[0] - 4, 911), f"{len(visible)}개 노드", font=font(13), fill="#9bacc5")
     draw.text((30, 955), "색 점: 탭/연결마디   ·   연결선: 홀드/중앙 경로   ·   흰 화살표: 플릭   ·   같은 높이의 두 점: 동시치기", font=font(17), fill="#aebed6")
-    OUTPUT.mkdir(parents=True, exist_ok=True)
-    path = OUTPUT / (folder + "-before-after.png")
+    output = output_dir or OUTPUT
+    output.mkdir(parents=True, exist_ok=True)
+    path = output / (folder + "-before-after.png")
     image.save(path)
     print(path)
 

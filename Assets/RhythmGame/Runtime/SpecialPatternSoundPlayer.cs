@@ -6,10 +6,10 @@ namespace Gonggam.Rhythm
     // One-shots mark the path's milestones; a quiet loop follows active tracking.
     public sealed class SpecialPatternSoundPlayer : IDisposable
     {
-        private const float StartGain = 0.45f;
-        private const float ProgressGain = 0.045f;
-        private const float StepGain = 0.65f;
-        private const float CompleteGain = 0.80f;
+        private const float StartGain = 0.75f;
+        private const float ProgressGain = 0.35f;
+        private const float StepGain = 1.40f;
+        private const float CompleteGain = 1.20f;
         private readonly AudioSource accents, progress;
         private readonly NoteSoundPalette sounds;
         private readonly AudioClip loop;

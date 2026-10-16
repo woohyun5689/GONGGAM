@@ -1,0 +1,24 @@
+{
+  "basis": "User explicitly selected the currently applied 274-node chart as the immutable baseline. Add only measured instrument attacks in unoccupied gaps; preserve all original note fields.",
+  "minimum_empty_gap_seconds": 0.9,
+  "transition_margin_seconds": 0.2001,
+  "hit_format": "[measure, quarter-note beat (zero-based), instrument, lane]",
+  "hits": [
+    [6, 2.5, "drums", 4],
+    [31, 2, "rhythm_guitar", 3],
+    [31, 2.5, "rhythm_guitar", 1],
+    [31, 3, "rhythm_guitar", 4],
+    [37, 3.5, "bass", 0],
+    [38, 0, "drums", 1],
+    [38, 0.5, "drums", 4],
+    [40, 0, "drums", 0],
+    [40, 0.5, "drums", 3]
+  ],
+  "intent": {
+    "6": "A single written hi-hat response after the guitar phrase.",
+    "31": "Three existing guitar attacks answer the interrupted drum phrase, retaining their score timing.",
+    "37-38": "Bass pickup followed by the notated kick and offbeat hi-hat.",
+    "40": "Kick and offbeat hi-hat before the original bass line resumes.",
+    "45-48,53-54": "No measured instrumental attacks in the remaining long gaps in the available score observations; do not invent inputs."
+  }
+}

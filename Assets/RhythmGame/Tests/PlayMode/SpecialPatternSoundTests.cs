@@ -68,7 +68,7 @@ namespace Gonggam.Rhythm.Tests
             Assert.That(normal.isPlaying, Is.False, "Special heads must not also play the ordinary press.");
             Tick(1);
             Assert.That(shaker.isPlaying, Is.True);
-            Assert.That(shaker.volume, Is.InRange(0.01f, 0.2f), "Progress stays quieter than the accents.");
+            Assert.That(shaker.volume, Is.InRange(0.01f, 0.3f), "Progress stays quieter than the accents.");
             yield return DrainCue("note-hit-original");
             Assert.That(accents.isPlaying, Is.False);
             session.Move(7, 2, 2);
@@ -190,13 +190,13 @@ namespace Gonggam.Rhythm.Tests
             var first = root.transform.Find("Hold sustain 1").GetComponent<AudioSource>();
             var second = root.transform.Find("Hold sustain 2").GetComponent<AudioSource>();
             Assert.That(first.isPlaying && second.isPlaying, Is.True);
-            Assert.That(first.volume + second.volume, Is.EqualTo(Volume * .035f).Within(.001f));
+            Assert.That(first.volume + second.volume, Is.EqualTo(Volume * .30f).Within(.001f));
             normal.Stop();
             session.Release(7, 1.3);
             Tick(1.3);
             Assert.That(first.isPlaying, Is.False, "Early release must stop only the released hold.");
             Assert.That(second.isPlaying, Is.True);
-            Assert.That(second.volume, Is.EqualTo(Volume * .035f).Within(.001f));
+            Assert.That(second.volume, Is.EqualTo(Volume * .30f).Within(.001f));
             Assert.That(normal.isPlaying, Is.False, "An early release must not play the success cue.");
             session.Move(8, float.NaN, 1.4);
             session.Move(8, float.NaN, 1.4 + RhythmSession.HoldDriftGrace + .01);

@@ -365,6 +365,8 @@ namespace Gonggam.Rhythm.Tests
                 capture.Save(Path.Combine(directory, "title-ultrawide.png"));
             using (var capture = new Capture(canvas, game, stage, 1200, 900))
                 capture.Save(Path.Combine(directory, "title-tablet.png"));
+            using (var capture = new Capture(canvas, game, stage, 2160, 1856))
+                capture.Save(Path.Combine(directory, "title-fold-unfolded.png"));
         }
 
         private sealed class Capture : IDisposable
@@ -401,9 +403,17 @@ namespace Gonggam.Rhythm.Tests
                 Vector2 min = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                 Vector2 max = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
                 Assert.That(min.x, Is.LessThanOrEqualTo(1));
-                Assert.That(min.y, Is.LessThanOrEqualTo(1));
                 Assert.That(max.x, Is.GreaterThanOrEqualTo(width - 1));
-                Assert.That(max.y, Is.GreaterThanOrEqualTo(height - 1));
+                if (width >= height && (float)width / height < 1672f / 941)
+                {
+                    Assert.That(max.y - min.y, Is.EqualTo(width * 941f / 1672).Within(1));
+                    Assert.That((min.y + max.y) * .5f, Is.EqualTo(height * .5f).Within(1));
+                }
+                else
+                {
+                    Assert.That(min.y, Is.LessThanOrEqualTo(1));
+                    Assert.That(max.y, Is.GreaterThanOrEqualTo(height - 1));
+                }
                 Assert.That((max.x - min.x) / (max.y - min.y), Is.EqualTo(1672f / 941).Within(.002));
                 image = new Texture2D(width, height, TextureFormat.RGB24, false);
             }

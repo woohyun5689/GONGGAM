@@ -7,6 +7,18 @@ namespace Gonggam.Rhythm
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class RhythmLaneGraphic : MaskableGraphic
     {
+        private float floorOpacity = .48f;
+        public float FloorOpacity
+        {
+            get => floorOpacity;
+            set
+            {
+                float next = Mathf.Clamp01(value);
+                if (Mathf.Approximately(floorOpacity, next)) return;
+                floorOpacity = next;
+                SetVerticesDirty();
+            }
+        }
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();
@@ -29,11 +41,11 @@ namespace Gonggam.Rhythm
             Rail(mesh, 3, true, new Color(.86f, .8f, .59f));
         }
 
-        private static Color Floor(float y)
+        private Color Floor(float y)
         {
             float depth = Mathf.Clamp01(y / PerspectiveLaneGeometry.JudgementY);
             float fade = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(680, 820, y));
-            return new Color(.015f, .021f, .03f, Mathf.Lerp(.05f, .48f, depth) * fade);
+            return new Color(.015f, .021f, .03f, Mathf.Lerp(.05f / .48f, 1, depth) * floorOpacity * fade);
         }
 
         private void Rail(VertexHelper mesh, int index, bool edge, Color tint)

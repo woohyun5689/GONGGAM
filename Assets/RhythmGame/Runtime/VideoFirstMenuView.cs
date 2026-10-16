@@ -20,7 +20,11 @@ namespace Gonggam.Rhythm
         private readonly Texture2D characters;
         private readonly TitleStageView titleStage;
         private readonly System.Collections.Generic.List<RawImage> thumbnails = new System.Collections.Generic.List<RawImage>();
+        private readonly System.Collections.Generic.List<(RectTransform rect, Rect bounds, Vector2 anchor)> touchButtons =
+            new System.Collections.Generic.List<(RectTransform, Rect, Vector2)>();
         private bool isTitle;
+        private bool isCalibration;
+        private readonly GameMenuPanelView menuPanel;
         private MenuCharacterView characterView;
         private SongSelectionFanView selectionView;
         private float characterTime;
@@ -58,6 +62,7 @@ namespace Gonggam.Rhythm
             referenceSafeArea = (RectTransform)playContent.parent;
             root = Stretch("Video-first menu", canvas.transform);
             background = root.gameObject.AddComponent<VideoBackdrop>();
+            ApplyBackgroundSettings();
             background.Initialize(root);
             previewAudio = root.gameObject.AddComponent<AudioSource>();
             previewAudio.playOnAwake = false;
@@ -79,34 +84,38 @@ namespace Gonggam.Rhythm
             titleStage = Stretch("Stage title", root).gameObject.AddComponent<TitleStageView>();
             titleStage.Initialize(game, referenceSafeArea, font);
             titleStage.gameObject.SetActive(false);
+            menuPanel = new GameMenuPanelView(game, content, font);
             Canvas.preWillRenderCanvases += RefreshLayout;
             root.gameObject.SetActive(false);
         }
 
         private void Open(bool newVideo, bool pauseOverlay = false, bool useSelectedVideo = false, bool titleScreen = false,
-            bool resultScreen = false, bool selectionScreen = false)
+            bool resultScreen = false, bool selectionScreen = false, bool calibrationScreen = false)
         {
             bool wasVisible = IsVisible;
             bool wasPaused = isPauseOverlay;
             bool wasTitle = isTitle;
+            bool wasCalibration = isCalibration;
             isTitle = titleScreen;
+            isCalibration = calibrationScreen;
+            menuPanel.Hide();
             if (!wasVisible || wasPaused) skipCharacterDelta = true;
             isPauseOverlay = pauseOverlay;
             // Only the pause menu shares its background with the playfield.
             playfieldContent.gameObject.SetActive(pauseOverlay);
             root.gameObject.SetActive(true);
             root.SetAsLastSibling();
-            videoSurface.SetActive(!pauseOverlay && !isTitle);
+            videoSurface.SetActive(!pauseOverlay && !isTitle && !isCalibration);
             scrim.gameObject.SetActive(!isTitle);
             titleStage.gameObject.SetActive(isTitle);
-            if (pauseOverlay || isTitle) StopPreview();
+            if (pauseOverlay || isTitle || isCalibration) StopPreview();
             // Pausing shows the frozen gameplay underneath, never a random menu video.
-            scrim.LeftOpacity = pauseOverlay ? 0.42f : selectionScreen ? 0.20f : resultScreen ? 0.24f : 0.86f;
-            scrim.RightOpacity = pauseOverlay ? 0.42f : selectionScreen ? 0.26f : resultScreen ? 0.24f : 0.18f;
+            scrim.LeftOpacity = isCalibration ? 1 : pauseOverlay ? 0.42f : selectionScreen ? 0.20f : resultScreen ? 0.24f : 0.86f;
+            scrim.RightOpacity = isCalibration ? 1 : pauseOverlay ? 0.42f : selectionScreen ? 0.26f : resultScreen ? 0.24f : 0.18f;
             scrim.SetVerticesDirty();
-            if (!pauseOverlay && !isTitle)
+            if (!pauseOverlay && !isTitle && !isCalibration)
             {
-                bool restart = newVideo || !wasVisible || wasPaused || wasTitle;
+                bool restart = newVideo || !wasVisible || wasPaused || wasTitle || wasCalibration;
                 // Selection/loading/results use the selected track, including its missing-video fallback.
                 VideoClip next = useSelectedVideo ? game.SelectedSong?.backgroundVideo
                     : restart ? playlist.Next(background.Clip) : background.Clip;
@@ -140,11 +149,12 @@ namespace Gonggam.Rhythm
             }
             loadingIndicator = null;
             thumbnails.Clear();
+            touchButtons.Clear();
             characterView = null;
             backgroundCaption = null;
             page = Stretch("Page", content);
             pageAnchor = ResponsiveUi.TopLeft;
-            if (!pauseOverlay && !isTitle && !resultScreen && !selectionScreen)
+            if (!pauseOverlay && !isTitle && !resultScreen && !selectionScreen && !isCalibration)
             {
                 Panel("Background credit panel", new Rect(1018, 30, 592, 54), charcoal, 27, ResponsiveUi.TopRight);
                 backgroundCaption = Label("Background credit", "", new Rect(1040, 42, 548, 30), 17, anchor: ResponsiveUi.TopRight);
@@ -165,7 +175,7 @@ namespace Gonggam.Rhythm
             PauseAction("Song select", 548, PauseActionIconGraphic.Symbol.Back, game.ReturnToSelection);
             PauseAction("Restart", 748, PauseActionIconGraphic.Symbol.Restart, game.StartSong);
             PauseAction("Primary", 948, PauseActionIconGraphic.Symbol.Play, game.ResumeSong);
-            Label("Hint", game.IsTutorial ? "이어하면 현재 연습 단계부터 다시 시작합니다" : "Esc / Enter 키로 이어하기",
+            Label("Hint", game.IsTutorial ? "이어하면 현재 연습 단계부터 다시 시작합니다" : "이어하기 버튼을 눌러 계속 플레이하세요",
                 new Rect(496, 710, 680, 44), 24).alignment = TextAnchor.MiddleCenter;
         }
 
@@ -244,7 +254,7 @@ namespace Gonggam.Rhythm
             title.resizeTextMinSize = 22;
             ResultLabel("Artist", song != null ? song.artist : "Original synth demo", new Rect(316, 228, 438, 34), 23, paper);
             Panel("Chart badge", new Rect(316, 278, 210, 42), new Color(.04f, .36f, .52f, .94f), 8);
-            ResultLabel("Chart mode", session != null ? "5 KEY / RHYTHM" : "MUSIC + VIDEO",
+            ResultLabel("Chart mode", session != null ? "5레인 터치" : "음악 감상",
                 new Rect(326, 281, 190, 36), 18, paper, TextAnchor.MiddleCenter);
 
             Panel("Record badge", new Rect(878, 64, 434, 52),
@@ -273,7 +283,7 @@ namespace Gonggam.Rhythm
             ResultLabel("Accuracy caption", "정확도", new Rect(88, 418, 238, 42), 25, gold);
             ResultLabel("Accuracy", session != null ? session.Accuracy.ToString("F2") + "%" : "—",
                 new Rect(84, 470, 246, 72), 48, new Color(.70f, 1, .40f));
-            ResultLabel("Note count", session != null ? "판정 노트  " + session.JudgedNotes.ToString("N0") : "감상해 주셔서 감사합니다",
+            ResultLabel("Note count", session != null ? "판정  " + session.JudgedNotes.ToString("N0") : "감상 완료",
                 new Rect(88, 556, 238, 38), 18, muted);
 
             if (session != null)
@@ -299,10 +309,9 @@ namespace Gonggam.Rhythm
                 TextAnchor.MiddleCenter, ResponsiveUi.BottomRight);
             ResultBand("Navigation shade", new Rect(0, 804, 1672, 137), new Color(.035f, .025f, .025f, .76f), true);
             ResultBand("Navigation rule", new Rect(0, 804, 1672, 2), new Color(1, .78f, .32f, .4f), true);
-            ResultButton("Back", "타이틀", new Rect(220, 830, 360, 90), game.ReturnToTitle, PauseActionIconGraphic.Symbol.Back);
-            ResultButton("Primary", session != null ? "다시 플레이" : "다시 감상", new Rect(656, 830, 360, 90),
+            ResultButton("Primary", session != null ? "다시 플레이" : "다시 감상", new Rect(438, 830, 360, 90),
                 game.StartSong, PauseActionIconGraphic.Symbol.Restart);
-            ResultButton("Song select", "곡 선택", new Rect(1092, 830, 360, 90), game.ReturnToSelection, PauseActionIconGraphic.Symbol.Next);
+            ResultButton("Song select", "곡 선택", new Rect(874, 830, 360, 90), game.ReturnToSelection, PauseActionIconGraphic.Symbol.Next);
         }
 
         private static string ResultRank(RhythmSession session)
@@ -363,57 +372,34 @@ namespace Gonggam.Rhythm
             Button("Song select", "노래 선택으로", new Rect(72, 585, 340, 72), game.ReturnToSelection, true, PauseActionIconGraphic.Symbol.Back);
         }
 
-        public void ShowSettings()
+        public void ShowMenu()
         {
-            Open(false);
-            pageAnchor = ResponsiveUi.CenterLeft;
-            Label("Title", "음량 · 판정 싱크", new Rect(72, 187, 750, 92), 56, true);
-            VolumeSlider("음악", 343, game.MusicVolume, game.SetMusicVolume);
-            VolumeSlider("타격음", 493, game.HitSoundVolume, game.SetHitSoundVolume);
-            Button("Back", "완료", new Rect(72, 674, 320, 72), game.CloseSettings, true, PauseActionIconGraphic.Symbol.Check);
-            var timingRect = Rect("Timing calibration", page, new Rect(900, 140, 700, 760), ResponsiveUi.CenterRight);
-            var timing = timingRect.gameObject.AddComponent<TimingCalibrationView>();
-            timing.Initialize(game, font, muted => { if (previewAudio != null) previewAudio.mute = muted; });
-            Characters(new Rect(414, 683, 380, 127), MenuCharacterMood.Settings, ResponsiveUi.BottomLeft);
-            characterView?.SetListeningVolume(game.MusicVolume);
+            selectionView?.CancelInput();
+            menuPanel.ShowMenu();
         }
 
-        private void VolumeSlider(string caption, float y, float value, UnityAction<float> onChange)
+        public void ShowSettings(bool restoreNavigation = false)
         {
-            Label(caption, caption, new Rect(72, y, 250, 40), 28);
-            Text reading = Label(caption + " value", Mathf.RoundToInt(value * 100) + "%", new Rect(687, y, 120, 40), 26);
-            var rect = Rect("Slider " + caption, page, new Rect(72, y + 54, 700, 72));
-            var hit = rect.gameObject.AddComponent<Image>();
-            hit.color = Color.clear;
-            var track = Stretch("Track", rect).gameObject.AddComponent<Image>();
-            track.color = new Color(1, 1, 1, 0.24f);
-            track.rectTransform.anchorMin = new Vector2(0, 0.43f);
-            track.rectTransform.anchorMax = new Vector2(1, 0.57f);
-            var handleArea = Stretch("Handle area", rect);
-            handleArea.anchorMin = new Vector2(0, .5f);
-            handleArea.anchorMax = new Vector2(1, .5f);
-            handleArea.offsetMin = new Vector2(18, 0);
-            handleArea.offsetMax = new Vector2(-18, 0);
-            var handle = Stretch("Handle", handleArea).gameObject.AddComponent<MenuSurfaceGraphic>();
-            handle.color = paper;
-            handle.Radius = MenuButtonStyle.Radius;
-            handle.rectTransform.anchorMin = handle.rectTransform.anchorMax = new Vector2(0, 0.5f);
-            handle.rectTransform.sizeDelta = new Vector2(48, 48);
-            var slider = rect.gameObject.AddComponent<Slider>();
-            slider.handleRect = handle.rectTransform;
-            slider.targetGraphic = handle;
-            slider.navigation = new Navigation { mode = Navigation.Mode.None };
-            slider.SetValueWithoutNotify(value);
-            slider.onValueChanged.AddListener(v =>
-            {
-                onChange(v);
-                reading.text = Mathf.RoundToInt(v * 100) + "%";
-                characterView?.SetListeningVolume(game.MusicVolume, true);
-            });
+            // Full-page screens need a selection backdrop before opening the dialog.
+            if (isTitle || isCalibration || !IsVisible || selectionView == null) ShowSelection();
+            selectionView?.CancelInput();
+            menuPanel.ShowSettings(restoreNavigation);
+        }
+
+        public bool BackToMenu() => menuPanel.BackToMenu();
+        public void CloseMenu() => menuPanel.Close();
+
+        public void ShowTimingCalibration()
+        {
+            Open(false, calibrationScreen: true);
+            var timingRect = Rect("Timing calibration screen", page, new Rect(68, 70, 1536, 800), ResponsiveUi.Center);
+            var timing = timingRect.gameObject.AddComponent<TimingCalibrationView>();
+            timing.Initialize(game, font, muted => { if (previewAudio != null) previewAudio.mute = muted; });
         }
 
         public void Hide()
         {
+            menuPanel.Hide();
             selectionView?.CancelInput();
             StopPreview();
             root.gameObject.SetActive(false);
@@ -422,6 +408,8 @@ namespace Gonggam.Rhythm
         }
 
         public void SetMusicVolume(float volume) => previewAudio.volume = Mathf.Clamp01(volume);
+
+        public void ApplyBackgroundSettings() => background.SetPresentation(game.BackgroundVideoEnabled, game.BackgroundBrightness);
 
         private void StopPreview()
         {
@@ -473,6 +461,7 @@ namespace Gonggam.Rhythm
 
         public void SetPageVisible(bool visible)
         {
+            menuPanel.SetPageVisible(visible);
             if (page == null) return;
             if (!visible) selectionView?.CancelInput();
             if (page.gameObject.activeSelf != visible) skipCharacterDelta = true;
@@ -506,6 +495,7 @@ namespace Gonggam.Rhythm
         {
             if (!IsVisible) return;
             RefreshLayout();
+            menuPanel.Tick(suspended ? 0 : Time.unscaledDeltaTime);
             if (isTitle)
             {
                 titleStage.Tick(!suspended);
@@ -526,7 +516,7 @@ namespace Gonggam.Rhythm
                     characterView?.SetElapsedTime(characterTime);
                     selectionView?.Tick();
                 }
-                TickPreview();
+                if (!isCalibration) TickPreview();
             }
             if (loadingIndicator != null)
                 ResponsiveUi.Pin(loadingIndicator, new Rect(72 + Mathf.PingPong(Time.unscaledTime * 280, 500), 574, 180, 8), ResponsiveUi.CenterLeft);
@@ -536,6 +526,8 @@ namespace Gonggam.Rhythm
         {
             if (root == null) return;
             ResponsiveUi.MirrorSafeArea(safeArea, referenceSafeArea);
+            ResponsiveUi.FitLandscapeComposition(content);
+            menuPanel.RefreshLayout();
             selectionView?.RefreshLayout();
             foreach (RawImage art in thumbnails)
             {
@@ -545,6 +537,31 @@ namespace Gonggam.Rhythm
                     art.uvRect = Crop((float)art.texture.width / art.texture.height, size.x / size.y);
             }
             titleStage.RefreshLayout();
+            foreach (var target in touchButtons)
+            {
+                Rect bounds = target.bounds;
+                float unit = ResponsiveUi.TouchUnits(root.GetComponentInParent<Canvas>(), 1);
+                bounds.width = Mathf.Max(bounds.width, 96 * unit);
+                bounds.height = Mathf.Max(bounds.height, 48 * unit);
+                // Keep footer actions inside the safe bottom edge as their hit area grows.
+                if (target.anchor.y == 0) bounds.y = Mathf.Min(bounds.y, 941 - 16 - bounds.height);
+                ResponsiveUi.Pin(target.rect, bounds, target.anchor);
+                Text caption = target.rect.GetComponentInChildren<Text>();
+                if (caption != null)
+                {
+                    caption.fontSize = caption.resizeTextMaxSize = Mathf.RoundToInt(Mathf.Max(32, 16 * unit));
+                    caption.resizeTextMinSize = Mathf.RoundToInt(14 * unit);
+                    bool icon = target.rect.GetComponentInChildren<PauseActionIconGraphic>() != null;
+                    caption.rectTransform.offsetMin = new Vector2((icon ? 40 : 8) * unit, 4 * unit);
+                    caption.rectTransform.offsetMax = new Vector2(-8 * unit, -4 * unit);
+                }
+                var symbol = target.rect.GetComponentInChildren<PauseActionIconGraphic>();
+                if (symbol != null)
+                {
+                    symbol.rectTransform.sizeDelta = Vector2.one * (24 * unit);
+                    symbol.rectTransform.anchoredPosition = new Vector2(20 * unit, 0);
+                }
+            }
         }
 
         private void UpdateBackgroundCaption()
@@ -563,7 +580,8 @@ namespace Gonggam.Rhythm
 
         private Text Label(string name, string text, Rect bounds, int size, bool bold = false, Vector2? anchor = null)
         {
-            size = ResponsiveUi.ReadableFontSize(size);
+            int readableMinimum = Mathf.CeilToInt(ResponsiveUi.TouchUnits(root.GetComponentInParent<Canvas>(), 12));
+            size = Mathf.Max(ResponsiveUi.ReadableFontSize(size), readableMinimum);
             bounds.height = Mathf.Max(bounds.height, size * (text.Contains("\n") ? 2.6f : 1.3f));
             var label = Rect(name, page, bounds, anchor).gameObject.AddComponent<Text>();
             label.font = font;
@@ -574,7 +592,7 @@ namespace Gonggam.Rhythm
             label.alignment = TextAnchor.MiddleLeft;
             label.raycastTarget = false;
             label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = Math.Min(size, Math.Max(20, Mathf.RoundToInt(size * .8f)));
+            label.resizeTextMinSize = Math.Min(size, Math.Max(readableMinimum, Mathf.RoundToInt(size * .8f)));
             label.resizeTextMaxSize = size;
             return label;
         }
@@ -592,7 +610,9 @@ namespace Gonggam.Rhythm
             PauseActionIconGraphic.Symbol? symbol = null, Vector2? anchor = null)
         {
             bounds.height = MenuButtonStyle.Height;
-            return MenuButtonStyle.Create(Rect(name, page, bounds, anchor), caption, font, action, symbol, primary);
+            var rect = Rect(name, page, bounds, anchor);
+            touchButtons.Add((rect, bounds, anchor ?? pageAnchor));
+            return MenuButtonStyle.Create(rect, caption, font, action, symbol, primary);
         }
 
         private static Rect Crop(float sourceAspect, float targetAspect)
@@ -626,6 +646,7 @@ namespace Gonggam.Rhythm
         public void Dispose()
         {
             Canvas.preWillRenderCanvases -= RefreshLayout;
+            menuPanel.Dispose();
             StopPreview();
             UnityEngine.Object.Destroy(root.gameObject);
         }

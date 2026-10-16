@@ -4,17 +4,86 @@ using UnityEngine.UI;
 
 namespace Gonggam.Rhythm
 {
-    /// <summary>White pause symbols with a one-pixel soft edge at the current canvas scale.</summary>
+    /// <summary>Scalable menu and playback symbols with a soft edge at the current canvas scale.</summary>
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class PauseActionIconGraphic : MaskableGraphic
     {
-        public enum Symbol { Back, Restart, Play, Pause, Previous, Next, Settings, Close, Check }
+        public enum Symbol { Back, Restart, Play, Pause, Previous, Next, Settings, Close, Check, Menu, Notes, Display, Audio, Timing, Practice, Minus, Plus, Stop, Tap }
         public Symbol Shape { get; set; }
         private float Edge => 1f / Mathf.Max(1, rectTransform.rect.width * (canvas != null ? canvas.scaleFactor : 1));
 
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
+            if (Shape == Symbol.Minus || Shape == Symbol.Plus)
+            {
+                Segment(vh, new Vector2(.22f, .5f), new Vector2(.78f, .5f));
+                if (Shape == Symbol.Plus) Segment(vh, new Vector2(.5f, .22f), new Vector2(.5f, .78f));
+                return;
+            }
+            if (Shape == Symbol.Stop)
+            {
+                Quad(vh, new Vector2(.24f, .24f), new Vector2(.76f, .24f), new Vector2(.76f, .76f), new Vector2(.24f, .76f), 1, 1, 1, 1);
+                return;
+            }
+            if (Shape == Symbol.Tap)
+            {
+                Arc(vh, 0, 360);
+                Disc(vh, new Vector2(.5f, .5f), .12f);
+                return;
+            }
+            if (Shape == Symbol.Menu)
+            {
+                // A familiar menu silhouette with a beat mark on the middle staff.
+                Segment(vh, new Vector2(.16f, .75f), new Vector2(.84f, .75f));
+                Segment(vh, new Vector2(.16f, .50f), new Vector2(.63f, .50f));
+                Disc(vh, new Vector2(.81f, .50f), .065f);
+                Segment(vh, new Vector2(.16f, .25f), new Vector2(.84f, .25f));
+                return;
+            }
+            if (Shape == Symbol.Notes || Shape == Symbol.Practice)
+            {
+                Segment(vh, new Vector2(.30f, .24f), new Vector2(.30f, .77f));
+                Segment(vh, new Vector2(.30f, .77f), new Vector2(.70f, .86f));
+                Segment(vh, new Vector2(.70f, .86f), new Vector2(.70f, .33f));
+                Disc(vh, new Vector2(.22f, .24f), .12f);
+                Disc(vh, new Vector2(.62f, .33f), .12f);
+                if (Shape == Symbol.Practice)
+                    RoundedTriangle(vh, new Vector2(.66f, .03f), new Vector2(.96f, .19f), new Vector2(.66f, .35f), .02f);
+                return;
+            }
+            if (Shape == Symbol.Display)
+            {
+                Segment(vh, new Vector2(.14f, .32f), new Vector2(.86f, .32f));
+                Segment(vh, new Vector2(.14f, .32f), new Vector2(.14f, .79f));
+                Segment(vh, new Vector2(.14f, .79f), new Vector2(.86f, .79f));
+                Segment(vh, new Vector2(.86f, .79f), new Vector2(.86f, .32f));
+                Segment(vh, new Vector2(.5f, .32f), new Vector2(.5f, .16f));
+                Segment(vh, new Vector2(.32f, .16f), new Vector2(.68f, .16f));
+                return;
+            }
+            if (Shape == Symbol.Audio)
+            {
+                Quad(vh, new Vector2(.12f, .37f), new Vector2(.30f, .37f), new Vector2(.30f, .63f), new Vector2(.12f, .63f), 1, 1, 1, 1);
+                Quad(vh, new Vector2(.29f, .37f), new Vector2(.51f, .19f), new Vector2(.51f, .81f), new Vector2(.29f, .63f), 1, 1, 1, 1);
+                for (int ring = 0; ring < 2; ring++)
+                    for (int i = 0; i < 20; i++)
+                    {
+                        float a = Mathf.Lerp(-55, 55, i / 20f) * Mathf.Deg2Rad;
+                        float b = Mathf.Lerp(-55, 55, (i + 1) / 20f) * Mathf.Deg2Rad;
+                        float radius = .24f + ring * .16f;
+                        Segment(vh, new Vector2(.48f + Mathf.Cos(a) * radius, .5f + Mathf.Sin(a) * radius),
+                            new Vector2(.48f + Mathf.Cos(b) * radius, .5f + Mathf.Sin(b) * radius));
+                    }
+                return;
+            }
+            if (Shape == Symbol.Timing)
+            {
+                Arc(vh, 0, 360);
+                Segment(vh, new Vector2(.5f, .5f), new Vector2(.5f, .74f));
+                Segment(vh, new Vector2(.5f, .5f), new Vector2(.69f, .39f));
+                return;
+            }
             if (Shape == Symbol.Pause)
             {
                 Quad(vh, new Vector2(.26f, .18f), new Vector2(.42f, .18f), new Vector2(.42f, .82f), new Vector2(.26f, .82f), 1, 1, 1, 1);
@@ -76,6 +145,20 @@ namespace Gonggam.Rhythm
                     previous = next;
                 }
                 RoundedTriangle(vh, new Vector2(.06f, .61f), new Vector2(.43f, .88f), new Vector2(.43f, .36f), .02f);
+            }
+        }
+
+        private void Disc(VertexHelper vh, Vector2 center, float radius)
+        {
+            for (int i = 0; i < 32; i++)
+            {
+                float a = i * Mathf.PI * 2 / 32, b = (i + 1) * Mathf.PI * 2 / 32;
+                Vector2 p = center + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius;
+                Vector2 q = center + new Vector2(Mathf.Cos(b), Mathf.Sin(b)) * radius;
+                int first = vh.currentVertCount;
+                Add(vh, center, 1); Add(vh, p, 1); Add(vh, q, 1);
+                vh.AddTriangle(first, first + 1, first + 2);
+                Quad(vh, p, q, q + (q - center).normalized * Edge, p + (p - center).normalized * Edge, 1, 1, 0, 0);
             }
         }
 

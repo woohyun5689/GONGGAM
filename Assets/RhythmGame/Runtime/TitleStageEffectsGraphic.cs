@@ -52,20 +52,26 @@ namespace Gonggam.Rhythm
                 Glow(mesh, rect, new Vector2(x, y), Vector2.one * radius * 2.7f, new Color(1, .76f, .37f, a * .4f), 10);
                 RhythmCircleMesh.Disc(mesh, rect, new Vector2(x, y), radius, new Color(1, .86f, .57f, a), 8);
             }
-            if (tapAge < 0) return;
-            float t = Mathf.Clamp01(tapAge / TitleStageView.ExitDuration);
+            AppendTap(mesh, rect, TapPoint, tapAge);
+        }
+
+        // Shared with the screen-wide touch overlay so every screen uses the title's animation.
+        internal static void AppendTap(VertexHelper mesh, Rect rect, Vector2 point, float age)
+        {
+            if (age < 0 || age >= TitleStageView.ExitDuration) return;
+            float t = Mathf.Clamp01(age / TitleStageView.ExitDuration);
             float remaining = 1 - t;
             Color gold = new Color(1, .85f, .5f, remaining * .8f);
             float radiusOut = 14 + 330 * (1 - Mathf.Pow(1 - t, 3));
-            RhythmCircleMesh.Ring(mesh, rect, TapPoint, radiusOut, 2.6f * remaining + .6f, gold);
+            RhythmCircleMesh.Ring(mesh, rect, point, radiusOut, 2.6f * remaining + .6f, gold);
             gold.a *= .45f;
-            RhythmCircleMesh.Ring(mesh, rect, TapPoint, radiusOut * .72f, 1.4f, gold);
-            Glow(mesh, rect, TapPoint, Vector2.one * (45 + 170 * t), new Color(1, .8f, .38f, remaining * remaining * .2f));
+            RhythmCircleMesh.Ring(mesh, rect, point, radiusOut * .72f, 1.4f, gold);
+            Glow(mesh, rect, point, Vector2.one * (45 + 170 * t), new Color(1, .8f, .38f, remaining * remaining * .2f));
             for (int i = 0; i < 18; i++)
             {
                 float angle = i * Mathf.PI * 2 / 18;
                 float distance = (30 + i % 3 * 14) + 180 * t;
-                Vector2 p = TapPoint + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
+                Vector2 p = point + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
                 p.y += t * t * 38;
                 Glow(mesh, rect, p, Vector2.one * (2 + i % 3) * remaining,
                     new Color(1, .88f, .56f, remaining * .9f), 8);

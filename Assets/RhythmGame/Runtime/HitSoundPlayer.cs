@@ -7,12 +7,14 @@ namespace Gonggam.Rhythm
     // User-supplied percussion leads; quiet Minimal loops support held notes.
     public sealed class HitSoundPlayer : IDisposable
     {
-        private const float PressGain = 0.45f;
-        private const float FlickHitGain = 0.35f;
-        private const float FlickScratchGain = 0.28f;
-        private const float StepGain = 0.65f;
-        private const float ReleaseGain = 0.80f;
-        private const float HoldGain = 0.035f;
+        private const float PressGain = 0.75f;
+        private const float FlickHitGain = 0.55f;
+        private const float FlickScratchGain = 0.45f;
+        // Scratch files already contain their ascending, attenuated step gains.
+        // Lift those quiet recordings without flattening their progression.
+        private const float StepGain = 1.40f;
+        private const float ReleaseGain = 1.20f;
+        private const float HoldGain = 0.30f;
         private readonly AudioSource source;
         private readonly NoteSoundPalette sounds;
         private readonly AudioClip processing;

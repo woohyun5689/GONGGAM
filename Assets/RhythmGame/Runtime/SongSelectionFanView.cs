@@ -35,12 +35,12 @@ namespace Gonggam.Rhythm
         private Canvas canvas;
         private Font font;
         private Text title, artist, position, best, brand;
-        private Button back, settings, previous, next, play, practice;
+        private Button menu, previous, next, play;
         private MenuSurfaceGraphic footer;
         private Vector2 layoutSize, fanCenter;
         private float layoutScale, density, sleeveWidth, spacing, suppressedClickUntil;
         private int selected = -1, pendingDirection, tickFrame = -1;
-        private int heldDirection, heldPointer = int.MinValue, keyboardDirection;
+        private int heldDirection, heldPointer = int.MinValue, keyboardDirection, dragPointer = int.MinValue;
         private float holdAt, keyboardAt;
         private bool repeated, compact, dragging;
         private Vector2 dragStart;
@@ -57,8 +57,8 @@ namespace Gonggam.Rhythm
             swipeSurface.color = Color.clear;
             swipeSurface.raycastTarget = true;
             footer = Surface("Mobile controls panel", page, new Color(.08f, .065f, .06f, .92f), 26);
-            back = Action("Back", "", game.ReturnToTitle, PauseActionIconGraphic.Symbol.Back);
-            settings = Action("Settings", "", game.ShowSettings, PauseActionIconGraphic.Symbol.Settings);
+            menu = Action("Menu", "", game.ShowMenu, PauseActionIconGraphic.Symbol.Menu);
+            menu.GetComponentInChildren<PauseActionIconGraphic>().color = new Color(.94f, .42f, .33f);
             brand = Label("Brand", "GONGGAM", 36, true);
             title = Label("Title", "", 54, true);
             artist = Label("Subtitle", "", 28);
@@ -69,7 +69,6 @@ namespace Gonggam.Rhythm
             previous = Action("Previous song", "", () => NavigateClick(-1), PauseActionIconGraphic.Symbol.Previous);
             next = Action("Next song", "", () => NavigateClick(1), PauseActionIconGraphic.Symbol.Next);
             play = Action("Primary", "플레이", game.StartSong, PauseActionIconGraphic.Symbol.Play, true);
-            practice = Action("Practice", "조작 연습", game.ReplayTutorial);
             BindHold(previous, -1);
             BindHold(next, 1);
             if (characters != null)
@@ -139,7 +138,6 @@ namespace Gonggam.Rhythm
             best.text = "BEST  " + game.SelectedBestScore.ToString("N0");
             previous.interactable = next.interactable = count > 1;
             play.interactable = game.CanPlaySelectedSong;
-            practice.gameObject.SetActive(game.HasChart);
         }
 
         private Pose AtSlot(int offset)
@@ -229,7 +227,7 @@ namespace Gonggam.Rhythm
             page.ForceUpdateRectTransforms();
             Vector2 size = page.rect.size;
             float scale = Mathf.Max(.01f, canvas.scaleFactor);
-            float nextDensity = Application.isMobilePlatform ? Mathf.Clamp(Screen.dpi / 160f, 1, 3) : 1;
+            float nextDensity = ResponsiveUi.PixelDensity;
             if (!force && size == layoutSize && Mathf.Approximately(layoutScale, scale) && Mathf.Approximately(density, nextDensity)) return;
             if (size.x <= 0 || size.y <= 0) return;
             layoutSize = size; layoutScale = scale; density = nextDensity;
@@ -238,12 +236,11 @@ namespace Gonggam.Rhythm
             float smallButton = Mathf.Max(88, 48 * density / scale);
             float buttonHeight = Mathf.Max(104, 56 * density / scale);
             float gap = Mathf.Max(18, 8 * density / scale);
-            compact = w / h < 1.45f || w * scale / density < 800;
-            Place(back, margin, margin, smallButton, smallButton);
-            Place(settings, w - margin - smallButton, margin, smallButton, smallButton);
-            float practiceWidth = Mathf.Max(240, FontSize(32, 16) * 4.5f);
-            Place(brand.rectTransform, margin + smallButton + gap, margin, w * .25f, smallButton);
-            Place(practice, w - margin - smallButton - gap - practiceWidth, margin, practiceWidth, smallButton);
+            // Choose the stacked fallback only when the actual controls cannot fit.
+            // A Fold's aspect ratio or reported DPI alone must not change the design.
+            compact = w < h || w < margin * 2 + buttonHeight * 5 + gap * 4;
+            Place(menu, w - margin - smallButton, margin, smallButton, smallButton);
+            Place(brand.rectTransform, margin, margin, w * .25f, smallButton);
             float titleHeight = FontSize(50, 20) * 2.4f;
             float line = FontSize(28, 15) * 1.4f;
             float characterWidth;
@@ -295,7 +292,7 @@ namespace Gonggam.Rhythm
             position.alignment = compact ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
             best.alignment = TextAnchor.MiddleRight;
             SetFont(title, 50, 20); SetFont(artist, 28, 15); SetFont(position, 28, 15); SetFont(best, 24, 12); SetFont(brand, 36, 18);
-            foreach (Button button in new[] { back, settings, previous, next, play, practice }) ResizeButton(button);
+            foreach (Button button in new[] { menu, previous, next, play }) ResizeButton(button);
             if (Characters != null)
             {
                 // The character pieces were authored at 420 x 140; scale their parent uniformly.
@@ -356,7 +353,7 @@ namespace Gonggam.Rhythm
             AddTrigger(trigger, EventTriggerType.PointerDown, data =>
             {
                 var pointer = (PointerEventData)data;
-                if (!CanInteract || !button.interactable || pointer.button != PointerEventData.InputButton.Left || heldDirection != 0) return;
+                if (!CanInteract || dragging || !button.interactable || pointer.button != PointerEventData.InputButton.Left || heldDirection != 0) return;
                 heldPointer = pointer.pointerId; heldDirection = direction; repeated = false; holdAt = Time.unscaledTime + .4f;
             });
             AddTrigger(trigger, EventTriggerType.PointerUp, data =>
@@ -384,19 +381,20 @@ namespace Gonggam.Rhythm
 
         public void CancelInput()
         {
-            heldDirection = keyboardDirection = 0; heldPointer = int.MinValue; repeated = false; dragging = false;
+            heldDirection = keyboardDirection = 0; heldPointer = dragPointer = int.MinValue; repeated = false; dragging = false;
         }
 
         public void OnBeginDrag(PointerEventData eventData)
         {
-            if (!CanInteract || eventData.button != PointerEventData.InputButton.Left) return;
-            dragging = true; dragStart = eventData.pressPosition;
+            if (!CanInteract || dragging || heldDirection != 0 || eventData.button != PointerEventData.InputButton.Left) return;
+            dragging = true; dragPointer = eventData.pointerId; dragStart = eventData.pressPosition;
+            eventData.eligibleForClick = false;
         }
         public void OnDrag(PointerEventData eventData) { }
         public void OnEndDrag(PointerEventData eventData)
         {
-            if (!dragging) return;
-            dragging = false;
+            if (!dragging || eventData.pointerId != dragPointer) return;
+            dragging = false; dragPointer = int.MinValue;
             suppressedClickUntil = Time.unscaledTime + .2f;
             Vector2 delta = eventData.position - dragStart;
             if (CanInteract && Mathf.Abs(delta.x) > 36 * density && Mathf.Abs(delta.x) > Mathf.Abs(delta.y) * 1.2f)
@@ -404,16 +402,20 @@ namespace Gonggam.Rhythm
         }
         private void OnDisable() => CancelInput();
         private void OnApplicationFocus(bool focus) { if (!focus) CancelInput(); }
+        private void OnApplicationPause(bool paused) { if (paused) CancelInput(); }
 
         private Button Action(string name, string caption, UnityAction callback, PauseActionIconGraphic.Symbol? symbol = null, bool primary = false)
         {
             var rect = Child(name, page);
             rect.sizeDelta = new Vector2(160, 104);
-            var button = MenuButtonStyle.Create(rect, caption, font, () => { if (CanInteract) callback(); }, symbol, primary);
+            var button = MenuButtonStyle.Create(rect, caption, font, () =>
+            {
+                if (CanInteract && !dragging && Time.unscaledTime >= suppressedClickUntil) callback();
+            }, symbol, primary);
             var colors = button.colors;
             colors.normalColor = primary ? new Color(.94f, .42f, .33f) : new Color(.08f, .065f, .06f, .95f);
             colors.highlightedColor = primary ? new Color(1f, .57f, .44f) : new Color(.27f, .21f, .17f);
-            colors.selectedColor = colors.highlightedColor;
+            colors.selectedColor = colors.normalColor;
             colors.pressedColor = primary ? new Color(.72f, .29f, .24f) : new Color(.14f, .10f, .08f);
             button.colors = colors;
             button.targetGraphic.CrossFadeColor(colors.normalColor, 0, true, true);
@@ -422,6 +424,15 @@ namespace Gonggam.Rhythm
 
         private void ResizeButton(Button button)
         {
+            if (button == menu)
+            {
+                Rect bounds = ((RectTransform)button.transform).rect;
+                foreach (var surface in button.GetComponentsInChildren<MenuSurfaceGraphic>())
+                {
+                    surface.Radius = Mathf.Min(bounds.width, bounds.height) * .5f;
+                    surface.SetVerticesDirty();
+                }
+            }
             Text caption = button.GetComponentInChildren<Text>();
             var icon = button.GetComponentInChildren<PauseActionIconGraphic>();
             if (caption != null)

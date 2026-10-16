@@ -1,0 +1,23 @@
+{
+  "basis": "Add two centre phrases to each registered song by converting selected existing instrument taps. Preserve every input timestamp and all notes outside the selected phrases. Curves are gameplay choreography, not claims of sustained sound through score rests.",
+  "MarinoImSorryMom": {
+    "bpm": 120,
+    "phase": 0.043,
+    "song_id": "marino-im-sorry-mom-normal-v14-special-phrases",
+    "chart_version": 14,
+    "phrases": [
+      {"measure":24,"part":"rhythm_guitar","controls":[[0,0],[1,-0.12],[1.5,-0.26],[2.5,0.02],[3.5,0.20]],"intent":"Guitar answer sweeps left and returns through the cadence."},
+      {"measure":31,"part":"rhythm_guitar","controls":[[2,0],[2.5,0.20],[3,0.06]],"intent":"Short guitar response from the recently added gap inputs; one compact outward turn."}
+    ]
+  },
+  "TakPppp": {
+    "bpm": 152,
+    "phase": 0.060,
+    "song_id": "tak-pppp-normal-v15-special-phrases",
+    "chart_version": 15,
+    "phrases": [
+      {"measure":40,"part":"piano_staff_1","controls":[[0,0.12],[0.5,-0.12],[1,0.02],[1.5,-0.12],[2,0.06],[2.5,-0.18],[3,-0.12],[3.5,-0.18]],"intent":"Follow the upper piano line's octave drops and small responses; only recent gap additions are converted."},
+      {"measure":95,"part":"piano_staff_1","controls":[[0,0.18],[0.5,-0.012],[1,0.100],[1.5,-0.012],[2,0.132],[2.5,-0.060],[3,-0.060]],"intent":"Coda upper piano pitches settle to a repeated low note; the preserved vocal chart resumes afterward."}
+    ]
+  }
+}

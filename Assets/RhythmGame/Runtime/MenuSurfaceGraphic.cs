@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace Gonggam.Rhythm
 {
-    /// <summary>Texture-free rounded menu surfaces and directional video scrims.</summary>
+    /// <summary>Texture-free rounded or clipped menu surfaces and directional video scrims.</summary>
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class MenuSurfaceGraphic : MaskableGraphic
     {
@@ -12,11 +12,26 @@ namespace Gonggam.Rhythm
         public float RightOpacity { get; set; } = 1;
         public float GradientStart { get; set; }
         public float BorderWidth { get; set; }
+        public float CornerCut { get; set; }
 
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
             Rect r = rectTransform.rect;
+            if (CornerCut > 0)
+            {
+                // The rhythm-pad silhouette shares the existing, imported UI component.
+                float cut = Mathf.Min(CornerCut, Mathf.Min(r.width, r.height) * .28f);
+                Add(vh, r.center, r);
+                Add(vh, new Vector2(r.xMin, r.yMax), r);
+                Add(vh, new Vector2(r.xMax - cut, r.yMax), r);
+                Add(vh, new Vector2(r.xMax, r.yMax - cut), r);
+                Add(vh, new Vector2(r.xMax, r.yMin), r);
+                Add(vh, new Vector2(r.xMin + cut, r.yMin), r);
+                Add(vh, new Vector2(r.xMin, r.yMin + cut), r);
+                for (int i = 1; i <= 6; i++) vh.AddTriangle(0, i, i == 6 ? 1 : i + 1);
+                return;
+            }
             float radius = Mathf.Min(Radius, Mathf.Min(r.width, r.height) * 0.5f);
             if (BorderWidth > 0)
             {

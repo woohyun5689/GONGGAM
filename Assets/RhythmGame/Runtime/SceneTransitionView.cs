@@ -7,7 +7,7 @@ namespace Gonggam.Rhythm
     /// <summary>A blocking loading layer shared by screen changes, independent of either video player.</summary>
     public sealed class SceneTransitionView : System.IDisposable
     {
-        private readonly RectTransform root, safeArea, referenceSafeArea, indicator;
+        private readonly RectTransform root, safeArea, content, referenceSafeArea, indicator;
         private readonly Text destination;
         private readonly Button cancel;
         private readonly MenuCharacterView characters;
@@ -21,7 +21,7 @@ namespace Gonggam.Rhythm
             var fill = root.gameObject.AddComponent<Image>();
             fill.color = new Color(0.015f, 0.015f, 0.02f, 0.65f);
             safeArea = Stretch("Safe Area", root);
-            var content = Stretch("Content", safeArea);
+            content = Stretch("Content", safeArea);
             ResponsiveUi.Fill(content);
             Font font = Resources.Load<Font>("Rhythm/Fonts/NanumGothic-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             Label(content, font, "Eyebrow", "GONGGAM", new Rect(336, 245, 1000, 45), 25);
@@ -73,7 +73,11 @@ namespace Gonggam.Rhythm
 
         public void RefreshLayout()
         {
-            if (root != null) ResponsiveUi.MirrorSafeArea(safeArea, referenceSafeArea);
+            if (root == null) return;
+            ResponsiveUi.MirrorSafeArea(safeArea, referenceSafeArea);
+            ResponsiveUi.FitLandscapeComposition(content);
+            float height = Mathf.Max(MenuButtonStyle.Height, ResponsiveUi.TouchUnits(root.GetComponentInParent<Canvas>()));
+            ResponsiveUi.Pin((RectTransform)cancel.transform, new Rect(716, 590, 240, height), ResponsiveUi.Center);
         }
 
         private static Text Label(Transform parent, Font font, string name, string text, Rect bounds, int size)

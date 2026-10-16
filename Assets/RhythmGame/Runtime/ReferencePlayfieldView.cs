@@ -16,6 +16,7 @@ namespace Gonggam.Rhythm
         private readonly CanvasScaler scaler;
         private readonly RectTransform safeRoot, content;
         private Rect layoutViewport, layoutSafeArea;
+        private float layoutDensity;
         private readonly GameObject overlay;
         private readonly Text score, combo, judgement, countdown, title, subtitle, stats, primaryLabel, best;
         private readonly ReferenceArtworkGraphic perfect;
@@ -30,6 +31,7 @@ namespace Gonggam.Rhythm
         private readonly float[] laneFeedbackUntil = new float[5];
         private LongNoteRibbonGraphic ribbons;
         private readonly NoteHitBurstGraphic hitBursts;
+        private readonly RhythmLaneGraphic road;
         private readonly GameplayCharacterView characters;
         private readonly PlayTouchPadsGraphic touchPads;
         private readonly GameObject lessonPanel;
@@ -66,10 +68,10 @@ namespace Gonggam.Rhythm
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
             safeRoot = FullRect("Safe Area", canvasObject.transform);
             content = FullRect("Content", safeRoot);
-            // Spread the lanes across the available screen instead of letterboxing a 16:9 composition.
+            // Use the full width; RefreshLayout preserves the stage height on unfolded displays.
             ResponsiveUi.Fill(content);
 
-            var road = FullRect("Empty highway", content).gameObject.AddComponent<RhythmLaneGraphic>();
+            road = FullRect("Empty highway", content).gameObject.AddComponent<RhythmLaneGraphic>();
             road.raycastTarget = false;
             touchPads = FullRect("Touch pads", content).gameObject.AddComponent<PlayTouchPadsGraphic>();
             touchPads.raycastTarget = false;
@@ -92,6 +94,7 @@ namespace Gonggam.Rhythm
                 touch.Lane = lane;
             }
             hitBursts = FullRect("Note hit bursts", content).gameObject.AddComponent<NoteHitBurstGraphic>();
+            ApplyPlaySettings();
             for (int lane = 0; lane < 5; lane++)
             {
                 laneJudgements[lane] = Label("Lane judgement " + lane, content, "",
@@ -201,6 +204,12 @@ namespace Gonggam.Rhythm
             }
         }
 
+        public void ApplyPlaySettings()
+        {
+            road.FloorOpacity = game.LaneOpacity;
+            hitBursts.Simple = game.SimpleHitEffects;
+        }
+
         public void RenderNotes(RhythmSession session, double time, float approach)
         {
             approach = Mathf.Max(.5f, approach);
@@ -245,7 +254,7 @@ namespace Gonggam.Rhythm
             Camera camera = Canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : Canvas.worldCamera;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(content, screenPoint, camera, out Vector2 local))
                 return false;
-            if (content.rect.width <= 0 || content.rect.height <= 0) return false;
+            if (content.rect.width <= 0 || content.rect.height <= 0 || !content.rect.Contains(local)) return false;
             point = PerspectiveLaneGeometry.LocalToReference(local, content.rect);
             return !float.IsNaN(point.x) && !float.IsInfinity(point.x) && !float.IsNaN(point.y) && !float.IsInfinity(point.y);
         }
@@ -329,19 +338,29 @@ namespace Gonggam.Rhythm
             }
             float scale = Mathf.Min(safe.width / PerspectiveLaneGeometry.ReferenceWidth,
                 safe.height / PerspectiveLaneGeometry.ReferenceHeight);
-            if (viewport == layoutViewport && safe == layoutSafeArea && Mathf.Approximately(Canvas.scaleFactor, scale)) return;
+            float density = ResponsiveUi.PixelDensity;
+            if (viewport == layoutViewport && safe == layoutSafeArea && Mathf.Approximately(Canvas.scaleFactor, scale) &&
+                Mathf.Approximately(layoutDensity, density)) return;
 
             layoutViewport = viewport;
             layoutSafeArea = safe;
+            layoutDensity = density;
             scaler.scaleFactor = scale;
             // Input callbacks can precede CanvasScaler's rendering callback. Apply
             // the same scale now so hit coordinates use the resized layout too.
             Canvas.scaleFactor = scale;
+            if (EventSystem.current != null)
+                EventSystem.current.pixelDragThreshold = Mathf.Max(8, Mathf.RoundToInt(8 * ResponsiveUi.PixelDensity));
             safeRoot.anchorMin = new Vector2((safe.xMin - viewport.xMin) / viewport.width,
                 (safe.yMin - viewport.yMin) / viewport.height);
             safeRoot.anchorMax = new Vector2((safe.xMax - viewport.xMin) / viewport.width,
                 (safe.yMax - viewport.yMin) / viewport.height);
             ((RectTransform)Canvas.transform).ForceUpdateRectTransforms();
+            ResponsiveUi.FitLandscapeComposition(content);
+            float target = Mathf.Max(104, ResponsiveUi.TouchUnits(Canvas));
+            ResponsiveUi.PinTop((RectTransform)pause.transform, new Rect(40, 24, target, target), false);
+            ResponsiveUi.Pin((RectTransform)skipLesson.transform,
+                new Rect(1362, 218, 270, Mathf.Max(90, target)), ResponsiveUi.TopRight);
         }
 
         public void Tick(bool playing)
@@ -414,9 +433,9 @@ namespace Gonggam.Rhythm
             subtitle.text = artist;
             string length = TimeSpan.FromSeconds(Math.Ceiling(duration)).ToString(@"m\:ss");
             stats.text = game.HasChart
-                ? length + "\nSides: D / F / J / K. Centre: hold SPACE + Left / Right.\nTouch: hold the centre character and drag left / right."
+                ? length + "\n좌우 패드를 터치해 노트를 연주하세요.\n중앙 캐릭터를 누른 채 좌우로 움직여 경로를 따라가세요."
                 : length + "  /  MUSIC + VIDEO\n\nNo chart yet. Enjoy the song and background video.";
-            primaryLabel.text = "PLAY  /  ENTER";
+            primaryLabel.text = "플레이";
             best.text = "LOCAL BEST  " + localBest.ToString("N0");
             best.gameObject.SetActive(game.HasChart);
             secondary.gameObject.SetActive(false);
@@ -467,7 +486,7 @@ namespace Gonggam.Rhythm
             songSelect.gameObject.SetActive(true);
             title.text = "CHECK SONG CHART";
             subtitle.text = message;
-            stats.text = "Fix the Song Chart in the Inspector, then enter Play mode again.";
+            stats.text = "곡을 불러오지 못했습니다. 다른 곡을 선택해 주세요.";
             content.Find("Menu overlay/Primary").gameObject.SetActive(false);
             secondary.gameObject.SetActive(false);
         }

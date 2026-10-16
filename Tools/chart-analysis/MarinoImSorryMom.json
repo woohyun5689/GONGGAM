@@ -1,524 +1,133 @@
 {
   "song": "MarinoImSorryMom",
-  "song_id": "marino-im-sorry-mom-normal-v12-score-instruments",
-  "chart_version": 12,
+  "song_id": "marino-im-sorry-mom-normal-v14-special-phrases",
+  "chart_version": 14,
   "draft": true,
-  "basis": "Full-song public score rhythm observations compared with WAV attacks; gameplay selection of parts, not a pitch or all-instrument transcription",
-  "source_urls": [
-    "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-tab-s5603244",
-    "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-bass-tab-s5603244",
-    "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-drum-tab-s5603244",
-    "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-tab-s5603244t5"
-  ],
-  "source_sha256": "6362e85b95385001812a8e845807438ffc1d59f20658be430314320daae301ea",
-  "instrumental_supplement_sha256": "6282dd77c185c65c8e66a2513e8454f9277671f7536705f9c8cedea7671bc851",
-  "instrumental_supplement": "Tools\\chart-arrangements\\MarinoImSorryMom-instruments.json",
-  "allowed_parts": [
-    "bass",
-    "drums",
-    "rhythm_guitar",
-    "synth_1"
-  ],
-  "vocal_source_note_count": 0,
-  "selected_tap_events_by_part": {
-    "rhythm_guitar": 64,
-    "drums": 139,
-    "bass": 32,
-    "synth_1": 13
-  },
-  "source_name": "Songsterr public rendered notation, revision displayed 2026-08-10",
-  "accessed_date": "2026-10-15",
-  "transcription_method": "Read only public rendered SVG note stems, beams, rests and muted noteheads; full-measure guitar rests confirmed by changing the normal public display selector from tablature to staff notation. No downloads, hidden page state or source APIs were used. Public rendered staff/TAB: read noteheads, stems, beams, rests and bar numbers. Lyrics displayed below the staff were ignored. No hidden state or gated export.",
-  "input_path": "D:\\NEW_MUSIC_GAME\\.score-references\\2026-10-15\\Marino-public-rhythm.json",
+  "bpm": 120,
+  "duration_seconds": 108.92480725623582,
   "audio_sha256": "8ea42e543687625dd5d9920551fdba24b8b8d88e98af7e800c961d8647f328d3",
-  "duration_seconds": 108.924807,
-  "score_coverage": [
-    {
-      "part": "rhythm_guitar",
-      "measures": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18,
-        19,
-        20,
-        21,
-        22,
-        23,
-        24,
-        25,
-        26,
-        27,
-        28,
-        29,
-        30,
-        31,
-        32,
-        33,
-        34,
-        35,
-        36,
-        37,
-        38,
-        39,
-        40,
-        41,
-        42,
-        43,
-        44,
-        45,
-        46,
-        47,
-        48,
-        49,
-        50,
-        51,
-        52,
-        53,
-        54
-      ],
-      "complete_part": true,
-      "attack_count": 300,
-      "rest_event_count": 17,
-      "explicitly_confirmed_whole_measure_rests": [
-        19,
-        36,
-        37,
-        38,
-        39,
-        40,
-        41,
-        42,
-        43,
-        44,
-        45,
-        46,
-        47,
-        48,
-        53,
-        54
-      ]
-    },
-    {
-      "part": "bass",
-      "measures": [
-        37,
-        38,
-        39,
-        40,
-        41,
-        42,
-        43,
-        44
-      ],
-      "complete_part": false,
-      "purpose": "Supplement the guitar rest during verse 3",
-      "attack_count": 54,
-      "rest_event_count": 8
-    },
-    {
-      "part": "drums",
-      "measures": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18,
-        19,
-        20,
-        21,
-        22,
-        23,
-        24,
-        25,
-        26,
-        27,
-        28,
-        29,
-        30,
-        31,
-        32,
-        33,
-        34,
-        35,
-        36,
-        37,
-        38,
-        39,
-        40,
-        41,
-        42,
-        43,
-        44,
-        45,
-        46,
-        47,
-        48,
-        49,
-        50,
-        51,
-        52,
-        53,
-        54
-      ],
-      "note": "Blank public drum bars 45-48,53-54 supply no attacks; no vocal fallback."
-    },
-    {
-      "part": "synth_1",
-      "measures": [
-        45,
-        46,
-        47,
-        48
-      ]
-    }
-  ],
-  "alignment": {
-    "phase_seconds": 0.043,
-    "bpm": 120,
-    "search_range_seconds": [
-      -0.12,
-      0.12
-    ],
-    "search_step_seconds": 0.001,
-    "global_attack_alignment": 1.0103,
-    "windows": [
-      {
-        "start_seconds": 0,
-        "score_attacks": 61,
-        "local_phase_seconds": 0.039,
-        "global_phase_quality": 1.1376
-      },
-      {
-        "start_seconds": 16,
-        "score_attacks": 63,
-        "local_phase_seconds": 0.043,
-        "global_phase_quality": 1.0263
-      },
-      {
-        "start_seconds": 32,
-        "score_attacks": 56,
-        "local_phase_seconds": 0.045,
-        "global_phase_quality": 0.9394
-      },
-      {
-        "start_seconds": 48,
-        "score_attacks": 64,
-        "local_phase_seconds": 0.043,
-        "global_phase_quality": 1.0059
-      },
-      {
-        "start_seconds": 64,
-        "score_attacks": 24,
-        "local_phase_seconds": 0.049,
-        "global_phase_quality": 0.9509
-      },
-      {
-        "start_seconds": 96,
-        "score_attacks": 32,
-        "local_phase_seconds": 0.045,
-        "global_phase_quality": 0.9137
-      }
-    ],
-    "opening_two_measures_audio_attacks_seconds": [
-      0.01522,
-      0.270639,
-      0.526059,
-      0.787283,
-      1.054313,
-      1.292317,
-      1.541932,
-      1.785741,
-      2.035356,
-      2.284971,
-      2.534585,
-      2.79581,
-      3.028009,
-      3.289234,
-      3.538848,
-      3.794268
-    ],
-    "opening_max_attack_error_ms": 27.78,
-    "alternative_whole_bar_offsets": [
-      {
-        "bar_shift": -2,
-        "offset_seconds": -3.957,
-        "attack_alignment": 0.9443
-      },
-      {
-        "bar_shift": -1,
-        "offset_seconds": -1.957,
-        "attack_alignment": 0.9714
-      },
-      {
-        "bar_shift": 0,
-        "offset_seconds": 0.043,
-        "attack_alignment": 1.0103
-      },
-      {
-        "bar_shift": 1,
-        "offset_seconds": 2.043,
-        "attack_alignment": 0.98
-      },
-      {
-        "bar_shift": 2,
-        "offset_seconds": 4.043,
-        "attack_alignment": 0.9416
-      }
-    ],
-    "whole_bar_alignment": "Measure 1 is aligned with the opening audio attacks. 54 four-beat measures span 108 seconds against the 108.924807-second WAV. Nearby whole-bar alternatives are compared, but mixed-audio attack periodicity does not independently prove instrument/section identity. No count-in bars were removed or repetitions invented.",
-    "timing_policy": "120 BPM grid plus guitar/WAV fitted global phase; no per-note snapping"
-  },
-  "arrangement_plan": "Tools/chart-arrangements/MarinoImSorryMom.json",
-  "arrangement_sha256": "4219152019ab0a23c8f6fb6219c11274b2166ece4ac2cf2679cce6cb6dc8772a",
-  "supplementary_part_gaps": [
-    53,
-    54
-  ],
-  "source_record_count": 758,
-  "source_dispositions": {
-    "outside_playable_window": 9,
-    "tap_or_flick": 248,
-    "arrangement_omission": 403,
-    "notated_rest": 52,
-    "centre_phrase": 15,
-    "excluded_non_instrumental_source": 31
-  },
-  "score_attack_count": 675,
-  "score_rest_count": 55,
-  "attack_supported_count": 655,
-  "playable_source_events_without_nearby_attack": 11,
-  "represented_source_events_without_nearby_attack": 5,
-  "note_count": 274,
+  "basis": "Add two centre phrases to each registered song by converting selected existing instrument taps. Preserve every input timestamp and all notes outside the selected phrases. Curves are gameplay choreography, not claims of sustained sound through score rests.",
+  "previous_asset": "D:\\NEW_MUSIC_GAME\\.verification\\special-phrases-20261016\\before\\Assets\\RhythmGame\\Songs\\MarinoImSorryMom\\Song.asset",
+  "previous_asset_sha256": "f8f35a7883682c0c06e0d32689506fbcb16d3763a76bf2e0c0825dc1c27fba9f",
+  "previous_report": "D:\\NEW_MUSIC_GAME\\.verification\\special-phrases-20261016\\before\\Tools\\score-analysis\\MarinoImSorryMom.json",
+  "note_count": 283,
+  "converted_node_count": 8,
+  "unchanged_node_count": 275,
+  "preserved_timestamp_count": 283,
   "hold_path_count": 0,
-  "special_path_count": 3,
-  "lane_counts": [
-    65,
-    60,
-    15,
-    68,
-    66
-  ],
   "flick_note_count": 5,
-  "first_note_seconds": 1.543,
-  "last_note_seconds": 103.793,
-  "hold_paths": [],
-  "special_paths": [
+  "chord_event_count": 11,
+  "special_path_count": 5,
+  "added_special_path_count": 2,
+  "arrangement_plan": "Tools\\chart-arrangements\\added-special-phrases.json",
+  "arrangement_sha256": "951572b4353655f090e3f3fbc9226e4fb9e579d44da0f9607217c5d9cf3c1bd7",
+  "authoring_tool": "Tools/author_added_special_phrases.py",
+  "added_special_paths": [
     {
-      "chainId": 1,
-      "start_seconds": 18.043,
-      "end_seconds": 19.543,
-      "measure": 10,
+      "chainId": 4,
+      "measure": 24,
       "part": "rhythm_guitar",
+      "intent": "Guitar answer sweeps left and returns through the cadence.",
+      "source_ids": [
+        "rhythm_guitar:m24:e174",
+        "rhythm_guitar:m24:e176",
+        "rhythm_guitar:m24:e177",
+        "rhythm_guitar:m24:e179",
+        "rhythm_guitar:m24:e181"
+      ],
       "points": [
         {
           "lane": 2,
-          "time": 18.043,
-          "chainId": 1,
+          "time": 46.043,
+          "chainId": 4,
           "special": 1,
           "offset": 0,
           "gesture": 0
         },
         {
           "lane": 2,
-          "time": 18.293,
-          "chainId": 1,
+          "time": 46.543,
+          "chainId": 4,
           "special": 1,
-          "offset": -0.1,
+          "offset": -0.12,
           "gesture": 0
         },
         {
           "lane": 2,
-          "time": 18.793,
-          "chainId": 1,
+          "time": 46.793,
+          "chainId": 4,
           "special": 1,
-          "offset": -0.27,
+          "offset": -0.26,
           "gesture": 0
         },
         {
           "lane": 2,
-          "time": 19.293,
-          "chainId": 1,
+          "time": 47.293,
+          "chainId": 4,
           "special": 1,
-          "offset": 0.03,
+          "offset": 0.02,
           "gesture": 0
         },
         {
           "lane": 2,
-          "time": 19.543,
-          "chainId": 1,
+          "time": 47.793,
+          "chainId": 4,
           "special": 1,
-          "offset": 0.24,
+          "offset": 0.2,
           "gesture": 0
         }
       ],
-      "source_ids": [
-        "rhythm_guitar:m10:e70",
-        "rhythm_guitar:m10:e71",
-        "rhythm_guitar:m10:e73",
-        "rhythm_guitar:m10:e75",
-        "rhythm_guitar:m10:e76"
-      ],
-      "basis": "guitar phrase turns outward before drums enter; individually authored contour on score attacks"
+      "entry_gap_seconds": 0.5,
+      "exit_gap_seconds": 0.25,
+      "minimum_point_gap_seconds": 0.25,
+      "maximum_offset_speed": 0.56
     },
     {
-      "chainId": 2,
-      "start_seconds": 52.543,
-      "end_seconds": 53.793,
-      "measure": 27,
+      "chainId": 5,
+      "measure": 31,
       "part": "rhythm_guitar",
+      "intent": "Short guitar response from the recently added gap inputs; one compact outward turn.",
+      "source_ids": [
+        "rhythm_guitar:m31:e234",
+        "rhythm_guitar:m31:e235",
+        "rhythm_guitar:m31:e236"
+      ],
       "points": [
         {
           "lane": 2,
-          "time": 52.543,
-          "chainId": 2,
+          "time": 61.043,
+          "chainId": 5,
           "special": 1,
           "offset": 0,
           "gesture": 0
         },
         {
           "lane": 2,
-          "time": 52.793,
-          "chainId": 2,
-          "special": 1,
-          "offset": 0.18,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 53.043,
-          "chainId": 2,
-          "special": 1,
-          "offset": 0.26,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 53.543,
-          "chainId": 2,
-          "special": 1,
-          "offset": -0.1,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 53.793,
-          "chainId": 2,
-          "special": 1,
-          "offset": -0.24,
-          "gesture": 0
-        }
-      ],
-      "source_ids": [
-        "rhythm_guitar:m27:e200",
-        "rhythm_guitar:m27:e201",
-        "rhythm_guitar:m27:e202",
-        "rhythm_guitar:m27:e204",
-        "rhythm_guitar:m27:e205"
-      ],
-      "basis": "guitar response crosses once into snare pickup; individually authored contour on score attacks"
-    },
-    {
-      "chainId": 3,
-      "start_seconds": 102.043,
-      "end_seconds": 103.793,
-      "measure": 52,
-      "part": "rhythm_guitar",
-      "points": [
-        {
-          "lane": 2,
-          "time": 102.043,
-          "chainId": 3,
-          "special": 1,
-          "offset": 0,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 102.293,
-          "chainId": 3,
+          "time": 61.293,
+          "chainId": 5,
           "special": 1,
           "offset": 0.2,
           "gesture": 0
         },
         {
           "lane": 2,
-          "time": 102.793,
-          "chainId": 3,
+          "time": 61.543,
+          "chainId": 5,
           "special": 1,
-          "offset": 0.28,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 103.293,
-          "chainId": 3,
-          "special": 1,
-          "offset": 0.12,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 103.793,
-          "chainId": 3,
-          "special": 1,
-          "offset": 0,
+          "offset": 0.06,
           "gesture": 0
         }
       ],
-      "source_ids": [
-        "rhythm_guitar:m52:e400",
-        "rhythm_guitar:m52:e401",
-        "rhythm_guitar:m52:e403",
-        "rhythm_guitar:m52:e405",
-        "rhythm_guitar:m52:e407"
-      ],
-      "basis": "last guitar strums settle inward; individually authored contour on score attacks"
+      "entry_gap_seconds": 0.25,
+      "exit_gap_seconds": 0.25,
+      "minimum_point_gap_seconds": 0.25,
+      "maximum_offset_speed": 0.8
     }
   ],
-  "chord_event_count": 11,
-  "two_thumb_arrangement": {
-    "required_hand_gap_seconds": 0.1801,
-    "required_same_lane_gap_seconds": 0.3001,
-    "minimum_side_hand_gap_seconds": 0.25,
-    "minimum_same_lane_gap_seconds": 0.5,
-    "centre_entry_exit_margin_seconds": 0.2001
-  },
-  "notes_sha256": "5c345809dbe011b6d81f73f6a6905b4656d364d13414c8020755bc6716cbdb51",
-  "verification": "Source/code static review only; no build, tests, Unity or device run.",
   "limitations": [
-    "Mixed-audio attacks do not isolate a particular instrument.",
-    "Short instrumental articulation is represented by taps; no ordinary sustain is claimed.",
-    "Centre movement is authored from source phrase boundaries, not notated pitch.",
-    "Public community guitar/drum rhythms plus selected bass/synth sections, not official stems.",
-    "No whole-song manual listening or device latency/playability test was run."
+    "Central motion expresses an instrument phrase, not continuous acoustic sustain.",
+    "Source evidence and timing limitations from the previous report still apply.",
+    "No build, tests, Unity, whole-song manual audition or device play."
   ],
-  "score_report": "Tools/score-analysis/MarinoImSorryMom.json"
+  "execution_scope": "Saved chart/source inspection and artifact authoring only."
 }

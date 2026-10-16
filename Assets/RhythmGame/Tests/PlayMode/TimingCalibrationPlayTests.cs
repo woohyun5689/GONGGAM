@@ -16,6 +16,8 @@ namespace Gonggam.Rhythm.Tests
         private RhythmGameController game;
         private bool hadOffset;
         private float savedOffset;
+        private bool hadAudioOffset;
+        private float savedAudioOffset;
 
         [UnitySetUp]
         public IEnumerator SetUp()
@@ -23,6 +25,9 @@ namespace Gonggam.Rhythm.Tests
             hadOffset = PlayerPrefs.HasKey(RhythmGameController.InputOffsetPreferenceKey);
             savedOffset = PlayerPrefs.GetFloat(RhythmGameController.InputOffsetPreferenceKey);
             PlayerPrefs.DeleteKey(RhythmGameController.InputOffsetPreferenceKey);
+            hadAudioOffset = PlayerPrefs.HasKey(RhythmGameController.AudioOffsetPreferenceKey);
+            savedAudioOffset = PlayerPrefs.GetFloat(RhythmGameController.AudioOffsetPreferenceKey);
+            PlayerPrefs.DeleteKey(RhythmGameController.AudioOffsetPreferenceKey);
             root = new GameObject("Timing calibration tests");
             game = root.AddComponent<RhythmGameController>();
             typeof(RhythmGameController).GetField("sceneTransitionSeconds", Private).SetValue(game, 0f);
@@ -35,6 +40,8 @@ namespace Gonggam.Rhythm.Tests
             Object.Destroy(root);
             if (hadOffset) PlayerPrefs.SetFloat(RhythmGameController.InputOffsetPreferenceKey, savedOffset);
             else PlayerPrefs.DeleteKey(RhythmGameController.InputOffsetPreferenceKey);
+            if (hadAudioOffset) PlayerPrefs.SetFloat(RhythmGameController.AudioOffsetPreferenceKey, savedAudioOffset);
+            else PlayerPrefs.DeleteKey(RhythmGameController.AudioOffsetPreferenceKey);
             PlayerPrefs.Save();
             yield return null;
         }
@@ -52,20 +59,128 @@ namespace Gonggam.Rhythm.Tests
         public IEnumerator SettingsSaveResetAndReloadOffset()
         {
             game.ShowSettings();
+            Assert.That(root.GetComponentInChildren<TimingCalibrationView>(), Is.Null,
+                "Settings should only contain a link to the separate calibration screen.");
+            var open = System.Array.Find(root.GetComponentsInChildren<Button>(), button => button.name == "Timing calibration");
+            Assert.That(open, Is.Not.Null);
+            open.onClick.Invoke();
             yield return null;
+            Assert.That(game.State, Is.EqualTo(PlayState.Calibration));
             var timing = root.GetComponentInChildren<TimingCalibrationView>();
             Assert.That(timing, Is.Not.Null);
-            timing.transform.Find("Offset slider").GetComponent<Slider>().value = 80;
+            timing.transform.Find("Controls viewport/Controls content/Offset slider").GetComponent<Slider>().value = 80;
             Assert.That(game.InputOffsetMs, Is.EqualTo(80));
             Assert.That(PlayerPrefs.GetFloat(RhythmGameController.InputOffsetPreferenceKey), Is.EqualTo(80));
             var second = new GameObject("Reload offset");
             try { Assert.That(second.AddComponent<RhythmGameController>().InputOffsetMs, Is.EqualTo(80)); }
             finally { Object.Destroy(second); }
-            timing.transform.Find("Offset reset").GetComponent<Button>().onClick.Invoke();
+            timing.transform.Find("Controls viewport/Controls content/Offset reset").GetComponent<Button>().onClick.Invoke();
             Assert.That(game.InputOffsetMs, Is.Zero);
+            game.CloseTimingCalibration();
+            Assert.That(game.State, Is.EqualTo(PlayState.Settings));
             game.CloseSettings();
             yield return null;
             Assert.That(game.State, Is.EqualTo(PlayState.Title));
+        }
+
+        [UnityTest]
+        public IEnumerator AudioTabSavesAndResetsOnlyAudioOffset()
+        {
+            game.SetInputOffsetMs(80);
+            game.ShowSettings();
+            game.ShowTimingCalibration();
+            yield return null;
+            var timing = root.GetComponentInChildren<TimingCalibrationView>();
+            timing.transform.Find("Controls viewport/Controls content/Audio offset tab").GetComponent<Button>().onClick.Invoke();
+            timing.transform.Find("Controls viewport/Controls content/Offset slider").GetComponent<Slider>().value = 200;
+            Assert.That(game.AudioOffsetMs, Is.EqualTo(200));
+            Assert.That(game.InputOffsetMs, Is.EqualTo(80));
+            Assert.That(timing.Previewing, Is.True);
+            Assert.That(timing.transform.Find("Controls viewport/Controls content/Calibration start").GetComponent<Button>().interactable, Is.False);
+            timing.StartCalibration();
+            Assert.That(timing.Running, Is.False, "Audio adjustment must not overwrite input calibration through auto measurement.");
+            var second = new GameObject("Reload both offsets");
+            try
+            {
+                var reloaded = second.AddComponent<RhythmGameController>();
+                Assert.That(reloaded.AudioOffsetMs, Is.EqualTo(200));
+                Assert.That(reloaded.InputOffsetMs, Is.EqualTo(80));
+            }
+            finally { Object.Destroy(second); }
+            timing.transform.Find("Controls viewport/Controls content/Offset reset").GetComponent<Button>().onClick.Invoke();
+            Assert.That(game.AudioOffsetMs, Is.Zero);
+            Assert.That(game.InputOffsetMs, Is.EqualTo(80));
+            timing.transform.Find("Controls viewport/Controls content/Input offset tab").GetComponent<Button>().onClick.Invoke();
+            Assert.That(timing.transform.Find("Controls viewport/Controls content/Offset slider").GetComponent<Slider>().value, Is.EqualTo(80));
+            Assert.That(timing.transform.Find("Controls viewport/Controls content/Calibration start").GetComponent<Button>().interactable, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator AudioOffsetMovesMusicWithoutMovingChartClockAndProtectsDelayedTail()
+        {
+            var started = typeof(RhythmGameController).GetMethod("MusicHasStarted", Private);
+            var musicStart = typeof(RhythmGameController).GetProperty("MusicStartDsp", Private);
+            var musicEnd = typeof(RhythmGameController).GetProperty("MusicEndTime", Private);
+            foreach (float offset in new[] { 300f, -300f })
+            {
+                game.ReturnToSelection();
+                game.SetAudioOffsetMs(offset);
+                game.SetInputOffsetMs(80);
+                UseChart(new ChartNote(0, 2));
+                // Exercise the song scheduler directly, independent of the first-play tutorial preference.
+                typeof(RhythmGameController).GetMethod("BeginPlayback", Private).Invoke(game, null);
+                yield return null;
+                double chartStart = (double)typeof(RhythmGameController).GetField("startDsp", Private).GetValue(game);
+                Assert.That((double)musicStart.GetValue(game), Is.EqualTo(chartStart - offset / 1000.0).Within(.00001));
+                Assert.That((bool)started.Invoke(game, new object[] { -.1 }), Is.EqualTo(offset > 0),
+                    "During countdown, positive audio offset can already be playing.");
+                Assert.That((bool)started.Invoke(game, new object[] { .1 }), Is.EqualTo(offset > 0),
+                    "After chart time zero, negative audio offset can still be waiting to start.");
+                SetTime(2.08);
+                Assert.That(game.JudgementTime, Is.EqualTo(2).Within(.05), "Audio offset must not move the judgement clock.");
+                var music = (AudioSource)typeof(RhythmGameController).GetField("source", Private).GetValue(game);
+                Assert.That((double)musicEnd.GetValue(game), Is.GreaterThanOrEqualTo(music.clip.length - offset / 1000.0));
+                game.SetAudioOffsetMs(0);
+                Assert.That(game.AudioOffsetMs, Is.EqualTo(offset));
+                game.PauseSong();
+                game.SetAudioOffsetMs(0);
+                Assert.That(game.AudioOffsetMs, Is.EqualTo(offset), "Pause must preserve the scheduled offset too.");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FallingNotesUseSavedOffsetInPreviewAndRawBeatsWhileMeasuring()
+        {
+            game.ShowSettings();
+            game.ShowTimingCalibration();
+            yield return null;
+            var timing = root.GetComponentInChildren<TimingCalibrationView>();
+            Assert.That(timing.Previewing, Is.True, "Opening calibration should start the metronome preview.");
+            var render = typeof(TimingCalibrationView).GetMethod("RenderBeat", Private);
+            var firstNote = (RectTransform)timing.transform.Find("Metronome artwork/Falling note lane/Beat note 0");
+            double origin = (double)typeof(TimingCalibrationView).GetField("previewStart", Private).GetValue(timing);
+            foreach (float offset in new[] { 120f, -100f })
+            {
+                timing.transform.Find("Controls viewport/Controls content/Offset slider").GetComponent<Slider>().value = offset;
+                Assert.That(timing.Previewing, Is.True, "Manual adjustment must keep the metronome running.");
+                Assert.That((double)typeof(TimingCalibrationView).GetField("previewStart", Private).GetValue(timing), Is.EqualTo(origin));
+                render.Invoke(timing, new object[] { origin + offset / 1000.0 - .6 });
+                float before = firstNote.anchoredPosition.y;
+                render.Invoke(timing, new object[] { origin + offset / 1000.0 });
+                Assert.That(firstNote.gameObject.activeSelf, Is.True);
+                Assert.That(firstNote.anchoredPosition.y, Is.LessThan(before), "Notes must fall toward the judgement line.");
+                Assert.That(156 - firstNote.anchoredPosition.y + firstNote.rect.height * .5f, Is.EqualTo(600).Within(.01));
+            }
+            timing.StartCalibration();
+            var measurement = (TimingCalibration)typeof(TimingCalibrationView).GetField("measurement", Private).GetValue(timing);
+            render.Invoke(timing, new object[] { measurement.StartDsp });
+            Assert.That(156 - firstNote.anchoredPosition.y + firstNote.rect.height * .5f, Is.EqualTo(600).Within(.01),
+                "Raw measurement must not incorporate the previously saved offset.");
+            timing.StartPreview();
+            timing.SendMessage("OnApplicationFocus", false);
+            Assert.That(timing.Previewing, Is.False);
+            Assert.That(timing.GetComponent<AudioSource>().isPlaying, Is.False);
+            Assert.That(firstNote.gameObject.activeSelf, Is.False);
         }
 
         [UnityTest]
@@ -105,6 +220,7 @@ namespace Gonggam.Rhythm.Tests
         public IEnumerator CalibrationUsesPointerDownAndCancelsAudioOnFocusLossAndExit()
         {
             game.ShowSettings();
+            game.ShowTimingCalibration();
             yield return null;
             var timing = root.GetComponentInChildren<TimingCalibrationView>();
             timing.StartCalibration();
@@ -119,6 +235,7 @@ namespace Gonggam.Rhythm.Tests
             Assert.That(timing.GetComponent<AudioSource>().isPlaying, Is.False);
             Assert.That(game.InputOffsetMs, Is.Zero, "Canceled measurements must never be saved.");
             timing.StartCalibration();
+            game.CloseTimingCalibration();
             game.CloseSettings();
             Assert.That(timing.Running, Is.False);
             yield return null;
@@ -128,7 +245,9 @@ namespace Gonggam.Rhythm.Tests
         public IEnumerator RecommendationRequiresApplyAndReplacesThePreviousOffset()
         {
             game.SetInputOffsetMs(-40);
+            game.SetAudioOffsetMs(200);
             game.ShowSettings();
+            game.ShowTimingCalibration();
             yield return null;
             var timing = root.GetComponentInChildren<TimingCalibrationView>();
             timing.StartCalibration();
@@ -137,10 +256,11 @@ namespace Gonggam.Rhythm.Tests
             typeof(TimingCalibrationView).GetField("measurement", Private).SetValue(timing, measurement);
             timing.SendMessage("Update");
             Assert.That(game.InputOffsetMs, Is.EqualTo(-40), "Measuring must not silently change calibration.");
-            var apply = timing.transform.Find("Calibration apply").GetComponent<Button>();
+            var apply = timing.transform.Find("Controls viewport/Controls content/Calibration apply").GetComponent<Button>();
             Assert.That(apply.interactable, Is.True);
             apply.onClick.Invoke();
             Assert.That(game.InputOffsetMs, Is.EqualTo(80), "Use the absolute measured offset; do not add the previous one.");
+            Assert.That(game.AudioOffsetMs, Is.EqualTo(200), "Residual input calibration must not reapply or overwrite the device offset.");
         }
 
         [UnityTest]
@@ -148,6 +268,7 @@ namespace Gonggam.Rhythm.Tests
         {
             game.SetInputOffsetMs(-40);
             game.ShowSettings();
+            game.ShowTimingCalibration();
             yield return null;
             var timing = root.GetComponentInChildren<TimingCalibrationView>();
             timing.StartCalibration();
@@ -155,12 +276,12 @@ namespace Gonggam.Rhythm.Tests
             for (int i = 0; i < 8; i++) measurement.Tap(measurement.StartDsp + (i + 4) * TimingCalibration.BeatSeconds + .08);
             typeof(TimingCalibrationView).GetField("measurement", Private).SetValue(timing, measurement);
             timing.SendMessage("Update");
-            var apply = timing.transform.Find("Calibration apply").GetComponent<Button>();
+            var apply = timing.transform.Find("Controls viewport/Controls content/Calibration apply").GetComponent<Button>();
             Assert.That(apply.interactable, Is.True);
             timing.SendMessage("OnApplicationFocus", false);
             Assert.That(apply.interactable, Is.False);
-            Assert.That(timing.transform.Find("Calibration status").GetComponent<Text>().text, Does.Contain("초기화"));
-            Assert.That(timing.transform.Find("Calibration start").GetComponent<Button>().interactable, Is.True);
+            Assert.That(timing.transform.Find("Controls viewport/Controls content/Calibration status").GetComponent<Text>().text, Does.Contain("초기화"));
+            Assert.That(timing.transform.Find("Controls viewport/Controls content/Calibration start").GetComponent<Button>().interactable, Is.True);
             Assert.That(game.InputOffsetMs, Is.EqualTo(-40), "Discarding a recommendation must preserve the saved offset.");
         }
 
@@ -168,6 +289,7 @@ namespace Gonggam.Rhythm.Tests
         public IEnumerator CaptureTimingSettings()
         {
             game.ShowSettings();
+            game.ShowTimingCalibration();
             yield return null;
             Canvas.ForceUpdateCanvases();
             string directory = System.Environment.GetEnvironmentVariable("GONGGAM_TIMING_CAPTURE");

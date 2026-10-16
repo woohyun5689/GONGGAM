@@ -9,7 +9,7 @@ namespace Gonggam.Rhythm
     {
         public const float ExitDuration = 0.62f;
         private RhythmGameController game;
-        private RectTransform referenceSafeArea, safeArea, artRect;
+        private RectTransform referenceSafeArea, safeArea, composition, artRect;
         private RawImage surround;
         private Image fade;
         private Text startPrompt;
@@ -55,7 +55,8 @@ namespace Gonggam.Rhythm
             else surround.color = new Color(.2f, .14f, .1f, 1);
             safeArea = Stretch("Safe Area", transform);
             safeArea.gameObject.AddComponent<RectMask2D>();
-            artRect = Stretch("Artwork", safeArea);
+            composition = Stretch("Composition", safeArea);
+            artRect = Stretch("Artwork", composition);
             artRect.anchorMin = artRect.anchorMax = new Vector2(.5f, .5f);
             artRect.sizeDelta = new Vector2(1672, 941);
             var art = artRect.gameObject.AddComponent<RawImage>();
@@ -70,7 +71,7 @@ namespace Gonggam.Rhythm
             else art.texture = cleanArtwork;
             effects = Stretch("Stage lighting and dust", artRect).gameObject.AddComponent<TitleStageEffectsGraphic>();
             effects.raycastTarget = false;
-            var promptRect = Stretch("Start prompt", safeArea);
+            var promptRect = Stretch("Start prompt", composition);
             ResponsiveUi.Pin(promptRect, new Rect(534, 805, 600, 90), ResponsiveUi.BottomCenter);
             startPrompt = promptRect.gameObject.AddComponent<Text>();
             startPrompt.font = font;
@@ -162,7 +163,8 @@ namespace Gonggam.Rhythm
         {
             if (artRect == null) return;
             ResponsiveUi.MirrorSafeArea(safeArea, referenceSafeArea);
-            Vector2 available = safeArea.rect.size;
+            ResponsiveUi.FitLandscapeComposition(composition);
+            Vector2 available = composition.rect.size;
             float scale = Mathf.Max(available.x / 1672, available.y / 941);
             if (scale <= 0) return;
             artRect.localScale = Vector3.one * scale;
@@ -172,7 +174,7 @@ namespace Gonggam.Rhythm
             bool promptCropped = bottom > .075f;
             if (promptCropped) bottom = Mathf.Min(Mathf.Max(.13f, bottom), 1 - visibleHeight);
             artRect.anchoredPosition = new Vector2(0, (.5f - bottom - visibleHeight * .5f) * 941 * scale);
-            // The prompt stays at the safe bottom edge independently of the illustration's cover crop.
+            // Keep the prompt at the composition's bottom edge, including on unfolded displays.
         }
 
         private void Render()

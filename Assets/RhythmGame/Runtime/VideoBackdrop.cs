@@ -25,10 +25,29 @@ namespace Gonggam.Rhythm
         private bool allowFrames;
         private bool needsSeek;
         private bool seeking;
+        private bool videoEnabled = true;
+        private float brightness = 1;
+        private Color VideoTint => new Color(brightness, brightness, brightness, 1);
 
         public VideoClip Clip => backgroundVideo;
         public bool IsPrepared => player != null && player.isPrepared;
-        public bool ReadyToStart => backgroundVideo == null || failed || IsPrepared;
+        public bool ReadyToStart => !videoEnabled || backgroundVideo == null || failed || IsPrepared;
+
+        public void SetPresentation(bool enabled, float value)
+        {
+            brightness = float.IsNaN(value) || float.IsInfinity(value) ? 1 : Mathf.Clamp01(value);
+            if (videoEnabled != enabled)
+            {
+                videoEnabled = enabled;
+                if (!enabled)
+                {
+                    StopAndClear();
+                    ReleaseTexture();
+                }
+                else EnsurePrepared();
+            }
+            if (image != null && image.texture != null) image.color = VideoTint;
+        }
 
         /// <summary>Creates a full-size first sibling behind all other UI children.</summary>
         public void Initialize(Transform parent)
@@ -88,6 +107,7 @@ namespace Gonggam.Rhythm
             if (double.IsNaN(songTime) || double.IsInfinity(songTime)) return;
             requestedTime = songTime;
             wantsPlayback = playing;
+            if (!videoEnabled) return;
             EnsurePrepared();
             UpdateLetterbox();
             if (!IsPrepared) return;
@@ -105,7 +125,7 @@ namespace Gonggam.Rhythm
         public bool PrepareAt(double songTime)
         {
             Synchronize(songTime, false);
-            return backgroundVideo == null || failed || (IsPrepared && !needsSeek && !seeking);
+            return !videoEnabled || backgroundVideo == null || failed || (IsPrepared && !needsSeek && !seeking);
         }
 
         public void Pause()
@@ -133,7 +153,7 @@ namespace Gonggam.Rhythm
 
         private void EnsurePrepared()
         {
-            if (image == null || backgroundVideo == null || failed || !isActiveAndEnabled) return;
+            if (!videoEnabled || image == null || backgroundVideo == null || failed || !isActiveAndEnabled) return;
             if (player == null)
             {
                 var playerObject = new GameObject("Silent Background Video Player");
@@ -166,7 +186,7 @@ namespace Gonggam.Rhythm
         private void OnPrepared(VideoPlayer preparedPlayer)
         {
             preparing = false;
-            if (this == null || image == null || preparedPlayer != player) return;
+            if (this == null || !videoEnabled || image == null || preparedPlayer != player) return;
             ReleaseTexture();
             // Limit background memory use while retaining the source aspect ratio.
             double scale = Math.Min(1.0, 1920.0 / Math.Max(1u, Math.Max(player.width, player.height)));
@@ -187,7 +207,7 @@ namespace Gonggam.Rhythm
 
         private void ApplyClock()
         {
-            if (!IsPrepared || requestedTime < 0 || !isActiveAndEnabled) return;
+            if (!videoEnabled || !IsPrepared || requestedTime < 0 || !isActiveAndEnabled) return;
             double time = Math.Max(0, requestedTime);
             if (player.length > 0)
                 time = loop ? time % player.length : Math.Min(time, Math.Max(0, player.length - 0.001));
@@ -209,7 +229,7 @@ namespace Gonggam.Rhythm
                 allowFrames = true;
                 // Bind the initialized target at playback start, including an already prepared frame.
                 image.texture = texture;
-                image.color = Color.white;
+                image.color = VideoTint;
                 if (!player.isPlaying) player.Play();
             }
             else if (player.isPlaying) player.Pause();
@@ -222,10 +242,10 @@ namespace Gonggam.Rhythm
 
         private void OnFrameReady(VideoPlayer source, long frame)
         {
-            if (image == null || texture == null || !allowFrames || requestedTime < 0 || !isActiveAndEnabled) return;
+            if (!videoEnabled || image == null || texture == null || !allowFrames || requestedTime < 0 || !isActiveAndEnabled) return;
             hasFrame = true;
             image.texture = texture;
-            image.color = Color.white;
+            image.color = VideoTint;
         }
 
         private void ShowBlack()
@@ -263,7 +283,7 @@ namespace Gonggam.Rhythm
             }
             rect.offsetMin = rect.offsetMax = Vector2.zero;
             image.uvRect = new Rect(0, 0, 1, 1);
-            if (hasFrame) image.color = Color.white;
+            if (hasFrame) image.color = VideoTint;
         }
 
         private void OnError(VideoPlayer source, string message)
