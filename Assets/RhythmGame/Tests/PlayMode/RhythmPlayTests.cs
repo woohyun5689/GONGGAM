@@ -127,6 +127,37 @@ namespace Gonggam.Rhythm.Tests
             Assert.That(root.GetComponent<AudioSource>().isPlaying, Is.False);
         }
 
+        [UnityTest]
+        public IEnumerator LoadingAndItsDeadlineWaitUntilFocusAndPauseBothClear()
+        {
+            SetTransitionDuration(.25f);
+            game.StartSong();
+            Assert.That(game.State, Is.EqualTo(PlayState.Loading));
+            game.SendMessage("OnApplicationFocus", false);
+            game.SendMessage("OnApplicationPause", true);
+            var clock = typeof(RhythmGameController).GetProperty("ForegroundTime", BindingFlags.Instance | BindingFlags.NonPublic);
+            double suspendedClock = (double)clock.GetValue(game);
+            yield return new WaitForSecondsRealtime(.35f);
+            Assert.That(game.State, Is.EqualTo(PlayState.Loading));
+            Assert.That(game.IsTransitioning, Is.True);
+            Assert.That(root.GetComponent<AudioSource>().isPlaying, Is.False);
+            Assert.That((double)clock.GetValue(game), Is.EqualTo(suspendedClock).Within(.01),
+                "Background time must not consume the transition minimum or video timeout.");
+
+            game.SendMessage("OnApplicationFocus", true);
+            yield return new WaitForSecondsRealtime(.15f);
+            Assert.That(game.State, Is.EqualTo(PlayState.Loading), "Focus alone does not clear an outstanding application pause.");
+            Assert.That(game.IsTransitioning, Is.True);
+            Assert.That((double)clock.GetValue(game), Is.EqualTo(suspendedClock).Within(.01));
+
+            game.SendMessage("OnApplicationPause", false);
+            Assert.That((double)clock.GetValue(game), Is.EqualTo(suspendedClock).Within(.05),
+                "Resuming must exclude the entire suspended interval instead of jumping the deadline forward.");
+            yield return WaitForTransition();
+            Assert.That(game.State, Is.EqualTo(PlayState.Playing));
+            Assert.That(game.SongTime, Is.InRange(-3.1, -2.6), "The countdown begins after foreground loading finishes.");
+        }
+
         private Vector2 CenterCharacterReferencePoint(float x, float y)
         {
             Canvas.ForceUpdateCanvases();
@@ -243,7 +274,7 @@ namespace Gonggam.Rhythm.Tests
             var music = root.GetComponent<AudioSource>();
             var musicClip = music.clip;
             var hits = root.transform.Find("Note hit sounds").GetComponent<AudioSource>();
-            double[] offsets = { 0, 0.065, 0.12 };
+            double[] offsets = { 0, 0.10, 0.18 };
             Judgement[] expected = { Judgement.Perfect, Judgement.Great, Judgement.Good };
             for (int i = 0; i < offsets.Length; i++)
             {
@@ -255,66 +286,52 @@ namespace Gonggam.Rhythm.Tests
                 Assert.That(hits.isPlaying, Is.True, expected[i] + " should play a hit sound.");
                 Assert.That(music.clip, Is.SameAs(musicClip));
                 Assert.That(game.SongTime, Is.EqualTo(before).Within(0.02), "Hit sounds must not reset the song clock.");
-                // Allow the short drum impact and queued output buffers to drain.
-                yield return new WaitForSecondsRealtime(0.35f);
+                // Allow the cue and queued output buffers to drain.
+                yield return new WaitForSecondsRealtime(Resources.Load<AudioClip>("Rhythm/PromptBeat/note-hit-blue").length + 0.15f);
                 Assert.That(hits.isPlaying, Is.False, "Hit sounds must finish without looping.");
             }
         }
 
         [UnityTest]
-        public IEnumerator SideLanesUseDifferentSamplesSpecialPatternsStaySeparateAndChordsOverlap()
+        public IEnumerator LanesUseTheirPaletteSpecialPatternsStaySeparateAndChordsOverlap()
         {
             root.AddComponent<AudioListener>();
             UseChart(new ChartNote(0, 2), new ChartNote(1, 2), new ChartNote(2, 2),
                 new ChartNote(3, 2), new ChartNote(4, 2));
             var player = (HitSoundPlayer)typeof(RhythmGameController)
                 .GetField("hitSounds", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(game);
-            var laneHits = (AudioClip[])typeof(HitSoundPlayer)
-                .GetField("laneHits", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(player);
-            var originals = (AudioClip[])laneHits.Clone();
-            int[] sideLanes = { 0, 1, 3, 4 };
-            string[] paths = { "Lane1Kick", "Lane2Snare", null, "Lane4HiHat", "NormalHitClap" };
-            float[] lengths = { 0.16f, 0.16f, 0, 0.09f, 0.12f };
-            Assert.That(laneHits[2], Is.Null, "The centre must not receive a side-lane sample.");
-            foreach (int lane in sideLanes)
+            var palette = typeof(HitSoundPlayer).GetField("sounds", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(player);
+            string[] fields = { "Blue", "Blue", "Original", "Red", "Red" };
+            string[] cues = { "blue", "blue", "original", "red", "red" };
+            var tapFields = new FieldInfo[5];
+            var originals = new AudioClip[5];
+            for (int lane = 0; lane < 5; lane++)
             {
-                Assert.That(laneHits[lane], Is.Not.Null);
-                Assert.That(laneHits[lane], Is.SameAs(Resources.Load<AudioClip>("Rhythm/" + paths[lane])));
-                Assert.That(laneHits[lane].length, Is.EqualTo(lengths[lane]).Within(0.001f));
-                Assert.That(laneHits[lane].loadState, Is.EqualTo(AudioDataLoadState.Loaded));
-                Assert.That(laneHits[lane].loadType, Is.EqualTo(AudioClipLoadType.DecompressOnLoad));
-                foreach (int other in sideLanes)
-                    if (other != lane) Assert.That(laneHits[lane], Is.Not.SameAs(laneHits[other]));
+                tapFields[lane] = palette.GetType().GetField(fields[lane], BindingFlags.Instance | BindingFlags.NonPublic);
+                originals[lane] = (AudioClip)tapFields[lane].GetValue(palette);
+                Assert.That(originals[lane], Is.SameAs(Resources.Load<AudioClip>("Rhythm/PromptBeat/note-hit-" + cues[lane])));
+                Assert.That(originals[lane].loadState, Is.EqualTo(AudioDataLoadState.Loaded));
+                Assert.That(originals[lane].loadType, Is.EqualTo(AudioClipLoadType.DecompressOnLoad));
             }
             var hits = root.transform.Find("Note hit sounds").GetComponent<AudioSource>();
-            // Only the expected lane gets a long clip; PlayOneShot leaves source.clip unset.
-            var probe = AudioClip.Create("Lane sample routing probe", 44100, 1, 44100, false);
+            // PlayOneShot leaves source.clip unset. A long probe distinguishes the
+            // selected palette route and proves later one-shots do not replace it.
+            var probe = AudioClip.Create("Palette routing probe", 44100 * 2, 1, 44100, false);
             try
             {
-                foreach (int lane in sideLanes)
+                for (int lane = 0; lane < RhythmSession.LaneCount; lane++)
                 {
-                    laneHits[lane] = probe;
                     game.StartSong();
                     SetSongTime(2);
+                    tapFields[lane].SetValue(palette, probe);
                     game.PressLane(lane);
+                    tapFields[lane].SetValue(palette, originals[lane]);
                     Assert.That(game.Session.Combo, Is.EqualTo(1));
                     yield return new WaitForSecondsRealtime(0.4f);
-                    Assert.That(hits.isPlaying, Is.True, "Wrong sample selected for side lane " + lane);
+                    Assert.That(hits.isPlaying, Is.True, "The lane must use its selected palette: " + lane);
                     game.PauseSong();
                     Assert.That(hits.isPlaying, Is.False);
-                    laneHits[lane] = originals[lane];
                 }
-
-                // Even a non-special note in the centre must not use a side-lane sample.
-                foreach (int lane in sideLanes) laneHits[lane] = probe;
-                game.StartSong();
-                SetSongTime(2);
-                game.PressLane(2);
-                Assert.That(game.Session.Combo, Is.EqualTo(1));
-                Assert.That(hits.isPlaying, Is.True);
-                yield return new WaitForSecondsRealtime(0.4f);
-                Assert.That(hits.isPlaying, Is.False, "The centre lane must keep its short generated sound regardless of note type.");
-                foreach (int lane in sideLanes) laneHits[lane] = originals[lane];
 
                 UseChart(new ChartNote(2, 2, 1, true), new ChartNote(2, 2.6f, 1, true));
                 game.StartSong();
@@ -333,28 +350,32 @@ namespace Gonggam.Rhythm.Tests
                 UseChart(new ChartNote(0, 2), new ChartNote(1, 2), new ChartNote(0, 2.1f));
                 game.StartSong();
                 SetSongTime(2);
-                laneHits[0] = probe;
+                tapFields[0].SetValue(palette, probe);
                 game.PressLane(0);
-                laneHits[0] = originals[0];
+                tapFields[0].SetValue(palette, originals[0]);
                 game.PressLane(1);
                 SetSongTime(2.1);
                 game.PressLane(0);
                 Assert.That(game.Session.Combo, Is.EqualTo(3));
-                yield return new WaitForSecondsRealtime(0.4f);
+                yield return new WaitForSecondsRealtime(originals[0].length + 0.15f);
                 Assert.That(hits.isPlaying, Is.True, "Chords and repeated hits must not cut off earlier voices.");
             }
             finally
             {
-                foreach (int lane in sideLanes) laneHits[lane] = originals[lane];
+                for (int lane = 0; lane < 5; lane++) tapFields[lane].SetValue(palette, originals[lane]);
                 hits.Stop();
                 Object.Destroy(probe);
             }
         }
 
         [UnityTest]
-        public IEnumerator ImportedLaneSamplesSurviveAnotherPlayersDisposal()
+        public IEnumerator ImportedPaletteAndSupportLoopsSurviveAnotherPlayersDisposal()
         {
-            string[] paths = { "Lane1Kick", "Lane2Snare", "Lane4HiHat", "NormalHitClap" };
+            string[] paths = { "PromptBeat/note-hit-original", "PromptBeat/note-hit-blue", "PromptBeat/note-hit-red",
+                "PromptBeat/long-note-original", "PromptBeat/long-note-blue-step-1", "PromptBeat/long-note-blue-step-2",
+                "PromptBeat/long-note-blue-step-3", "PromptBeat/long-note-blue-step-4", "PromptBeat/long-note-red-step-1",
+                "PromptBeat/long-note-red-step-2", "PromptBeat/long-note-red-step-3", "PromptBeat/long-note-red-step-4",
+                "Minimal/processing", "Minimal/streaming" };
             var clips = new AudioClip[paths.Length];
             for (int i = 0; i < paths.Length; i++)
             {
@@ -372,24 +393,34 @@ namespace Gonggam.Rhythm.Tests
         }
 
         [UnityTest]
-        public IEnumerator HoldCheckpointsAndReleaseStaySilentButAnIndependentTapStillSounds()
+        public IEnumerator HoldCheckpointsPlayScratchStepsAndSuccessfulTailEndsTheSustain()
         {
             root.AddComponent<AudioListener>();
             UseChart(new ChartNote(2, 2, 1), new ChartNote(2, 2.6f, 1),
                 new ChartNote(2, 3.13f, 1), new ChartNote(4, 3.13f));
             game.StartSong();
             var hits = root.transform.Find("Note hit sounds").GetComponent<AudioSource>();
+            var player = (HitSoundPlayer)typeof(RhythmGameController)
+                .GetField("hitSounds", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(game);
             SetSongTime(2);
             game.Session.Press(7, 2, 2);
             Assert.That(hits.isPlaying, Is.True, "The hold head is a real attack.");
+            player.UpdateSpecial(game.Session, 2, game.HitSoundVolume, .05f);
+            var sustain = root.transform.Find("Hold sustain 1").GetComponent<AudioSource>();
+            Assert.That(sustain.isPlaying, Is.True);
+            Assert.That(sustain.clip, Is.SameAs(Resources.Load<AudioClip>("Rhythm/Minimal/processing")));
             hits.Stop();
             game.Session.Move(7, 2, 2.6f);
             Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(2));
-            Assert.That(hits.isPlaying, Is.False, "Holding must not retrigger the drum.");
+            Assert.That(hits.isPlaying, Is.True, "A successful intermediate checkpoint plays a scratch step.");
+            Assert.That(sustain.isPlaying, Is.True);
+            hits.Stop();
             SetSongTime(3.13f);
             game.Session.Move(7, 2, 3.13f);
             Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(3));
-            Assert.That(hits.isPlaying, Is.False, "An audio release must not sound like another attack.");
+            Assert.That(sustain.isPlaying, Is.False, "The successful tail ends its sustain immediately.");
+            Assert.That(hits.isPlaying, Is.True, "A successful tail plays scratch step 4.");
+            hits.Stop();
             game.PressLane(4);
             Assert.That(hits.isPlaying, Is.True, "A separate tap at the release still plays normally.");
             Assert.That(game.Session.Score, Is.EqualTo(1000000));
@@ -405,12 +436,12 @@ namespace Gonggam.Rhythm.Tests
             Assert.That(hits.isPlaying, Is.False);
             game.StartSong();
             game.PressLane(0); // Countdown.
-            SetSongTime(1.8);
+            SetSongTime(2 - RhythmSession.GoodWindow - .05);
             game.PressLane(0); // Too early.
             SetSongTime(2);
             game.PressLane(4); // Empty lane.
             Assert.That(hits.isPlaying, Is.False);
-            SetSongTime(2.2);
+            SetSongTime(2 + RhythmSession.GoodWindow + .05);
             game.PressLane(0); // Expired note.
             Assert.That(game.Session.Count(Judgement.Miss), Is.EqualTo(1));
             Assert.That(hits.isPlaying, Is.False);
@@ -984,7 +1015,7 @@ namespace Gonggam.Rhythm.Tests
             Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(1));
             SetSongTime(2.1);
             game.MovePointer(7, ReferenceScreenPoint(new Vector2(834, 600)));
-            SetSongTime(2.25);
+            SetSongTime(2.1 + RhythmSession.HoldDriftGrace + .01);
             game.MovePointer(7, ReferenceScreenPoint(new Vector2(834, 600)));
             Assert.That(game.Session.Count(Judgement.Miss), Is.EqualTo(1));
         }
@@ -1021,7 +1052,7 @@ namespace Gonggam.Rhythm.Tests
         public IEnumerator EmptyPressesAndMissesDoNotBurstAndTransitionsClearEffects()
         {
             var bursts = root.GetComponentInChildren<NoteHitBurstGraphic>();
-            foreach (double offset in new[] { 0.0, 0.065, 0.12 })
+            foreach (double offset in new[] { 0.0, 0.10, 0.18 })
             {
                 game.StartSong();
                 SetSongTime(1.8);
@@ -1540,7 +1571,7 @@ namespace Gonggam.Rhythm.Tests
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));
                 yield return null;
                 Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(1));
-                SetSongTime(2.82);
+                SetSongTime(2.5 + RhythmSession.SpecialRecoveryWindow + .02);
                 yield return null;
                 Assert.That(game.Session.Count(Judgement.Miss), Is.EqualTo(1), "The missed turn must not end the next segment.");
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.RightArrow));
@@ -1550,6 +1581,52 @@ namespace Gonggam.Rhythm.Tests
                 Assert.That(game.CenterKeyboardPosition, Is.EqualTo(2));
             }
             finally { InputSystem.RemoveDevice(keyboard); }
+        }
+
+        [UnityTest]
+        public IEnumerator LateTapHoldAndFlickHeadsStayVisibleUntilHitOrMiss()
+        {
+            var view = (ReferencePlayfieldView)typeof(RhythmGameController)
+                .GetField("view", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(game);
+            foreach (float approach in new[] { .5f, 1.8f, 4f })
+            {
+                UseChart(new ChartNote(0, 2), new ChartNote(1, 2, 1),
+                    new ChartNote(3, 2, gesture: NoteGesture.FlickLeft), new ChartNote(4, 2),
+                    new ChartNote(1, 3, 1));
+                game.StartSong();
+                yield return null;
+                var heads = new RhythmNoteGraphic[4];
+                for (int i = 0; i < heads.Length; i++)
+                    heads[i] = view.Content.Find("Notes/Note " + i).GetComponent<RhythmNoteGraphic>();
+                foreach (double error in new[] { .08, RhythmSession.GreatWindow, RhythmSession.GoodWindow })
+                {
+                    double time = 2 + error;
+                    game.Session.Advance(time);
+                    view.RenderNotes(game.Session, time, approach);
+                    foreach (var head in heads)
+                    {
+                        Assert.That(head.gameObject.activeSelf, Is.True,
+                            "An unresolved head must remain visible through the inclusive late window.");
+                        Vector2 center = PerspectiveLaneGeometry.NormalizedToReference(
+                            (head.rectTransform.anchorMin + head.rectTransform.anchorMax) * .5f);
+                        Assert.That(center.y, Is.EqualTo(PerspectiveLaneGeometry.JudgementY).Within(.01));
+                        Assert.That(center.x, Is.EqualTo(PerspectiveLaneGeometry.CenterX(head.Lane,
+                            PerspectiveLaneGeometry.JudgementY)).Within(.01));
+                    }
+                }
+                double deadline = 2 + RhythmSession.GoodWindow;
+                Assert.That(game.Session.Press(7, 0, deadline).Judgement, Is.EqualTo(Judgement.Good));
+                Assert.That(game.Session.Press(8, 1, deadline).Judgement, Is.EqualTo(Judgement.Good));
+                game.Session.Press(9, 3, deadline);
+                Assert.That(game.Session.Flick(9, -1, deadline).Judgement, Is.EqualTo(Judgement.Good));
+                view.RenderNotes(game.Session, deadline, approach);
+                for (int i = 0; i < 3; i++) Assert.That(heads[i].gameObject.activeSelf, Is.False);
+                Assert.That(heads[3].gameObject.activeSelf, Is.True);
+                game.Session.Advance(deadline + .01);
+                view.RenderNotes(game.Session, deadline + .01, approach);
+                Assert.That(heads[3].gameObject.activeSelf, Is.False, "An expired note must disappear after Miss.");
+                Assert.That(game.Session.Count(Judgement.Miss), Is.EqualTo(1));
+            }
         }
 
         [UnityTest]

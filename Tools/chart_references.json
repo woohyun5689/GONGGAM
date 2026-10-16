@@ -1,48 +1,185 @@
 {
-  "checked_date": "2026-10-13",
-  "scope": "Publicly visible score previews and chord information. No purchased full score, MIDI import or isolated stems.",
-  "MarinoImSorryMom": [
+  "checked_date": "2026-10-15",
+  "current_revision": 12,
+  "scope": "Source research and chart history for MarinoImSorryMom and TakPppp. Both songs remain registered in the game. TakPppp is excluded only from the current chart-authoring work; its existing v11 chart is retained. Removing it from the game was an incorrect interpretation, corrected on 2026-10-15. Community arrangements, not official full instrumental master scores. No isolated stems or full-song manual listening.",
+  "registered_songs": [
+    "MarinoImSorryMom",
+    "TakPppp"
+  ],
+  "excluded_songs": [],
+  "excluded_from_current_chart_work": [
+    "TakPppp"
+  ],
+  "additional_candidates_checked_2026_10_15": [
     {
-      "instrument": "electric bass arrangement",
-      "url": "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-bass-tab-s5603244",
-      "access": "Rendered public tab inspected in browser, opening measures and chorus opening",
-      "observed": "120 BPM, 4/4; opening rests, short separated notes, then eighth/sixteenth motion and rests. The labelled bass arrangement carries a melodic part; it is not proof of the original recording's bass stem.",
-      "applied": "Retain quieter low/mid-band attacks and a few clearly supported sixteenth responses; preserve unvoiced gaps. Do not copy tablature fret numbers into lanes."
+      "song": "MarinoImSorryMom",
+      "url": "https://paidtabs.com/Egor5287/xUc7LISGQl8",
+      "result": "Full rhythm-guitar arrangement listing: 120 BPM, 1:47, three pages, capo 1, GP/PDF. Public preview and listing only; paid export was not acquired. Public associated TAB video: https://www.youtube.com/watch?v=qMiVIEyJWPk . Used as metadata corroboration, not as a claim to have downloaded the complete score."
     },
     {
-      "instrument": "guitar chords",
-      "url": "https://www.cifraclub.com.br/marino/im-sorry-mom/",
-      "access": "Search-indexed chord page; direct page fetch returned 403",
-      "observed": "Capo-one guitar shapes E, G#, C#m, A correspond to concert F, A, Dm, Bb; repeating four-chord accompaniment.",
-      "applied": "Use repeating accompaniment roles and low-plus-upper accent pairs, with transient evidence from the local audio. No claim to have read a complete guitar rhythm score."
-    }
-  ],
-  "TakPppp": [
-    {
-      "instrument": "fingerstyle acoustic guitar",
-      "url": "https://www.mymusic5.com/ko/u3danchou/322758",
-      "access": "Public score introduction and unblurred opening preview inspected in browser",
-      "observed": "152 BPM, 4/4, capo 5. Opening preview separates sustained low accompaniment and shorter upper notes, including a dotted/sixteenth figure. Remaining notation is purchase-gated.",
-      "applied": "Differentiate low pulse and upper attack lane preferences, add limited verified sixteenth attacks, pair only supported low-plus-upper accents. No full-score transcription."
+      "song": "TakPppp",
+      "url": "https://www.mymusic5.com/keyboardcreators/512237",
+      "result": "Piano arrangement listing: 152 BPM, 4/4, 97 bars and five pages. Public full-score video https://youtu.be/DRkrbsO1qe8 and tutorial https://youtu.be/UicebkiwKvY were located. Metadata corroborates overall length/form; this piano part was not fully transcribed or purchased."
     },
     {
-      "instrument": "drum kit",
-      "url": "https://drumtab.co.kr/shop/display/score_detail.php?num=127715",
-      "access": "Publisher detail page and public first-page preview inspected in browser",
-      "observed": "152 BPM; first four bars are rests, followed by a simple quarter pulse. Listing is a three-page drum-and-lyrics arrangement. Only the public opening notation was examined.",
-      "applied": "Suppress percussion-role assignment in the first 16 beats (about 6.37 seconds using the local audio phase). Keep melodic/low accompaniment notes there. Afterward let percussive audio evidence support accents; do not invent drum hits in silent sections."
+      "song": "TakPppp",
+      "url": "https://musescore.com/user/88753828/scores/32855585",
+      "result": "Flute arrangement: 152 BPM, 97 bars, roughly 2:33. Public preview is incomplete and full access/export is gated; not used as full notation."
+    },
+    {
+      "song": "TakPppp",
+      "url": "https://onlinesequencer.net/5148764",
+      "result": "Public MIDI export parsed as an alternate candidate: 20 tracks, PPQ 384, approximately 152 BPM but 560.25 beats and 221.15 seconds. It does not match the registered 156.08-second song form and was excluded."
     }
   ],
-  "long_note_application_v4": {
-    "basis": "Public score role observations plus measured tonal continuity of the registered WAV; not full-score transcription.",
-    "MarinoImSorryMom": "The bass preview contains separated notes and rests. Keep fast articulation as taps; only sustained mixed-audio components justify a hold. The guitar chord cycle guides phrase spacing, never proves that every accompaniment attack sustains.",
-    "TakPppp": "The fingerstyle preview separates low accompaniment from short upper notes. Favor low-register sustain in the intro and retain the four-bar drum-rest prior. Elsewhere use the registered audio, not the timing of the shorter guitar arrangement.",
-    "flow": "At least 0.70 seconds per hold, at most one adjacent-lane change, at most one hold per four-bar phrase and at least two beats between holds. Retain only safe distant quarter accents.",
-    "verification": "Guitar publisher metadata rechecked on 2026-10-13: 152 BPM, 4/4, Intro/A arrangement. The drum page did not open in the text browser on this pass; its previously recorded public-preview observation is retained."
+  "execution_scope": "Score parsing/transcription, audio analysis, chart authoring, and static file/code review only. Builds, tests, Unity and device execution were not run.",
+  "historical_preview_context_v4_to_v9": {
+    "checked_date": "2026-10-13",
+    "scope": "Historical reference only, superseded by current_v10 above. Publicly visible score previews and chord information; no complete score transcription at that time.",
+    "MarinoImSorryMom": [
+      {
+        "instrument": "electric bass arrangement",
+        "url": "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-bass-tab-s5603244",
+        "access": "Rendered public tab inspected in browser, opening measures and chorus opening",
+        "observed": "120 BPM, 4/4; opening rests, short separated notes, then eighth/sixteenth motion and rests. The labelled bass arrangement carries a melodic part; it is not proof of the original recording's bass stem.",
+        "applied": "Retain quieter low/mid-band attacks and a few clearly supported sixteenth responses; preserve unvoiced gaps. Do not copy tablature fret numbers into lanes."
+      },
+      {
+        "instrument": "guitar chords",
+        "url": "https://www.cifraclub.com.br/marino/im-sorry-mom/",
+        "access": "Search-indexed chord page; direct page fetch returned 403",
+        "observed": "Capo-one guitar shapes E, G#, C#m, A correspond to concert F, A, Dm, Bb; repeating four-chord accompaniment.",
+        "applied": "Use repeating accompaniment roles and low-plus-upper accent pairs, with transient evidence from the local audio. No claim to have read a complete guitar rhythm score."
+      }
+    ],
+    "TakPppp": [
+      {
+        "instrument": "fingerstyle acoustic guitar",
+        "url": "https://www.mymusic5.com/ko/u3danchou/322758",
+        "access": "Public score introduction and unblurred opening preview inspected in browser",
+        "observed": "152 BPM, 4/4, capo 5. Opening preview separates sustained low accompaniment and shorter upper notes, including a dotted/sixteenth figure. Remaining notation is purchase-gated.",
+        "applied": "Differentiate low pulse and upper attack lane preferences, add limited verified sixteenth attacks, pair only supported low-plus-upper accents. No full-score transcription."
+      },
+      {
+        "instrument": "drum kit",
+        "url": "https://drumtab.co.kr/shop/display/score_detail.php?num=127715",
+        "access": "Publisher detail page and public first-page preview inspected in browser",
+        "observed": "152 BPM; first four bars are rests, followed by a simple quarter pulse. Listing is a three-page drum-and-lyrics arrangement. Only the public opening notation was examined.",
+        "applied": "Suppress percussion-role assignment in the first 16 beats (about 6.37 seconds using the local audio phase). Keep melodic/low accompaniment notes there. Afterward let percussive audio evidence support accents; do not invent drum hits in silent sections."
+      }
+    ],
+    "long_note_application_v4": {
+      "basis": "Public score role observations plus measured tonal continuity of the registered WAV; not full-score transcription.",
+      "MarinoImSorryMom": "The bass preview contains separated notes and rests. Keep fast articulation as taps; only sustained mixed-audio components justify a hold. The guitar chord cycle guides phrase spacing, never proves that every accompaniment attack sustains.",
+      "TakPppp": "The fingerstyle preview separates low accompaniment from short upper notes. Favor low-register sustain in the intro and retain the four-bar drum-rest prior. Elsewhere use the registered audio, not the timing of the shorter guitar arrangement.",
+      "flow": "At least 0.70 seconds per hold, at most one adjacent-lane change, at most one hold per four-bar phrase and at least two beats between holds. Retain only safe distant quarter accents.",
+      "verification": "Guitar publisher metadata rechecked on 2026-10-13: 152 BPM, 4/4, Intro/A arrangement. The drum page did not open in the text browser on this pass; its previously recorded public-preview observation is retained."
+    },
+    "interpretation_limits": [
+      "Frequency bands cannot reliably distinguish bass from kick, or guitar from voice; role_hints are design estimates.",
+      "Beat phase was measured from the bundled WAV. The four-bar intro alignment is a score-informed draft assumption, not a sample-accurate original stem alignment.",
+      "Tap and hold-head times use detected local audio attacks. Hold ends may be beat-aligned releases and small taps inside a held phrase may be removed. No score PDF, tab image, lyric text or external MIDI is redistributed."
+    ]
   },
-  "interpretation_limits": [
-    "Frequency bands cannot reliably distinguish bass from kick, or guitar from voice; role_hints are design estimates.",
-    "Beat phase was measured from the bundled WAV. The four-bar intro alignment is a score-informed draft assumption, not a sample-accurate original stem alignment.",
-    "Tap and hold-head times use detected local audio attacks. Hold ends may be beat-aligned releases and small taps inside a held phrase may be removed. No score PDF, tab image, lyric text or external MIDI is redistributed."
-  ]
+  "historical_v10": {
+    "MarinoImSorryMom": {
+      "song_id": "marino-im-sorry-mom-normal-v10-score-rhythm",
+      "source_urls": [
+        "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-tab-s5603244",
+        "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-bass-tab-s5603244",
+        "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-vocal-tab-s5603244"
+      ],
+      "access": "Public rendered notation across all 54 guitar measures, plus bass measures 37-44 and main-vocal measures 45-48. No locked score export or hidden page data.",
+      "source_type": "Community multitrack arrangement; rhythm-only reading of selected parts",
+      "observed": "120 BPM, 4/4, 54 bars. Guitar 300 attacks and 17 rest events; bass supplement 54 attacks and 8 rests; vocal supplement 28 attacks and 3 rests. Vocal ties continue across bars 46-47 and 48-49 without a new attack.",
+      "applied": "382 source attacks and 28 rest records accounted. Fit +45 ms phase to WAV attacks; 371 of 376 playable source events have an attack within 45 ms. Keep five unmatched events at their score time and flag them. Read all guitar rest bars; do not invent fillers in unsupplemented measures 19, 36, 53 and 54.",
+      "timing_limit": "Opening two bars match audio attacks within 30 ms; nearby whole-bar shifts score lower, but mixed transients cannot prove instrument identity. No per-instrument pitch sequence was transcribed.",
+      "result": "374 chart nodes, 7 centre phrases, 22 flicks. No ordinary hold survived the notated-duration plus audible onset/sustain/release requirements; short strums remain taps.",
+      "report": "../.verification/score-rechart-20261015/before-v11/Tools/chart-analysis/MarinoImSorryMom.json"
+    },
+    "TakPppp": {
+      "song_id": "tak-pppp-normal-v10-score-ust",
+      "source_urls": [
+        "https://narzumfolder.carrd.co/",
+        "https://drive.google.com/drive/folders/1CcAeBM-bP41awXzKmMIoYDixZNmyKWrE",
+        "https://youtu.be/il-0umR8gyE"
+      ],
+      "access": "Creator-listed public UST distribution; all six files downloaded as data and read in CP932, together with distributor README.",
+      "source_type": "Narzum's full-song vocal transcription; original song by TAK",
+      "credit": "Original: TAK. UST: Narzum. Distributor README requests both credits; voicebank and tuning were not executed or redistributed.",
+      "observed": "152 BPM, 480 ticks per quarter, approximately 97 bars. Miku_Main1, Teto_Main1, Miku_Main2, Teto_Main2, Harm and Teto_Adlib contain 1,055 voiced and 204 rest records. Source timeline ends near 153 seconds against the 156.084535-second local WAV.",
+      "applied": "Compare source pitches and onsets to the registered WAV and apply +35 ms. Account for all 1,259 records, merge duplicated voice attacks, keep auxiliary harmony/adlib as references, and omit 35 primary events for thumb spacing/readability. Compare 11 time windows including the ending. Vocal rests are not filled with invented percussion.",
+      "result": "548 chart nodes, 39 ordinary holds, 6 centre phrases, 24 flicks. Minimum same-thumb recovery 189 ms and same-lane interval 304 ms.",
+      "report": "../.verification/score-rechart-20261015/before-v11/Tools/chart-analysis/TakPppp.json"
+    }
+  },
+  "historical_v11": {
+    "MarinoImSorryMom": {
+      "song_id": "marino-im-sorry-mom-normal-v11-score-phrases",
+      "source_urls": [
+        "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-tab-s5603244",
+        "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-bass-tab-s5603244",
+        "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-vocal-tab-s5603244"
+      ],
+      "arrangement_plan": "Tools/chart-arrangements/MarinoImSorryMom.json",
+      "arrangement_sha256": "2edddefe204bdac118d935095e5226c4c567723913e4ba03a3153b4a5845ddc1",
+      "note_count": 300,
+      "hold_path_count": 0,
+      "special_path_count": 6,
+      "flick_note_count": 3,
+      "chord_event_count": 9,
+      "report": "Tools/score-analysis/MarinoImSorryMom.json",
+      "applied": "Explicit per-measure attack selection and lane/chord/flick placement across eight song sections; 70 accompaniment attacks omitted for phrase space, six individually drawn centre phrases. No four-lane cycle.",
+      "snapshot_root": "../.verification/score-rechart-20261015/before-v12"
+    },
+    "TakPppp": {
+      "registration_status": "registered; existing v11 chart retained, excluded only from current chart-authoring work",
+      "song_id": "tak-pppp-normal-v11-score-phrases",
+      "source_urls": [
+        "https://narzumfolder.carrd.co/",
+        "https://drive.google.com/drive/folders/1CcAeBM-bP41awXzKmMIoYDixZNmyKWrE",
+        "https://youtu.be/il-0umR8gyE"
+      ],
+      "arrangement_plan": "Tools/chart-arrangements/TakPppp.json",
+      "arrangement_sha256": "9610772869ce84fcebf06159d8e6dace65c91a7e606ac6eec185230d814a704b",
+      "note_count": 556,
+      "hold_path_count": 43,
+      "special_path_count": 5,
+      "flick_note_count": 12,
+      "chord_event_count": 0,
+      "report": "Tools/score-analysis/TakPppp.json",
+      "applied": "Nine register passages and 54 score-derived phrases. Pitch register and melodic direction determine lanes; thumb recovery is a fallback. Source-gap cadence flicks and five selected centre windows replace periodic triggers. No simultaneous-pitch chord met all selection conditions; none was forced.",
+      "credit": "Original: TAK. UST: Narzum. Distributor README requests both credits; voicebank and tuning were not executed or redistributed."
+    }
+  },
+  "current_v12": {
+    "MarinoImSorryMom": {
+      "song_id": "marino-im-sorry-mom-normal-v12-score-instruments",
+      "source_urls": [
+        "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-tab-s5603244",
+        "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-bass-tab-s5603244",
+        "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-drum-tab-s5603244",
+        "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-tab-s5603244t5"
+      ],
+      "arrangement_plan": "Tools/chart-arrangements/MarinoImSorryMom.json",
+      "arrangement_sha256": "4219152019ab0a23c8f6fb6219c11274b2166ece4ac2cf2679cce6cb6dc8772a",
+      "instrumental_supplement": "Tools\\chart-arrangements\\MarinoImSorryMom-instruments.json",
+      "instrumental_supplement_sha256": "6282dd77c185c65c8e66a2513e8454f9277671f7536705f9c8cedea7671bc851",
+      "note_count": 274,
+      "hold_path_count": 0,
+      "special_path_count": 3,
+      "flick_note_count": 5,
+      "chord_event_count": 11,
+      "vocal_source_note_count": 0,
+      "selected_tap_events_by_part": {
+        "rhythm_guitar": 64,
+        "drums": 139,
+        "bass": 32,
+        "synth_1": 13
+      },
+      "report": "Tools/score-analysis/MarinoImSorryMom.json",
+      "applied": "Instrument-only chart: explicit guitar/drum/bass/synth source per hit, globally fitted 120 BPM beat grid (+43 ms), sparse synth/rest section replacing vocal notes at measures 45-48; no per-note snapping to mixed/vocal transients. PPPP remains registered with its existing v11 chart and is excluded only from this authoring work.",
+      "timing_limitations": "Five selected instrument attacks have no mixed-audio transient within 45 ms (largest absolute distance 56.19 ms); score timing retained. No isolated stems, manual whole-song audition or device run."
+    }
+  }
 }

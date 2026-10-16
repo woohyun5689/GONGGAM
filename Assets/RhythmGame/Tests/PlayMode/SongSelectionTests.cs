@@ -291,6 +291,112 @@ namespace Gonggam.Rhythm.Tests
         }
 
         [UnityTest]
+        public IEnumerator PreviewWaitsForBothPauseAndFocusToClear()
+        {
+            var song = CloneMenuSong();
+            song.backgroundVideo = null;
+            CreateMenuGame(song);
+            yield return WaitForMenuAudio(song, song.previewStartSeconds);
+            var audio = MenuAudio;
+            game.SendMessage("OnApplicationPause", true);
+            game.SendMessage("OnApplicationFocus", false);
+            float pausedAt = audio.time;
+            game.SendMessage("OnApplicationPause", false);
+            yield return new WaitForSecondsRealtime(.25f);
+            Assert.That(audio.isPlaying, Is.False, "An application resume must not unpause a preview while focus is still lost.");
+            Assert.That(audio.time, Is.EqualTo(pausedAt).Within(.05));
+            game.SendMessage("OnApplicationFocus", true);
+            yield return new WaitForSecondsRealtime(.25f);
+            Assert.That(audio.isPlaying, Is.True);
+            Assert.That(audio.time, Is.InRange(pausedAt + .1f, pausedAt + .65f));
+            Assert.That(audio.clip, Is.SameAs(song.music));
+        }
+
+        [UnityTest]
+        public IEnumerator InvalidSongCanReturnToSelectionAndChooseAPlayableSong()
+        {
+            var valid = CloneMenuSong();
+            valid.backgroundVideo = null;
+            var invalid = Object.Instantiate(valid);
+            invalid.songId = "test-invalid-song-" + System.Guid.NewGuid().ToString("N");
+            invalid.music = null;
+            testSongs = new[] { valid, invalid };
+            CreateMenuGame(valid, testSongs);
+            Assert.That(game.CanPlaySelectedSong, Is.True);
+            Assert.That(root.GetComponent<AudioSource>().clip, Is.SameAs(valid.music));
+
+            LogAssert.Expect(LogType.Error, "Assign an AudioClip to the Song Chart.");
+            MenuButton("Song 1").onClick.Invoke();
+            Assert.That(game.CanPlaySelectedSong, Is.False);
+            Assert.That(game.HasChart, Is.False, "An invalid selection must not retain the previous song's chart.");
+            Assert.That(root.GetComponent<AudioSource>().clip, Is.Null);
+            MenuButton("Song select").onClick.Invoke();
+            Assert.That(game.State, Is.EqualTo(PlayState.Ready));
+            Assert.That(game.IsTransitioning, Is.False);
+            Assert.That(MenuButton("Primary").interactable, Is.False);
+            game.StartSong();
+            Assert.That(game.State, Is.EqualTo(PlayState.Ready));
+
+            MenuButton("Song 0").onClick.Invoke();
+            Assert.That(game.SelectedSong, Is.SameAs(valid));
+            Assert.That(game.CanPlaySelectedSong, Is.True);
+            Assert.That(MenuButton("Primary").interactable, Is.True);
+            Assert.That(root.GetComponent<AudioSource>().clip, Is.SameAs(valid.music));
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator VideoTimeoutReturnsToSelectionWithoutWaitingForTheSameVideoAgain()
+        {
+            var song = CloneMenuSong();
+            song.notes.Clear(); // Loading coverage must not enter the first-play lesson.
+            Assert.That(song.backgroundVideo, Is.Not.Null);
+            CreateMenuGame(song);
+            var gameplayVideo = root.GetComponent<VideoBackdrop>();
+            var menuVideo = root.transform.Find("Rhythm Canvas/Video-first menu").GetComponent<VideoBackdrop>();
+            // Keep readiness false without depending on a decoder failure or a slow machine.
+            gameplayVideo.enabled = menuVideo.enabled = false;
+            gameplayVideo.StopAndClear();
+            menuVideo.StopAndClear();
+            Assert.That(gameplayVideo.ReadyToStart, Is.False);
+            Assert.That(menuVideo.ReadyToStart, Is.False);
+            typeof(RhythmGameController).GetField("sceneTransitionSeconds", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(game, .1f);
+            game.StartSong();
+            Assert.That(game.State, Is.EqualTo(PlayState.Loading));
+            Assert.That(game.IsTransitioning, Is.True);
+            // Advance the foreground deadline directly; the test need not spend 15 seconds waiting.
+            var suspendedDuration = typeof(RhythmGameController).GetField("suspendedDuration", BindingFlags.Instance | BindingFlags.NonPublic);
+            suspendedDuration.SetValue(game, (double)suspendedDuration.GetValue(game) - 16);
+            double deadline = Time.realtimeSinceStartupAsDouble + 2;
+            while (game.IsTransitioning && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+            Assert.That(game.IsTransitioning, Is.False);
+            Assert.That(game.State, Is.EqualTo(PlayState.Ready));
+            Assert.That(menuVideo.ReadyToStart, Is.False);
+            var preparing = typeof(VideoBackdrop).GetField("preparing", BindingFlags.Instance | BindingFlags.NonPublic);
+            var seeking = typeof(VideoBackdrop).GetField("seeking", BindingFlags.Instance | BindingFlags.NonPublic);
+            foreach (VideoBackdrop video in new[] { gameplayVideo, menuVideo })
+            {
+                preparing.SetValue(video, true);
+                seeking.SetValue(video, true);
+            }
+            MenuButton("Song select").onClick.Invoke();
+            Assert.That(game.IsTransitioning, Is.False, "Error recovery must show navigation even while the failed video is still unprepared.");
+            Assert.That(MenuButton("Primary").gameObject.activeInHierarchy, Is.True);
+            Assert.That(game.CanPlaySelectedSong, Is.True, "A video timeout must not discard the song's valid audio/chart configuration.");
+            foreach (VideoBackdrop video in new[] { gameplayVideo, menuVideo })
+            {
+                // Both backdrops remain disabled in this fixture, so no new prepare
+                // can replace the stale work that recovery is required to clear.
+                Assert.That((bool)preparing.GetValue(video), Is.False);
+                Assert.That((bool)seeking.GetValue(video), Is.False);
+            }
+            yield return null;
+            Assert.That(game.State, Is.EqualTo(PlayState.Ready));
+            Assert.That(game.IsTransitioning, Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator ShortMenuHighlightRepeatsMusicAndVideoAtTheHighlight()
         {
             var song = CloneMenuSong();
@@ -411,13 +517,13 @@ namespace Gonggam.Rhythm.Tests
             return song;
         }
 
-        private void CreateMenuGame(SongChart song)
+        private void CreateMenuGame(SongChart song, SongChart[] library = null)
         {
             root = new GameObject("Menu highlight test");
             root.AddComponent<AudioListener>();
             root.SetActive(false);
             game = root.AddComponent<RhythmGameController>();
-            typeof(RhythmGameController).GetField("songLibrary", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(game, new[] { song });
+            typeof(RhythmGameController).GetField("songLibrary", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(game, library ?? new[] { song });
             root.SetActive(true);
             typeof(RhythmGameController).GetField("sceneTransitionSeconds", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(game, 0f);
             game.ReturnToSelection();

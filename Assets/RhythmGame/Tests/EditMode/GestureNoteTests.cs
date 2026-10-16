@@ -28,7 +28,7 @@ namespace Gonggam.Rhythm.Tests
             if (action == 2)
                 for (int step = 1; step <= 30; step++) session.Move(7, step * .008f, .7 + step * .01);
             if (action == 3) session.Move(7, 1.22f, 1);
-            session.Advance(1.2);
+            session.Advance(1 + RhythmSession.GoodWindow + .01);
             Assert.That(session.Count(Judgement.Miss), Is.EqualTo(1));
         }
 
@@ -44,7 +44,7 @@ namespace Gonggam.Rhythm.Tests
                 else session.Release(7, .95);
                 session.Move(7, .22f, 1);
                 Assert.That(session.Flick(7, 1, 1).Judgement, Is.EqualTo(Judgement.None));
-                session.Advance(1.2);
+                session.Advance(1 + RhythmSession.GoodWindow + .01);
                 Assert.That(session.Score, Is.Zero);
             }
         }
@@ -63,8 +63,10 @@ namespace Gonggam.Rhythm.Tests
         {
             var session = new RhythmSession(new[] { Flick(0), new ChartNote(4, 1) });
             Assert.That(session.CanBeginSideGesture(0, 1), Is.True);
-            Assert.That(session.CanBeginSideGesture(0, .8), Is.False);
-            Assert.That(session.CanBeginSideGesture(0, 1.2), Is.False);
+            Assert.That(session.CanBeginSideGesture(0, .8), Is.True);
+            Assert.That(session.CanBeginSideGesture(0, 1.2), Is.True);
+            Assert.That(session.CanBeginSideGesture(0, .779), Is.False);
+            Assert.That(session.CanBeginSideGesture(0, 1.221), Is.False);
             Assert.That(session.CanBeginSideGesture(4, 1), Is.False);
             Assert.That(session.CanBeginSideGesture(2, 1), Is.False);
             session.SuspendHolds();
@@ -78,7 +80,7 @@ namespace Gonggam.Rhythm.Tests
             session.Press(7, 0, .6);
             session.Move(7, .22f, .65);
             session.Move(7, .22f, 1);
-            session.Advance(1.2);
+            session.Advance(1 + RhythmSession.GoodWindow + .01);
             Assert.That(session.Score, Is.Zero);
         }
 
@@ -130,7 +132,7 @@ namespace Gonggam.Rhythm.Tests
                 double elapsed = (double)step / fps;
                 session.Move(7, (float)(elapsed * .179 / RhythmSession.FlickWindow), .6 + elapsed);
             }
-            session.Advance(1.2);
+            session.Advance(1 + RhythmSession.GoodWindow + .01);
             Assert.That(session.Count(Judgement.Miss), Is.EqualTo(1));
         }
 
@@ -147,11 +149,11 @@ namespace Gonggam.Rhythm.Tests
             Assert.That(session.Count(Judgement.Perfect), Is.EqualTo(1));
         }
 
-        [TestCase(-.151, Judgement.None)] [TestCase(-.150, Judgement.Good)]
-        [TestCase(-.090, Judgement.Great)] [TestCase(-.045, Judgement.Perfect)]
-        [TestCase(0, Judgement.Perfect)] [TestCase(.045, Judgement.Perfect)]
-        [TestCase(.090, Judgement.Great)] [TestCase(.150, Judgement.Good)]
-        [TestCase(.151, Judgement.Miss)]
+        [TestCase(-.221, Judgement.None)] [TestCase(-.220, Judgement.Good)]
+        [TestCase(-.130, Judgement.Great)] [TestCase(-.070, Judgement.Perfect)]
+        [TestCase(0, Judgement.Perfect)] [TestCase(.070, Judgement.Perfect)]
+        [TestCase(.130, Judgement.Great)] [TestCase(.220, Judgement.Good)]
+        [TestCase(.221, Judgement.Miss)]
         public void FlickJudgementUsesStrokeCompletionTime(double error, Judgement expected)
         {
             var session = new RhythmSession(new[] { Flick() });
@@ -169,7 +171,7 @@ namespace Gonggam.Rhythm.Tests
             session.Move(7, .22f, 1);
             session.Move(7, .22f, 1.1);
             Assert.That(session.JudgedNotes, Is.EqualTo(1));
-            session.Advance(1.3);
+            session.Advance(session.GetNote(1).time + RhythmSession.GoodWindow + .01);
             Assert.That(session.Count(Judgement.Miss), Is.EqualTo(1));
         }
 

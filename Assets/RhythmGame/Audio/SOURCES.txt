@@ -1,3 +1,70 @@
+Current note feedback - user-provided previous-game sounds
+Prepared 2026-10-15 at the user's request.
+Source: D:/prompt_beat_virsion/MOBILE/artifacts/note-hit-sounds/
+All 16 supplied WAV files were inspected as PCM/sample data; 12 one-shots
+were imported into Resources/Rhythm/PromptBeat. Four preview montages were
+recorded in the analysis but were not imported as gameplay cues.
+The source exporter and previous game's synthesis/playback code were read,
+not executed. Tap files contain a kick-like hit; long-note files contain
+short scratch one-shots, not sustain loops. Blue/red steps already include
+their pitch and ascending gain, which are preserved without normalization.
+Copies retain 48 kHz mono PCM16; only a final 4 ms cosine fade was added.
+Original source files are unchanged. Import: PCM, preloaded, decompress on
+load, preserve sample rate, normalization disabled, 2D.
+
+Left lanes 0/1: note-hit-blue. Right lanes 3/4: note-hit-red.
+Centre start: note-hit-original. Flick overlay: long-note-original.
+Hold/centre successful checkpoints: color steps 1-3; successful tail: step 4.
+Centre color follows left/right offset; at zero it retains the preceding side.
+Minimal processing/streaming remain as quiet support loops (gain .035/.045).
+Tap gain .45, flick tap/scratch .35/.28, step gain .65, tail gain .80;
+all additionally follow hit volume and judgement strength. No random pitch.
+
+Rights: user-provided assets reused on the user's instruction, with no new
+public license assigned. These files are not part of the CC0 UI SFX library.
+All-file analysis, original/imported hashes and preparation details:
+PromptBeat-provenance.json. Reproduce with Tools/import_prompt_beat_audio.py
+--source <original directory>. No build, test, Unity or listening was run.
+
+Support loops and prior note feedback - UI SFX / Minimal
+Prepared 2026-10-15 from the publisher's original CC0 audio.
+Repository: https://github.com/romainsimon/uisfx
+Pinned commit: 9950fe66f993a6660dab9c2651dcbcd899ffd83b
+Audio source: packages/uisfx/sounds/minimal/{cue}.ogg at the pinned commit.
+Original download URL:
+https://raw.githubusercontent.com/romainsimon/uisfx/9950fe66f993a6660dab9c2651dcbcd899ffd83b/packages/uisfx/sounds/minimal/{cue}.ogg
+
+Cues: press, snap, swipe, release, processing, drag-start, streaming,
+progress-step, complete.
+Unity Resources paths: Rhythm/Minimal/{cue}
+Imported files: Resources/Rhythm/Minimal/{cue}.wav
+processing and streaming are marked as loops by the publisher's manifest;
+their decoded lengths are exactly 1.6 s and 1.2 s respectively.
+
+The upstream .ogg container uses Opus, not Vorbis. It was decoded directly
+to signed 24-bit PCM WAV with ffmpeg 7.1 for Unity import compatibility.
+No resampling, normalization, gain, fades, trimming, channel conversion or
+sound synthesis was applied. Decoder-native 48 kHz and original mono/stereo
+layout are preserved; source container metadata was not copied.
+Unity import: PCM, Decompress On Load, preloaded, original sample rate,
+normalization disabled and 2D playback. Assets have not been imported or
+auditioned in Unity; no build or test was run for this change.
+
+License: CC0 1.0 Universal, commercial use and modification allowed.
+The audio dedication is separate from the repository's MIT code license.
+Attribution is appreciated by the publisher but not required.
+Official audio dedication:
+https://github.com/romainsimon/uisfx/blob/9950fe66f993a6660dab9c2651dcbcd899ffd83b/LICENSE-AUDIO
+CC0 legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+Local copies: Resources/Rhythm/Minimal/LICENSE-AUDIO.txt and
+Resources/Rhythm/Minimal/LICENSE-CC0-1.0.txt.
+Per-file original/decoded SHA-256, source URLs, pinned manifest records,
+PCM header metadata and conversion details:
+Resources/Rhythm/Minimal/provenance.json.
+
+Legacy source records follow. Previous audio files and provenance are
+preserved for history; the statements below describe their earlier use.
+
 Side-lane drum samples - 99Sounds / 99 Drum Samples II
 Source folder supplied by the user; all original files are preserved.
 Product: https://99sounds.org/drum-samples/

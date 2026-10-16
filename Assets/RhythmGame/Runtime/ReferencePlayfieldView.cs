@@ -35,8 +35,6 @@ namespace Gonggam.Rhythm
         private readonly GameObject lessonPanel;
         private readonly Text lessonTitle, lessonInstruction, lessonStatus;
         private readonly Button skipLesson;
-        private readonly Text playHint, centerHint;
-        private float hintUntil;
         private float feedbackUntil;
         public Canvas Canvas { get; }
         public RectTransform Content => content;
@@ -78,22 +76,6 @@ namespace Gonggam.Rhythm
             specialGuide = FullRect("Special lane guide", content).gameObject.AddComponent<SpecialLaneGuideGraphic>();
             specialGuide.raycastTarget = false;
             characters = new GameplayCharacterView(content);
-            for (int lane = 0; lane < 5; lane++)
-            {
-                float x = PerspectiveLaneGeometry.CenterX(lane, 900);
-                float width = PerspectiveLaneGeometry.LaneWidth(lane, 900) - 30;
-                var caption = Label("Pad caption " + lane, content, lane == 2 ? "누른 채 좌우로 이동" : "터치",
-                    new Rect(x - width / 2, 868, width, 38), lane == 2 ? 28 : 30, Color.white);
-                caption.fontStyle = FontStyle.Bold;
-            }
-            playHint = Label("Touch timing hint", content, "노트가 원에 닿으면 아래 패드를 터치하세요",
-                new Rect(46, 175, 650, 100), 32, Color.white);
-            ResponsiveUi.Pin(playHint.rectTransform, new Rect(46, 175, 650, 100), ResponsiveUi.TopLeft);
-            var hintOutline = playHint.gameObject.AddComponent<Outline>();
-            hintOutline.effectColor = new Color(0, 0, 0, .95f);
-            hintOutline.effectDistance = new Vector2(2, -2);
-            centerHint = Label("Centre instruction", content, "금색 경로 따라가기",
-                new Rect(566, 908, 540, 30), 24, RhythmNoteGraphic.Gold);
             specialJudgement = FullRect("Special judgement line", content).gameObject.AddComponent<SpecialJudgementGraphic>();
             specialJudgement.raycastTarget = false;
             for (int lane = 0; lane < 5; lane++)
@@ -230,9 +212,11 @@ namespace Gonggam.Rhythm
             {
                 ChartNote note = session.GetNote(i);
                 double remaining = note.time - time;
-                Vector2 point = PerspectiveLaneGeometry.TravellingPoint(note.Position, note.time, time, approach, note.special);
+                // Keep every unresolved head on its receiver throughout the late-hit
+                // window, including fast approaches that would otherwise leave the screen.
+                Vector2 point = PerspectiveLaneGeometry.TravellingPoint(note.Position, note.time, time, approach, true);
                 float y = point.y;
-                bool visible = !session.IsResolved(i) && remaining <= approach && y < 690;
+                bool visible = !session.IsResolved(i) && remaining <= approach;
                 if (notes[i].gameObject.activeSelf != visible) notes[i].gameObject.SetActive(visible);
                 if (!visible) continue;
                 float diameter = PerspectiveLaneGeometry.NoteDiameter(note.lane, y);
@@ -294,8 +278,7 @@ namespace Gonggam.Rhythm
         {
             lessonPanel.SetActive(visible);
             skipLesson.gameObject.SetActive(visible);
-            touchPads.HighlightLane = -1;
-            touchPads.SetVerticesDirty();
+            if (!visible) SetLessonHighlight(-1);
         }
 
         public void SetLesson(int step, string instruction, string status)
@@ -304,10 +287,16 @@ namespace Gonggam.Rhythm
             lessonTitle.text = (step + 1) + " / 4  ·  " + FirstPlayLesson.Title(step);
             lessonInstruction.text = instruction;
             lessonStatus.text = status;
-            touchPads.HighlightLane = FirstPlayLesson.Lane(step);
-            touchPads.SetVerticesDirty();
+            SetLessonHighlight(FirstPlayLesson.Lane(step));
             score.text = "조작 연습";
             combo.text = (step + 1) + " / 4";
+        }
+
+        private void SetLessonHighlight(int lane)
+        {
+            touchPads.HighlightLane = lane;
+            specialGuide.HighlightLane = lane;
+            characters.SetLessonHighlight(lane);
         }
 
         private Text LessonLabel(Transform parent, string name, Vector2 position, Vector2 size, int fontSize)
@@ -357,8 +346,6 @@ namespace Gonggam.Rhythm
 
         public void Tick(bool playing)
         {
-            playHint.gameObject.SetActive(playing && !game.IsTutorial && Time.unscaledTime < hintUntil);
-            centerHint.text = specialJudgement.HasTarget ? specialJudgement.Status : "금색 경로 따라가기";
             hitBursts.Tick();
             characters.Tick(game.Session, game.SongTime, game.SelectedSong != null ? game.SelectedSong.bpm : 120, playing);
             if (playing) SetCenterControl(game.CenterControlPosition, game.IsCenterCharacterHeld);
@@ -397,7 +384,6 @@ namespace Gonggam.Rhythm
         public void BeginRun(RhythmSession session)
         {
             touchPads.Clear();
-            hintUntil = Time.unscaledTime + 8;
             characters.Reset();
             hitBursts.Clear();
             overlay.SetActive(false);

@@ -1,0 +1,3228 @@
+{
+  "accessed_date": "2026-10-15",
+  "revision_displayed": "2026-08-10",
+  "bpm": 120,
+  "source_urls": [
+    "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-drum-tab-s5603244",
+    "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-tab-s5603244t5"
+  ],
+  "method": "Public rendered staff/TAB: read noteheads, stems, beams, rests and bar numbers. Lyrics displayed below the staff were ignored. No hidden state or gated export.",
+  "coverage": [
+    {
+      "part": "drums",
+      "measures": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54
+      ],
+      "note": "Blank public drum bars 45-48,53-54 supply no attacks; no vocal fallback."
+    },
+    {
+      "part": "synth_1",
+      "measures": [
+        45,
+        46,
+        47,
+        48
+      ]
+    }
+  ],
+  "inspected_but_unused": [
+    {
+      "part": "electric_grand_piano",
+      "measures": [
+        45,
+        46,
+        47,
+        48
+      ],
+      "url": "https://www.songsterr.com/a/wsa/marino-im-sorry-mom-tab-s5603244t4",
+      "observation": "No attacks shown in these bars."
+    }
+  ],
+  "events": [
+    {
+      "source_id": "drums:m1:b0",
+      "measure": 1,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "drums:m1:b0.5",
+      "measure": 1,
+      "beat": 0.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m1:b1.5",
+      "measure": 1,
+      "beat": 1.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m1:b2.5",
+      "measure": 1,
+      "beat": 2.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m1:b3.5",
+      "measure": 1,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m2:b0",
+      "measure": 2,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "drums:m2:b0.5",
+      "measure": 2,
+      "beat": 0.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m2:b1.5",
+      "measure": 2,
+      "beat": 1.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m2:b2.5",
+      "measure": 2,
+      "beat": 2.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m2:b3.5",
+      "measure": 2,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m3:b0",
+      "measure": 3,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m3:b0.5",
+      "measure": 3,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m3:b1",
+      "measure": 3,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m3:b1.5",
+      "measure": 3,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m3:b2",
+      "measure": 3,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m3:b2.5",
+      "measure": 3,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m3:b3",
+      "measure": 3,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m3:b3.5",
+      "measure": 3,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m4:b0",
+      "measure": 4,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m4:b0.5",
+      "measure": 4,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m4:b1",
+      "measure": 4,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m4:b1.5",
+      "measure": 4,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m4:b2",
+      "measure": 4,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m4:b2.5",
+      "measure": 4,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m4:b3",
+      "measure": 4,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m4:b3.5",
+      "measure": 4,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m5:b0",
+      "measure": 5,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m5:b0.5",
+      "measure": 5,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m5:b1",
+      "measure": 5,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m5:b1.5",
+      "measure": 5,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m5:b2",
+      "measure": 5,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m5:b2.5",
+      "measure": 5,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m5:b3",
+      "measure": 5,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m5:b3.5",
+      "measure": 5,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m6:b0",
+      "measure": 6,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m6:b0.5",
+      "measure": 6,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m6:b1",
+      "measure": 6,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m6:b1.5",
+      "measure": 6,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m6:b2",
+      "measure": 6,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m6:b2.5",
+      "measure": 6,
+      "beat": 2.5,
+      "duration_beats": 1.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m7:b0",
+      "measure": 7,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m7:b0.5",
+      "measure": 7,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m7:b1",
+      "measure": 7,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m7:b1.5",
+      "measure": 7,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m7:b2",
+      "measure": 7,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m7:b2.5",
+      "measure": 7,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m7:b3",
+      "measure": 7,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m7:b3.5",
+      "measure": 7,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m8:b0",
+      "measure": 8,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m8:b0.5",
+      "measure": 8,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m8:b1",
+      "measure": 8,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m8:b1.5",
+      "measure": 8,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m8:b2",
+      "measure": 8,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m8:b2.5",
+      "measure": 8,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m8:b3",
+      "measure": 8,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m8:b3.5",
+      "measure": 8,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m9:b0",
+      "measure": 9,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m9:b0.5",
+      "measure": 9,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m9:b1",
+      "measure": 9,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m9:b1.5",
+      "measure": 9,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m9:b2",
+      "measure": 9,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m9:b2.5",
+      "measure": 9,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m9:b3",
+      "measure": 9,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m9:b3.5",
+      "measure": 9,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m10:b0",
+      "measure": 10,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m10:b0.5",
+      "measure": 10,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m10:b1",
+      "measure": 10,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m10:b1.5",
+      "measure": 10,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m10:b2",
+      "measure": 10,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m10:b2.5",
+      "measure": 10,
+      "beat": 2.5,
+      "duration_beats": 1.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m11:b0",
+      "measure": 11,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m11:b0.5",
+      "measure": 11,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m11:b1",
+      "measure": 11,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m11:b1.5",
+      "measure": 11,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m11:b2",
+      "measure": 11,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m11:b2.5",
+      "measure": 11,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m11:b3",
+      "measure": 11,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m11:b3.5",
+      "measure": 11,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m12:b0",
+      "measure": 12,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m12:b0.5",
+      "measure": 12,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m12:b1",
+      "measure": 12,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m12:b1.5",
+      "measure": 12,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m12:b2",
+      "measure": 12,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m12:b2.5",
+      "measure": 12,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m12:b3",
+      "measure": 12,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m12:b3.5",
+      "measure": 12,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m13:b0",
+      "measure": 13,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m13:b0.5",
+      "measure": 13,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m13:b1",
+      "measure": 13,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m13:b1.5",
+      "measure": 13,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m13:b2",
+      "measure": 13,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m13:b2.5",
+      "measure": 13,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m13:b3",
+      "measure": 13,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m13:b3.5",
+      "measure": 13,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m14:b0",
+      "measure": 14,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m14:b0.5",
+      "measure": 14,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m14:b1",
+      "measure": 14,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m14:b1.5",
+      "measure": 14,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m14:b2",
+      "measure": 14,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m14:b2.5",
+      "measure": 14,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m14:b3",
+      "measure": 14,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m14:b3.5",
+      "measure": 14,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m15:b0",
+      "measure": 15,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m15:b0.5",
+      "measure": 15,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m15:b1",
+      "measure": 15,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m15:b1.5",
+      "measure": 15,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m15:b2",
+      "measure": 15,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m15:b2.5",
+      "measure": 15,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m15:b3",
+      "measure": 15,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m15:b3.5",
+      "measure": 15,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m16:b0",
+      "measure": 16,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m16:b0.5",
+      "measure": 16,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m16:b1",
+      "measure": 16,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m16:b1.5",
+      "measure": 16,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m16:b2",
+      "measure": 16,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m16:b2.5",
+      "measure": 16,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m16:b3",
+      "measure": 16,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m16:b3.5",
+      "measure": 16,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m17:b0",
+      "measure": 17,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m17:b0.5",
+      "measure": 17,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m17:b1",
+      "measure": 17,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m17:b1.5",
+      "measure": 17,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m17:b2",
+      "measure": 17,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m17:b2.5",
+      "measure": 17,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m17:b3",
+      "measure": 17,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m17:b3.5",
+      "measure": 17,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m18:b0",
+      "measure": 18,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m18:b0.5",
+      "measure": 18,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m18:b1",
+      "measure": 18,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m18:b1.5",
+      "measure": 18,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m18:b2",
+      "measure": 18,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m18:b2.5",
+      "measure": 18,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m18:b3",
+      "measure": 18,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m18:b3.5",
+      "measure": 18,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m19:b0",
+      "measure": 19,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "drums:m19:b0.5",
+      "measure": 19,
+      "beat": 0.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m19:b1.5",
+      "measure": 19,
+      "beat": 1.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m19:b2.5",
+      "measure": 19,
+      "beat": 2.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m19:b3.5",
+      "measure": 19,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m20:b0",
+      "measure": 20,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m20:b0.5",
+      "measure": 20,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m20:b1",
+      "measure": 20,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m20:b1.5",
+      "measure": 20,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m20:b2",
+      "measure": 20,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m20:b2.5",
+      "measure": 20,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m20:b3",
+      "measure": 20,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m20:b3.5",
+      "measure": 20,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m21:b0",
+      "measure": 21,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m21:b0.5",
+      "measure": 21,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m21:b1",
+      "measure": 21,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m21:b1.5",
+      "measure": 21,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m21:b2",
+      "measure": 21,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m21:b2.5",
+      "measure": 21,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat_and_snare"
+    },
+    {
+      "source_id": "drums:m21:b3",
+      "measure": 21,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m21:b3.5",
+      "measure": 21,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m22:b0",
+      "measure": 22,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m22:b0.5",
+      "measure": 22,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m22:b1",
+      "measure": 22,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m22:b1.5",
+      "measure": 22,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m22:b2",
+      "measure": 22,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m22:b2.5",
+      "measure": 22,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m22:b3",
+      "measure": 22,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m22:b3.5",
+      "measure": 22,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m23:b0",
+      "measure": 23,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m23:b0.5",
+      "measure": 23,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m23:b1",
+      "measure": 23,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m23:b1.5",
+      "measure": 23,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m23:b2",
+      "measure": 23,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m23:b2.5",
+      "measure": 23,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat_and_snare"
+    },
+    {
+      "source_id": "drums:m23:b3",
+      "measure": 23,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m23:b3.5",
+      "measure": 23,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m24:b0",
+      "measure": 24,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m24:b0.5",
+      "measure": 24,
+      "beat": 0.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m24:b1.5",
+      "measure": 24,
+      "beat": 1.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m24:b2.5",
+      "measure": 24,
+      "beat": 2.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m24:b3.5",
+      "measure": 24,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m25:b0",
+      "measure": 25,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m25:b0.5",
+      "measure": 25,
+      "beat": 0.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m25:b1.5",
+      "measure": 25,
+      "beat": 1.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m25:b2.5",
+      "measure": 25,
+      "beat": 2.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m25:b3.5",
+      "measure": 25,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m26:b0",
+      "measure": 26,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m26:b0.5",
+      "measure": 26,
+      "beat": 0.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m26:b1.5",
+      "measure": 26,
+      "beat": 1.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m26:b2.5",
+      "measure": 26,
+      "beat": 2.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m26:b3.5",
+      "measure": 26,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m27:b0",
+      "measure": 27,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m27:b0.5",
+      "measure": 27,
+      "beat": 0.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m27:b1.5",
+      "measure": 27,
+      "beat": 1.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m27:b2.5",
+      "measure": 27,
+      "beat": 2.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m27:b3.5",
+      "measure": 27,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m28:b0",
+      "measure": 28,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "drums:m28:b0.5",
+      "measure": 28,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m28:b1",
+      "measure": 28,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m28:b1.5",
+      "measure": 28,
+      "beat": 1.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m28:b2.5",
+      "measure": 28,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m28:b3",
+      "measure": 28,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m28:b3.5",
+      "measure": 28,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m29:b0",
+      "measure": 29,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "drums:m29:b0.5",
+      "measure": 29,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m29:b1",
+      "measure": 29,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m29:b1.5",
+      "measure": 29,
+      "beat": 1.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m29:b2.5",
+      "measure": 29,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m29:b3",
+      "measure": 29,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m29:b3.5",
+      "measure": 29,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m30:b0",
+      "measure": 30,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "drums:m30:b0.5",
+      "measure": 30,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m30:b1",
+      "measure": 30,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m30:b1.5",
+      "measure": 30,
+      "beat": 1.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m30:b2.5",
+      "measure": 30,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m30:b3",
+      "measure": 30,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m30:b3.5",
+      "measure": 30,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m31:b0",
+      "measure": 31,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "drums:m31:b0.5",
+      "measure": 31,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m31:b1",
+      "measure": 31,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m31:b1.5",
+      "measure": 31,
+      "beat": 1.5,
+      "duration_beats": 2,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m31:b3.5",
+      "measure": 31,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m32:b0",
+      "measure": 32,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m32:b0.5",
+      "measure": 32,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m32:b1",
+      "measure": 32,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m32:b1.5",
+      "measure": 32,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m32:b2",
+      "measure": 32,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m32:b2.5",
+      "measure": 32,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m32:b3",
+      "measure": 32,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m32:b3.5",
+      "measure": 32,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m33:b0",
+      "measure": 33,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m33:b0.5",
+      "measure": 33,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m33:b1",
+      "measure": 33,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m33:b1.5",
+      "measure": 33,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m33:b2",
+      "measure": 33,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m33:b2.5",
+      "measure": 33,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m33:b3",
+      "measure": 33,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m33:b3.5",
+      "measure": 33,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m34:b0",
+      "measure": 34,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m34:b0.5",
+      "measure": 34,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m34:b1",
+      "measure": 34,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m34:b1.5",
+      "measure": 34,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m34:b2",
+      "measure": 34,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m34:b2.5",
+      "measure": 34,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m34:b3",
+      "measure": 34,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m34:b3.5",
+      "measure": 34,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m35:b0",
+      "measure": 35,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m35:b0.5",
+      "measure": 35,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m35:b1",
+      "measure": 35,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m35:b1.5",
+      "measure": 35,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m35:b2",
+      "measure": 35,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m35:b2.5",
+      "measure": 35,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m35:b3",
+      "measure": 35,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m35:b3.5",
+      "measure": 35,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m36:b0",
+      "measure": 36,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "drums:m36:b0.5",
+      "measure": 36,
+      "beat": 0.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m36:b1.5",
+      "measure": 36,
+      "beat": 1.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m36:b2.5",
+      "measure": 36,
+      "beat": 2.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m36:b3.5",
+      "measure": 36,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m37:b0",
+      "measure": 37,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m37:b0.5",
+      "measure": 37,
+      "beat": 0.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m37:b1.5",
+      "measure": 37,
+      "beat": 1.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m37:b2.5",
+      "measure": 37,
+      "beat": 2.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m37:b3.5",
+      "measure": 37,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m38:b0",
+      "measure": 38,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m38:b0.5",
+      "measure": 38,
+      "beat": 0.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m38:b1.5",
+      "measure": 38,
+      "beat": 1.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m38:b2.5",
+      "measure": 38,
+      "beat": 2.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m38:b3.5",
+      "measure": 38,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m39:b0",
+      "measure": 39,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m39:b0.5",
+      "measure": 39,
+      "beat": 0.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m39:b1.5",
+      "measure": 39,
+      "beat": 1.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m39:b2.5",
+      "measure": 39,
+      "beat": 2.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m39:b3.5",
+      "measure": 39,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m40:b0",
+      "measure": 40,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m40:b0.5",
+      "measure": 40,
+      "beat": 0.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m40:b1.5",
+      "measure": 40,
+      "beat": 1.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m40:b2.5",
+      "measure": 40,
+      "beat": 2.5,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m40:b3.5",
+      "measure": 40,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m41:b0",
+      "measure": 41,
+      "beat": 0,
+      "duration_beats": 2,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m41:b2",
+      "measure": 41,
+      "beat": 2,
+      "duration_beats": 2,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m42:b0",
+      "measure": 42,
+      "beat": 0,
+      "duration_beats": 2,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m42:b2",
+      "measure": 42,
+      "beat": 2,
+      "duration_beats": 2,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m43:b0",
+      "measure": 43,
+      "beat": 0,
+      "duration_beats": 2,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m43:b2",
+      "measure": 43,
+      "beat": 2,
+      "duration_beats": 2,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m44:b0",
+      "measure": 44,
+      "beat": 0,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m44:b1",
+      "measure": 44,
+      "beat": 1,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m44:b2",
+      "measure": 44,
+      "beat": 2,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m44:b3",
+      "measure": 44,
+      "beat": 3,
+      "duration_beats": 1,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m45:b0",
+      "measure": 45,
+      "beat": 0,
+      "duration_beats": 4,
+      "part": "drums",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "drums:m46:b0",
+      "measure": 46,
+      "beat": 0,
+      "duration_beats": 4,
+      "part": "drums",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "drums:m47:b0",
+      "measure": 47,
+      "beat": 0,
+      "duration_beats": 4,
+      "part": "drums",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "drums:m48:b0",
+      "measure": 48,
+      "beat": 0,
+      "duration_beats": 4,
+      "part": "drums",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "drums:m49:b0",
+      "measure": 49,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m49:b0.5",
+      "measure": 49,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m49:b1",
+      "measure": 49,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m49:b1.5",
+      "measure": 49,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m49:b2",
+      "measure": 49,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m49:b2.5",
+      "measure": 49,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m49:b3",
+      "measure": 49,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m49:b3.5",
+      "measure": 49,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m50:b0",
+      "measure": 50,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m50:b0.5",
+      "measure": 50,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m50:b1",
+      "measure": 50,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m50:b1.5",
+      "measure": 50,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m50:b2",
+      "measure": 50,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m50:b2.5",
+      "measure": 50,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m50:b3",
+      "measure": 50,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m50:b3.5",
+      "measure": 50,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m51:b0",
+      "measure": 51,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m51:b0.5",
+      "measure": 51,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m51:b1",
+      "measure": 51,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m51:b1.5",
+      "measure": 51,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m51:b2",
+      "measure": 51,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m51:b2.5",
+      "measure": 51,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m51:b3",
+      "measure": 51,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m51:b3.5",
+      "measure": 51,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m52:b0",
+      "measure": 52,
+      "beat": 0,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m52:b0.5",
+      "measure": 52,
+      "beat": 0.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m52:b1",
+      "measure": 52,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m52:b1.5",
+      "measure": 52,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m52:b2",
+      "measure": 52,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "kick"
+    },
+    {
+      "source_id": "drums:m52:b2.5",
+      "measure": 52,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m52:b3",
+      "measure": 52,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "snare"
+    },
+    {
+      "source_id": "drums:m52:b3.5",
+      "measure": 52,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "drums",
+      "kind": "attack",
+      "role": "hi_hat"
+    },
+    {
+      "source_id": "drums:m53:b0",
+      "measure": 53,
+      "beat": 0,
+      "duration_beats": 4,
+      "part": "drums",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "drums:m54:b0",
+      "measure": 54,
+      "beat": 0,
+      "duration_beats": 4,
+      "part": "drums",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "synth_1:m45:b0",
+      "measure": 45,
+      "beat": 0,
+      "duration_beats": 1,
+      "part": "synth_1",
+      "kind": "attack",
+      "role": "synth_attack"
+    },
+    {
+      "source_id": "synth_1:m45:b1",
+      "measure": 45,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "synth_1",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "synth_1:m45:b1.5",
+      "measure": 45,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "synth_1",
+      "kind": "attack",
+      "role": "synth_repeat"
+    },
+    {
+      "source_id": "synth_1:m45:b2",
+      "measure": 45,
+      "beat": 2,
+      "duration_beats": 1,
+      "part": "synth_1",
+      "kind": "attack",
+      "role": "synth_descent"
+    },
+    {
+      "source_id": "synth_1:m45:b3",
+      "measure": 45,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "synth_1",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "synth_1:m45:b3.5",
+      "measure": 45,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "synth_1",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "synth_1:m46:b0",
+      "measure": 46,
+      "beat": 0,
+      "duration_beats": 1,
+      "part": "synth_1",
+      "kind": "attack",
+      "role": "synth_attack"
+    },
+    {
+      "source_id": "synth_1:m46:b1",
+      "measure": 46,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "synth_1",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "synth_1:m46:b1.5",
+      "measure": 46,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "synth_1",
+      "kind": "attack",
+      "role": "synth_repeat"
+    },
+    {
+      "source_id": "synth_1:m46:b2",
+      "measure": 46,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "synth_1",
+      "kind": "attack",
+      "role": "synth_descent"
+    },
+    {
+      "source_id": "synth_1:m46:b2.5",
+      "measure": 46,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "synth_1",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "synth_1:m46:b3",
+      "measure": 46,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "synth_1",
+      "kind": "attack",
+      "role": "synth_low_pickup"
+    },
+    {
+      "source_id": "synth_1:m46:b3.5",
+      "measure": 46,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "synth_1",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "synth_1:m47:b0",
+      "measure": 47,
+      "beat": 0,
+      "duration_beats": 1,
+      "part": "synth_1",
+      "kind": "attack",
+      "role": "synth_attack"
+    },
+    {
+      "source_id": "synth_1:m47:b1",
+      "measure": 47,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "synth_1",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "synth_1:m47:b1.5",
+      "measure": 47,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "synth_1",
+      "kind": "attack",
+      "role": "synth_repeat"
+    },
+    {
+      "source_id": "synth_1:m47:b2",
+      "measure": 47,
+      "beat": 2,
+      "duration_beats": 1,
+      "part": "synth_1",
+      "kind": "attack",
+      "role": "synth_descent"
+    },
+    {
+      "source_id": "synth_1:m47:b3",
+      "measure": 47,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "synth_1",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "synth_1:m47:b3.5",
+      "measure": 47,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "synth_1",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "synth_1:m48:b0",
+      "measure": 48,
+      "beat": 0,
+      "duration_beats": 1,
+      "part": "synth_1",
+      "kind": "attack",
+      "role": "synth_attack"
+    },
+    {
+      "source_id": "synth_1:m48:b1",
+      "measure": 48,
+      "beat": 1,
+      "duration_beats": 0.5,
+      "part": "synth_1",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "synth_1:m48:b1.5",
+      "measure": 48,
+      "beat": 1.5,
+      "duration_beats": 0.5,
+      "part": "synth_1",
+      "kind": "attack",
+      "role": "synth_repeat"
+    },
+    {
+      "source_id": "synth_1:m48:b2",
+      "measure": 48,
+      "beat": 2,
+      "duration_beats": 0.5,
+      "part": "synth_1",
+      "kind": "attack",
+      "role": "synth_descent"
+    },
+    {
+      "source_id": "synth_1:m48:b2.5",
+      "measure": 48,
+      "beat": 2.5,
+      "duration_beats": 0.5,
+      "part": "synth_1",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "synth_1:m48:b3",
+      "measure": 48,
+      "beat": 3,
+      "duration_beats": 0.5,
+      "part": "synth_1",
+      "kind": "rest",
+      "role": "rest"
+    },
+    {
+      "source_id": "synth_1:m48:b3.5",
+      "measure": 48,
+      "beat": 3.5,
+      "duration_beats": 0.5,
+      "part": "synth_1",
+      "kind": "rest",
+      "role": "rest"
+    }
+  ]
+}

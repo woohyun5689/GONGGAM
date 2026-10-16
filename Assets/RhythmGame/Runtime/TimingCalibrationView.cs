@@ -113,12 +113,15 @@ namespace Gonggam.Rhythm
         public void CancelMeasurement()
         {
             bool interrupted = Running;
+            bool discardedRecommendation = apply != null && apply.interactable;
             Running = false; measurement = null;
             if (audioSource != null) audioSource.Stop();
             mutePreview?.Invoke(false);
             if (start != null) start.interactable = true;
             if (apply != null) apply.interactable = false;
             if (interrupted && status != null) status.text = "측정을 중단했습니다. 다시 시작해 주세요.";
+            else if (discardedRecommendation && status != null)
+                status.text = "측정값을 적용하지 않고 초기화했습니다.\n다시 측정하거나 위에서 직접 조절하세요.";
         }
 
         private void OnDisable() => CancelMeasurement();

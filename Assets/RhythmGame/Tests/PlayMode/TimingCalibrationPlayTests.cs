@@ -144,6 +144,27 @@ namespace Gonggam.Rhythm.Tests
         }
 
         [UnityTest]
+        public IEnumerator LosingFocusClearsThePendingRecommendationAndItsApplyInstruction()
+        {
+            game.SetInputOffsetMs(-40);
+            game.ShowSettings();
+            yield return null;
+            var timing = root.GetComponentInChildren<TimingCalibrationView>();
+            timing.StartCalibration();
+            var measurement = new TimingCalibration(AudioSettings.dspTime - 20);
+            for (int i = 0; i < 8; i++) measurement.Tap(measurement.StartDsp + (i + 4) * TimingCalibration.BeatSeconds + .08);
+            typeof(TimingCalibrationView).GetField("measurement", Private).SetValue(timing, measurement);
+            timing.SendMessage("Update");
+            var apply = timing.transform.Find("Calibration apply").GetComponent<Button>();
+            Assert.That(apply.interactable, Is.True);
+            timing.SendMessage("OnApplicationFocus", false);
+            Assert.That(apply.interactable, Is.False);
+            Assert.That(timing.transform.Find("Calibration status").GetComponent<Text>().text, Does.Contain("초기화"));
+            Assert.That(timing.transform.Find("Calibration start").GetComponent<Button>().interactable, Is.True);
+            Assert.That(game.InputOffsetMs, Is.EqualTo(-40), "Discarding a recommendation must preserve the saved offset.");
+        }
+
+        [UnityTest]
         public IEnumerator CaptureTimingSettings()
         {
             game.ShowSettings();

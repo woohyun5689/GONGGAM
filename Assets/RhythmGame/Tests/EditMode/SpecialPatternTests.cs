@@ -67,7 +67,7 @@ namespace Gonggam.Rhythm.Tests
             session.SustainSpecial(7, 2.3f, 2.25);
             Assert.That(session.Count(Judgement.Good), Is.EqualTo(1));
             Assert.That(session.IsChainActive(0), Is.True);
-            session.SustainSpecial(7, 2.3f, 3.3);
+            session.SustainSpecial(7, 2.3f, 3.4);
             Assert.That(session.Count(Judgement.Miss), Is.EqualTo(1), "Only this checkpoint is missed.");
             Assert.That(session.IsChainActive(0), Is.True);
             session.SustainSpecial(7, 2.3f, 4);
@@ -82,7 +82,7 @@ namespace Gonggam.Rhythm.Tests
             session.SustainSpecial(7, 2, 1);
             session.SustainSpecial(7, 1.66f, 1.4);
             session.SustainSpecial(7, 1.66f, 1.8);
-            session.SustainSpecial(7, 1.66f, 2.27);
+            session.SustainSpecial(7, 1.66f, 2.35);
             Assert.That(session.Count(Judgement.Miss), Is.Zero);
             session.SustainSpecial(7, 2.3f, 2 + RhythmSession.SpecialRecoveryWindow);
             Assert.That(session.Count(Judgement.Good), Is.EqualTo(1));
@@ -184,7 +184,7 @@ namespace Gonggam.Rhythm.Tests
             session = new RhythmSession(Path());
             session.Press(7, 2, 1);
             session.Move(7, 3, 1.3);
-            session.Move(7, 3, 2.8);
+            session.Move(7, 3, 2.9);
             Assert.That(session.IsChainActive(0), Is.False);
             Assert.That(session.Count(Judgement.Perfect), Is.EqualTo(1));
         }
@@ -202,6 +202,62 @@ namespace Gonggam.Rhythm.Tests
             session.Press(8, 2.3f, 1.5);
             Assert.That(session.PointerTarget(8, 1.5), Is.EqualTo(2.3f));
             session.Release(8, 1.51);
+            Assert.That(session.IsChainActive(0), Is.False);
+        }
+
+        [Test]
+        public void FreshGrabCanReconnectByDraggingIntoRangeBeforeTheResumeDeadline()
+        {
+            var session = new RhythmSession(Path());
+            session.Press(7, 2, 1);
+            session.Move(7, 2.3f, 1.5);
+            session.Press(9, 4, 1.5);
+            session.SuspendHolds();
+            session.ResumeHolds(1.5);
+            session.Press(8, 2.3f, 1.75);
+            Assert.That(float.IsNaN(session.PointerTarget(8, 1.75)), Is.True);
+            session.SustainSpecial(8, 1.94f, 1.8);
+            Assert.That(session.PointerTarget(8, 1.8), Is.EqualTo(1.94f).Within(.0001));
+            session.SustainSpecial(8, 1.7f, 2);
+            session.SustainSpecial(8, 2, 2.5);
+            session.Advance(2.5);
+            Assert.That(session.Count(Judgement.Miss), Is.Zero);
+            Assert.That(session.Complete, Is.True);
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void StaleOrReleasedContactCannotReconnectBySustaining(bool released)
+        {
+            var session = new RhythmSession(Path());
+            session.Press(7, 2, 1);
+            session.Move(7, 2.3f, 1.5);
+            session.SuspendHolds();
+            session.ResumeHolds(1.5);
+            int pointer = released ? 8 : 7;
+            if (released)
+            {
+                session.Press(pointer, 2.3f, 1.75);
+                session.Release(pointer, 1.76);
+            }
+            session.SustainSpecial(pointer, 1.94f, 1.8);
+            Assert.That(float.IsNaN(session.PointerTarget(pointer, 1.8)), Is.True);
+            session.Advance(1.5 + RhythmSession.ResumeGrabWindow + .01);
+            Assert.That(session.IsChainActive(0), Is.False);
+        }
+
+        [Test]
+        public void DraggingIntoRangeAfterTheResumeDeadlineCannotReconnect()
+        {
+            var session = new RhythmSession(Path());
+            session.Press(7, 2, 1);
+            session.Move(7, 2.3f, 1.5);
+            session.SuspendHolds();
+            session.ResumeHolds(1.5);
+            session.Press(8, 2.3f, 1.75);
+            double late = 1.5 + RhythmSession.ResumeGrabWindow + .01;
+            session.SustainSpecial(8, 1.7f, late);
+            session.Advance(late);
+            Assert.That(float.IsNaN(session.PointerTarget(8, late)), Is.True);
             Assert.That(session.IsChainActive(0), Is.False);
         }
 

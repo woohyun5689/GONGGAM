@@ -104,8 +104,8 @@ namespace Gonggam.Rhythm
         public static Vector2 NoteCenter(int lane, float topY) => new Vector2(CenterX(lane, topY), topY);
 
         // Heads and ribbon samples must use the same clock, travel curve and projection.
-        // Special checkpoints stay on the judgement row until the session resolves them;
-        // ordinary notes can still pass the row during their late-hit window.
+        // Callers can stop travel on the judgement row; gameplay keeps unresolved
+        // heads there until the session resolves their late/recovery window.
         public static Vector2 TravellingPoint(float position, double noteTime, double displayTime,
             float approach, bool stopAtJudgement)
         {

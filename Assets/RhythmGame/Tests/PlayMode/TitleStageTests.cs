@@ -8,6 +8,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -164,6 +165,109 @@ namespace Gonggam.Rhythm.Tests
                 Assert.That(game.State, Is.EqualTo(PlayState.Ready));
             }
             finally { InputSystem.RemoveDevice(mouse); InputSystem.RemoveDevice(keyboard); }
+        }
+
+        [UnityTest]
+        public IEnumerator SongListsWithTwoAndFiveTracksRouteMouseAndTouchClicksToTheShownSong()
+        {
+            var mouse = InputSystem.AddDevice<Mouse>();
+            var touchscreen = InputSystem.AddDevice<Touchscreen>();
+            var libraryField = typeof(RhythmGameController).GetField("songLibrary", Private);
+            var songField = typeof(RhythmGameController).GetField("song", Private);
+            var originalLibrary = (SongChart[])libraryField.GetValue(game);
+            SongChart originalSong = game.SelectedSong;
+            var created = new List<SongChart>();
+            AudioClip music = root.GetComponent<AudioSource>().clip;
+            try
+            {
+                foreach (int count in new[] { 2, 5 })
+                {
+                    var songs = new SongChart[count];
+                    for (int i = 0; i < count; i++)
+                    {
+                        songs[i] = ScriptableObject.CreateInstance<SongChart>();
+                        songs[i].title = "목록 확인 " + i;
+                        songs[i].songId = "selection-flow-" + count + "-" + i;
+                        songs[i].music = music;
+                        created.Add(songs[i]);
+                    }
+                    libraryField.SetValue(game, songs);
+                    songField.SetValue(game, songs[0]);
+                    game.ReturnToSelection();
+                    yield return null;
+                    var page = root.transform.Find("Rhythm Canvas/Video-first menu/Safe Area/Content/Page");
+                    int cards = 0;
+                    foreach (Button button in page.GetComponentsInChildren<Button>())
+                        if (button.name.StartsWith("Song ", StringComparison.Ordinal)) cards++;
+                    Assert.That(cards, Is.EqualTo(Math.Min(4, count)), "Each visible track appears exactly once.");
+                    ClickSelectionWithMouse(mouse, "Song 1");
+                    Assert.That(game.SelectedSong, Is.SameAs(songs[1]));
+                    int destination = 0;
+                    if (count > 4)
+                    {
+                        ClickSelectionWithMouse(mouse, "Next song");
+                        Assert.That(game.SelectedSong, Is.SameAs(songs[2]));
+                        destination = count - 1;
+                    }
+                    ClickSelectionWithTouch(touchscreen, "Song " + destination, count);
+                    Assert.That(game.SelectedSong, Is.SameAs(songs[destination]));
+                    Assert.That(game.State, Is.EqualTo(PlayState.Ready));
+                    Assert.That(game.Session, Is.Null, "Selecting a card must not start gameplay.");
+                    Assert.That(SelectionButton("Primary").interactable, Is.True);
+                    ClickSelectionWithMouse(mouse, "Settings");
+                    Assert.That(game.State, Is.EqualTo(PlayState.Settings));
+                    ClickSelectionWithMouse(mouse, "Back");
+                    Assert.That(game.State, Is.EqualTo(PlayState.Ready));
+                    Assert.That(game.SelectedSong, Is.SameAs(songs[destination]));
+                }
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+                InputSystem.RemoveDevice(touchscreen);
+                libraryField.SetValue(game, originalLibrary);
+                songField.SetValue(game, originalSong);
+                game.ReturnToSelection();
+                foreach (SongChart song in created) Object.Destroy(song);
+            }
+        }
+
+        private Button SelectionButton(string name) => root.transform.Find(
+            "Rhythm Canvas/Video-first menu/Safe Area/Content/Page/" + name).GetComponent<Button>();
+
+        private Vector2 SelectionButtonPoint(string name)
+        {
+            Canvas.ForceUpdateCanvases();
+            var rect = (RectTransform)SelectionButton(name).transform;
+            var canvas = rect.GetComponentInParent<Canvas>();
+            return RectTransformUtility.WorldToScreenPoint(canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera,
+                rect.TransformPoint(rect.rect.center));
+        }
+
+        private void ClickSelectionWithMouse(Mouse mouse, string name)
+        {
+            Vector2 point = SelectionButtonPoint(name);
+            var module = EventSystem.current.GetComponent<InputSystemUIInputModule>();
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = point, buttons = 1 });
+            InputSystem.Update();
+            module.Process();
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
+            InputSystem.Update();
+            module.Process();
+        }
+
+        private void ClickSelectionWithTouch(Touchscreen touchscreen, string name, int id)
+        {
+            Vector2 point = SelectionButtonPoint(name);
+            var module = EventSystem.current.GetComponent<InputSystemUIInputModule>();
+            InputSystem.QueueStateEvent(touchscreen, new TouchState
+                { touchId = id, phase = UnityEngine.InputSystem.TouchPhase.Began, position = point });
+            InputSystem.Update();
+            module.Process();
+            InputSystem.QueueStateEvent(touchscreen, new TouchState
+                { touchId = id, phase = UnityEngine.InputSystem.TouchPhase.Ended, position = point });
+            InputSystem.Update();
+            module.Process();
         }
 
         [UnityTest]

@@ -51,14 +51,15 @@ namespace Gonggam.Rhythm
     public sealed class RhythmSession
     {
         public const int LaneCount = 5;
-        public const double PerfectWindow = 0.045;
-        public const double GreatWindow = 0.090;
-        public const double GoodWindow = 0.150;
-        public const float HoldLaneTolerance = 0.65f;
-        public const float SpecialTolerance = 0.24f;
-        public const double SpecialRecoveryWindow = 0.280;
+        // Inclusive early/late windows shared by taps and flick completion.
+        public const double PerfectWindow = 0.070;
+        public const double GreatWindow = 0.130;
+        public const double GoodWindow = 0.220;
+        public const float HoldLaneTolerance = 0.80f;
+        public const float SpecialTolerance = 0.28f;
+        public const double SpecialRecoveryWindow = 0.360;
         public const string SpecialScoreKeySuffix = ".centre-easy-v1";
-        public const double HoldDriftGrace = 0.120;
+        public const double HoldDriftGrace = 0.180;
         public const double ResumeGrabWindow = 0.350;
         public const float FlickTravel = 0.18f;
         public const double FlickWindow = 0.16;
@@ -91,6 +92,13 @@ namespace Gonggam.Rhythm
             public bool Active = true, NeedsGrab;
         }
         private readonly int[] counts = new int[5];
+        private struct ComboEvent
+        {
+            public int NoteIndex, Combo, MaxCombo;
+            public double Time;
+            public bool Miss;
+        }
+        private readonly List<ComboEvent> comboEvents = new List<ComboEvent>();
         private long weight;
         private int expiryCursor;
 
@@ -250,9 +258,10 @@ namespace Gonggam.Rhythm
                 if (!resolved[expiryCursor] &&
                     !(holds.TryGetValue(notes[expiryCursor].chainId, out Hold hold) && hold.Active))
                 {
-                    Resolve(expiryCursor, Judgement.Miss, songTime - notes[expiryCursor].time);
+                    double expiredAt = notes[expiryCursor].time + GoodWindow + Epsilon;
+                    Resolve(expiryCursor, Judgement.Miss, songTime - notes[expiryCursor].time, expiredAt);
                     for (int node = next[expiryCursor]; node >= 0; node = next[node])
-                        if (!resolved[node]) Resolve(node, Judgement.Miss, songTime - notes[node].time);
+                        if (!resolved[node]) Resolve(node, Judgement.Miss, songTime - notes[node].time, expiredAt);
                 }
                 expiryCursor++;
             }
@@ -271,16 +280,8 @@ namespace Gonggam.Rhythm
             {
                 if (!hold.Active) continue;
                 if (!hold.NeedsGrab && hold.Pointer == pointer) return none;
-                if (hold.NeedsGrab && songTime <= hold.GrabUntil && Math.Abs(lanePosition - Target(hold.Node, songTime)) <= Tolerance(hold.Node))
-                {
-                    hold.NeedsGrab = false;
-                    hold.Pointer = pointer;
-                    hold.Position = lanePosition;
-                    hold.SampleTime = songTime;
-                    Track(hold, lanePosition, songTime);
-                    return none;
-                }
             }
+            if (TryResumeHold(pointer, lanePosition, songTime, false)) return none;
             ExpireUnstartedNotes(songTime);
             int lane = Math.Min(4, Math.Max(0, (int)Math.Floor(lanePosition + 0.5f)));
             // Always consume the earliest hittable note in this lane; a press resolves one note only.
@@ -294,7 +295,7 @@ namespace Gonggam.Rhythm
                 double distance = Math.Abs(error);
                 Judgement judgement = distance <= PerfectWindow + Epsilon ? Judgement.Perfect :
                     distance <= GreatWindow + Epsilon ? Judgement.Great : Judgement.Good;
-                HitResult result = Resolve(i, judgement, error);
+                HitResult result = Resolve(i, judgement, error, songTime);
                 if (next[i] >= 0)
                     holds[notes[i].chainId] = new Hold { Node = i, Pointer = pointer, Position = lanePosition, SampleTime = songTime };
                 return result;
@@ -317,6 +318,9 @@ namespace Gonggam.Rhythm
         public void SustainSpecial(int pointer, float position, double songTime)
         {
             if (suspended || float.IsNaN(position) || float.IsInfinity(position) || position < 1.5f || position >= 2.5f) return;
+            // A fresh grab can start outside the moving target. Let that same contact
+            // reconnect after dragging into range, without accepting pre-pause contacts.
+            if (TryResumeHold(pointer, position, songTime, true)) return;
             Move(pointer, position, songTime);
             foreach (Hold hold in holds.Values)
                 if (hold.Active && hold.Pointer == pointer) return;
@@ -327,6 +331,27 @@ namespace Gonggam.Rhythm
                 Press(pointer, position, songTime);
                 return;
             }
+        }
+
+        private bool TryResumeHold(int pointer, float position, double time, bool specialOnly)
+        {
+            if (!contacts.TryGetValue(pointer, out Contact contact) || time < contact.Time ||
+                (specialOnly && contact.Lane != 2)) return false;
+            foreach (Hold hold in holds.Values)
+                if (hold.Active && !hold.NeedsGrab && hold.Pointer == pointer) return false;
+            foreach (Hold hold in holds.Values)
+            {
+                if (!hold.Active || !hold.NeedsGrab || time > hold.GrabUntil ||
+                    (specialOnly && !notes[hold.Node].special) ||
+                    Math.Abs(position - Target(hold.Node, time)) > Tolerance(hold.Node)) continue;
+                hold.NeedsGrab = false;
+                hold.Pointer = pointer;
+                hold.Position = position;
+                hold.SampleTime = time;
+                Track(hold, position, time);
+                return true;
+            }
+            return false;
         }
 
         public void Release(int pointer, double songTime)
@@ -365,7 +390,7 @@ namespace Gonggam.Rhythm
             if (!hold.Active || time < hold.SampleTime) return;
             if (hold.NeedsGrab)
             {
-                if (time > hold.GrabUntil) Break(hold, time);
+                if (time > hold.GrabUntil) Break(hold, hold.GrabUntil);
                 return;
             }
             double start = hold.SampleTime;
@@ -400,7 +425,8 @@ namespace Gonggam.Rhythm
             if (!onPath)
             {
                 if (double.IsNaN(hold.OutsideSince)) hold.OutsideSince = time;
-                if (time - hold.OutsideSince > HoldDriftGrace + Epsilon) Break(hold, time);
+                if (time - hold.OutsideSince > HoldDriftGrace + Epsilon)
+                    Break(hold, hold.OutsideSince + HoldDriftGrace + Epsilon);
                 return;
             }
             hold.OutsideSince = double.NaN;
@@ -408,7 +434,7 @@ namespace Gonggam.Rhythm
             if (end >= 0 && time + Epsilon >= notes[end].time)
             {
                 if (time - notes[end].time > GoodWindow + Epsilon) { Break(hold, time); return; }
-                Resolve(end, Judgement.Perfect, 0);
+                Resolve(end, Judgement.Perfect, 0, Math.Max(time, notes[end].time));
                 hold.Node = end;
                 if (next[end] < 0) hold.Active = false;
             }
@@ -418,7 +444,7 @@ namespace Gonggam.Rhythm
         {
             hold.Active = false;
             for (int node = next[hold.Node]; node >= 0; node = next[node])
-                if (!resolved[node]) Resolve(node, Judgement.Miss, time - notes[node].time);
+                if (!resolved[node]) Resolve(node, Judgement.Miss, time - notes[node].time, time);
         }
 
         private void SampleSpecial(Hold hold, float position, double time)
@@ -435,7 +461,8 @@ namespace Gonggam.Rhythm
             Judgement result = late > SpecialRecoveryWindow + Epsilon ? Judgement.Miss :
                 late <= PerfectWindow + Epsilon ? Judgement.Perfect :
                 late <= GreatWindow + Epsilon ? Judgement.Great : Judgement.Good;
-            Resolve(end, result, late);
+            Resolve(end, result, late, result == Judgement.Miss
+                ? notes[end].time + SpecialRecoveryWindow + Epsilon : Math.Max(time, notes[end].time));
             hold.Node = end;
             if (next[end] < 0) hold.Active = false;
         }
@@ -500,23 +527,47 @@ namespace Gonggam.Rhythm
                 if (direction != (notes[i].gesture == NoteGesture.FlickLeft ? -1 : 1)) return none;
                 double distance = Math.Abs(error);
                 return Resolve(i, distance <= PerfectWindow + Epsilon ? Judgement.Perfect :
-                    distance <= GreatWindow + Epsilon ? Judgement.Great : Judgement.Good, error);
+                    distance <= GreatWindow + Epsilon ? Judgement.Great : Judgement.Good, error, songTime);
             }
             return none;
         }
 
-        private HitResult Resolve(int index, Judgement judgement, double error)
+        private void RecordCombo(int index, bool miss, double time)
+        {
+            // Independent pointers may report a held checkpoint before an older miss
+            // is discovered. Replay only the affected suffix in judgement-time order.
+            int first = 0, last = comboEvents.Count;
+            while (first < last)
+            {
+                int middle = first + (last - first) / 2;
+                ComboEvent item = comboEvents[middle];
+                if (item.Time < time || (item.Time == time && item.NoteIndex < index)) first = middle + 1;
+                else last = middle;
+            }
+            comboEvents.Insert(first, new ComboEvent { NoteIndex = index, Time = time, Miss = miss });
+            int combo = first == 0 ? 0 : comboEvents[first - 1].Combo;
+            int maximum = first == 0 ? 0 : comboEvents[first - 1].MaxCombo;
+            for (int i = first; i < comboEvents.Count; i++)
+            {
+                ComboEvent item = comboEvents[i];
+                combo = item.Miss ? 0 : combo + 1;
+                maximum = Math.Max(maximum, combo);
+                item.Combo = combo;
+                item.MaxCombo = maximum;
+                comboEvents[i] = item;
+            }
+            Combo = combo;
+            MaxCombo = maximum;
+        }
+
+        private HitResult Resolve(int index, Judgement judgement, double error, double judgedAt)
         {
             resolved[index] = true;
             JudgedNotes++;
             counts[(int)judgement]++;
-            if (judgement == Judgement.Miss) Combo = 0;
-            else
-            {
-                Combo++;
-                MaxCombo = Math.Max(MaxCombo, Combo);
+            RecordCombo(index, judgement == Judgement.Miss, judgedAt);
+            if (judgement != Judgement.Miss)
                 weight += judgement == Judgement.Perfect ? 1000 : judgement == Judgement.Great ? 700 : 400;
-            }
             var result = new HitResult(index, judgement, error);
             Judged?.Invoke(result);
             return result;

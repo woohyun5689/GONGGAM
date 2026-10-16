@@ -1,0 +1,25 @@
+{
+  "revision": 11,
+  "basis": "Arrange the Narzum vocal score by actual pitch register, source rests, phrase endings and simultaneous voiced notes. Pitch boundaries are selected for each register passage. Hand alternation is a recovery fallback, never the primary musical pattern.",
+  "sections": [
+    {"name":"opening_dialogue","measures":[1,12],"pitch_cuts":[62,65,69],"intent":"Low anchors and singer replies; keep repeated quarter notes on their lane"},
+    {"name":"upper_short_replies","measures":[13,20],"pitch_cuts":[66,70,74],"intent":"Short ascending and descending answers across the upper register"},
+    {"name":"expanded_lead","measures":[21,36],"pitch_cuts":[64,69,73],"intent":"Wider melodic contours and audible long-note landings"},
+    {"name":"fragment_break","measures":[37,40],"pitch_cuts":[68,71,74],"intent":"Leave the scored space between upper-register fragments"},
+    {"name":"low_return","measures":[41,48],"pitch_cuts":[61,64,67],"intent":"Low held anchors and measured replies after the break"},
+    {"name":"register_rise","measures":[49,56],"pitch_cuts":[65,69,74],"intent":"Follow the rising range without compulsory left-right alternation"},
+    {"name":"layered_answers","measures":[57,76],"pitch_cuts":[62,67,72],"intent":"Hold the sustained voice while the free hand answers; simultaneous scored tones can form cadence chords"},
+    {"name":"dense_finale","measures":[77,92],"pitch_cuts":[66,70,74],"intent":"Pitch-shaped runs, short repeated-tone anchors and two-hand phrase accents"},
+    {"name":"closing_answers","measures":[93,97],"pitch_cuts":[65,69,73],"intent":"Resolve onto the final low replies and preserve the ending rests"}
+  ],
+  "centre_windows": [
+    {"measures":[9,12],"intent":"opening answer"},
+    {"measures":[29,32],"intent":"expanded lead cadence"},
+    {"measures":[49,52],"intent":"register change"},
+    {"measures":[69,72],"intent":"layered phrase release"},
+    {"measures":[89,92],"intent":"finale contour"}
+  ],
+  "phrase_boundaries": "A scored rest of at least half a beat, a separated singer change after four attacks, a section change, or a long-note landing after eight beats. Long uninterrupted runs split after sixteen beats.",
+  "flicks": "Short phrase-final attacks followed by a genuine source gap; no periodic time trigger.",
+  "chords": "Only different, audio-supported primary score pitches starting within 12 ms, at a phrase head or tail; two free thumbs are required. No duplicated single voice."
+}

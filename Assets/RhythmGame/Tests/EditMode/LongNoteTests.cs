@@ -69,7 +69,7 @@ namespace Gonggam.Rhythm.Tests
             var session = new RhythmSession(new[] { new ChartNote(2, 1, 1), new ChartNote(2, 2, 1) });
             session.Press(7, 2, 1);
             session.Move(7, float.NaN, 1.01);
-            session.Move(7, 2, 1.08);
+            session.Move(7, 2, 1.16);
             session.Advance(2);
             Assert.That(session.Score, Is.EqualTo(1000000));
             session = new RhythmSession(new[] { new ChartNote(2, 1, 1), new ChartNote(2, 2, 1) });

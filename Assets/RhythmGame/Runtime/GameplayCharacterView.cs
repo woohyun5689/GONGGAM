@@ -112,6 +112,12 @@ namespace Gonggam.Rhythm
             }
         }
 
+        public void SetLessonHighlight(int lane)
+        {
+            for (int i = 0; i < graphics.Length; i++)
+                graphics[i].color = lane < 0 || lane == i ? Color.white : new Color(.55f, .55f, .55f, 1);
+        }
+
         public void SetCenterPosition(float position)
         {
             float shift = (PerspectiveLaneGeometry.PathX(Mathf.Clamp(position, 1.66f, 2.34f), 885) -

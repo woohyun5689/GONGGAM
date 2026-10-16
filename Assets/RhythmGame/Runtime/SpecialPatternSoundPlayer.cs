@@ -3,27 +3,31 @@ using UnityEngine;
 
 namespace Gonggam.Rhythm
 {
-    // Accents are one-shots; the quiet shaker follows the held path and song clock.
+    // One-shots mark the path's milestones; a quiet loop follows active tracking.
     public sealed class SpecialPatternSoundPlayer : IDisposable
     {
-        private const float ProgressGain = 0.22f;
+        private const float StartGain = 0.45f;
+        private const float ProgressGain = 0.045f;
+        private const float StepGain = 0.65f;
+        private const float CompleteGain = 0.80f;
         private readonly AudioSource accents, progress;
-        private readonly AudioClip start, loop, complete;
+        private readonly NoteSoundPalette sounds;
+        private readonly AudioClip loop;
         private RhythmSession session;
         private int head = -1;
 
-        public SpecialPatternSoundPlayer(Transform parent)
+        public SpecialPatternSoundPlayer(Transform parent) : this(parent, new NoteSoundPalette()) { }
+
+        internal SpecialPatternSoundPlayer(Transform parent, NoteSoundPalette sounds)
         {
+            this.sounds = sounds;
             accents = CreateSource(parent, "Special pattern accents");
             progress = CreateSource(parent, "Special pattern shaker");
-            start = Resources.Load<AudioClip>("Rhythm/SpecialStart");
-            loop = Resources.Load<AudioClip>("Rhythm/SpecialShakerLoop");
-            complete = Resources.Load<AudioClip>("Rhythm/SpecialComplete");
+            loop = Resources.Load<AudioClip>("Rhythm/Minimal/streaming");
             progress.clip = loop;
             progress.loop = true;
             progress.volume = 0;
-            if (start == null || loop == null || complete == null)
-                Debug.LogWarning("Special pattern audio resources are missing.");
+            if (loop == null) Debug.LogWarning("Minimal centre support loop is missing.");
         }
 
         private static AudioSource CreateSource(Transform parent, string name)
@@ -34,6 +38,7 @@ namespace Gonggam.Rhythm
             source.playOnAwake = false;
             source.spatialBlend = 0;
             source.dopplerLevel = 0;
+            source.pitch = 1;
             source.priority = 64;
             source.ignoreListenerPause = true;
             return source;
@@ -50,6 +55,8 @@ namespace Gonggam.Rhythm
         public void Judge(RhythmSession value, HitResult result, float bpm, float volume)
         {
             UseSession(value);
+            if (value == null || result.NoteIndex < 0 || result.NoteIndex >= value.TotalNotes ||
+                result.Judgement == Judgement.None) return;
             ChartNote note = value.GetNote(result.NoteIndex);
             if (!note.special) return;
             bool success = result.Judgement == Judgement.Perfect || result.Judgement == Judgement.Great ||
@@ -58,32 +65,43 @@ namespace Gonggam.Rhythm
             {
                 if (!success) return;
                 Stop();
-                head = result.NoteIndex;
-                progress.pitch = Mathf.Clamp(bpm / 120f, 0.25f, 3f);
-                PlayAccent(start, result.Judgement, volume);
+                // Keep the accepted head even while muted. The session registers its
+                // active hold after emitting this judgement, so Tick checks tracking.
+                bool hasPath = value.NextInChain(result.NoteIndex) >= 0;
+                head = hasPath ? result.NoteIndex : -1;
+                PlayAccent(hasPath ? sounds.Original : sounds.Step(value, result.NoteIndex), result.Judgement, volume,
+                    hasPath ? StartGain : CompleteGain);
             }
             else if (head >= 0 && value.GetNote(head).chainId == note.chainId)
             {
-                if (!success) StopProgress();
+                // A missed middle checkpoint can recover; silence it without losing
+                // the head or replaying the start cue when tracking resumes.
+                if (!success) Stop();
                 if (value.NextInChain(result.NoteIndex) < 0)
                 {
                     StopProgress();
                     head = -1;
-                    if (success) PlayAccent(complete, result.Judgement, volume * 0.78f);
+                    if (success) PlayAccent(sounds.Step(value, result.NoteIndex), result.Judgement, volume, CompleteGain);
                 }
+                else if (success) PlayAccent(sounds.Step(value, result.NoteIndex), result.Judgement, volume, StepGain);
             }
         }
 
-        private void PlayAccent(AudioClip clip, Judgement judgement, float volume)
+        private void PlayAccent(AudioClip clip, Judgement judgement, float volume, float gain)
         {
             if (clip == null || volume <= 0 || accents == null || !accents.isActiveAndEnabled) return;
             float strength = judgement == Judgement.Perfect ? 1 : judgement == Judgement.Great ? 0.95f : 0.88f;
-            accents.PlayOneShot(clip, Mathf.Clamp01(volume) * strength);
+            accents.PlayOneShot(clip, Mathf.Clamp01(volume) * strength * gain);
         }
 
         public void Tick(RhythmSession value, double songTime, float volume, float deltaTime)
         {
             UseSession(value);
+            if (volume <= 0)
+            {
+                Stop();
+                return;
+            }
             if (session == null || head < 0 || progress == null || !progress.isActiveAndEnabled) return;
             if (!session.IsChainActive(head))
             {
@@ -91,17 +109,13 @@ namespace Gonggam.Rhythm
                 head = -1;
                 return;
             }
-            if (volume <= 0)
-            {
-                Stop();
-                return;
-            }
             float target = session.IsChainTracking(head) ? Mathf.Clamp01(volume) * ProgressGain : 0;
-            if (target > 0 && !progress.isPlaying && loop != null)
+            if (target > 0 && !progress.isPlaying && loop != null && loop.samples > 0)
             {
-                // Seeking from song time keeps the shaker in phase after drift, mute or pause.
+                // BPM does not change a cue's pitch or duration. Seeking from song
+                // time preserves the loop's phase after drift, mute or pause.
                 double elapsed = Math.Max(0, songTime - session.GetNote(head).time);
-                progress.timeSamples = (int)(elapsed * progress.pitch * loop.frequency % loop.samples);
+                progress.timeSamples = (int)(elapsed * loop.frequency % loop.samples);
                 progress.Play();
             }
             progress.volume = Mathf.MoveTowards(progress.volume, target, ProgressGain * Math.Max(0, deltaTime) / 0.04f);

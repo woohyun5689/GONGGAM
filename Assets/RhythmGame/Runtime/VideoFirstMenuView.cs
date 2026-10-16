@@ -10,7 +10,7 @@ namespace Gonggam.Rhythm
     public sealed class VideoFirstMenuView : IDisposable
     {
         private readonly RhythmGameController game;
-        private readonly RectTransform root, safeArea, content, referenceSafeArea;
+        private readonly RectTransform root, safeArea, content, referenceSafeArea, playfieldContent;
         private readonly Font font;
         private readonly VideoBackdrop background;
         private readonly AudioSource previewAudio;
@@ -22,6 +22,7 @@ namespace Gonggam.Rhythm
         private readonly System.Collections.Generic.List<RawImage> thumbnails = new System.Collections.Generic.List<RawImage>();
         private bool isTitle;
         private MenuCharacterView characterView;
+        private SongSelectionFanView selectionView;
         private float characterTime;
         private int characterFrame = -1;
         private bool skipCharacterDelta;
@@ -53,6 +54,7 @@ namespace Gonggam.Rhythm
             font = Resources.Load<Font>("Rhythm/Fonts/NanumGothic-Regular") ??
                 Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             characters = Resources.Load<Texture2D>("Rhythm/Menu/Characters");
+            playfieldContent = playContent;
             referenceSafeArea = (RectTransform)playContent.parent;
             root = Stretch("Video-first menu", canvas.transform);
             background = root.gameObject.AddComponent<VideoBackdrop>();
@@ -82,7 +84,7 @@ namespace Gonggam.Rhythm
         }
 
         private void Open(bool newVideo, bool pauseOverlay = false, bool useSelectedVideo = false, bool titleScreen = false,
-            bool resultScreen = false)
+            bool resultScreen = false, bool selectionScreen = false)
         {
             bool wasVisible = IsVisible;
             bool wasPaused = isPauseOverlay;
@@ -90,6 +92,8 @@ namespace Gonggam.Rhythm
             isTitle = titleScreen;
             if (!wasVisible || wasPaused) skipCharacterDelta = true;
             isPauseOverlay = pauseOverlay;
+            // Only the pause menu shares its background with the playfield.
+            playfieldContent.gameObject.SetActive(pauseOverlay);
             root.gameObject.SetActive(true);
             root.SetAsLastSibling();
             videoSurface.SetActive(!pauseOverlay && !isTitle);
@@ -97,8 +101,8 @@ namespace Gonggam.Rhythm
             titleStage.gameObject.SetActive(isTitle);
             if (pauseOverlay || isTitle) StopPreview();
             // Pausing shows the frozen gameplay underneath, never a random menu video.
-            scrim.LeftOpacity = pauseOverlay ? 0.42f : resultScreen ? 0.24f : 0.86f;
-            scrim.RightOpacity = pauseOverlay ? 0.42f : resultScreen ? 0.24f : 0.18f;
+            scrim.LeftOpacity = pauseOverlay ? 0.42f : selectionScreen ? 0.20f : resultScreen ? 0.24f : 0.86f;
+            scrim.RightOpacity = pauseOverlay ? 0.42f : selectionScreen ? 0.26f : resultScreen ? 0.24f : 0.18f;
             scrim.SetVerticesDirty();
             if (!pauseOverlay && !isTitle)
             {
@@ -120,6 +124,14 @@ namespace Gonggam.Rhythm
                     clockStarted = false;
                 }
             }
+            // Keep sleeve transforms and pointer capture alive while changing tracks.
+            // Video preparation remains independent of the UI animation.
+            if (selectionScreen && selectionView != null && page != null && wasVisible && !wasPaused && !wasTitle)
+            {
+                page.gameObject.SetActive(true);
+                return;
+            }
+            selectionView = null;
             if (page != null)
             {
                 page.gameObject.SetActive(false);
@@ -132,7 +144,7 @@ namespace Gonggam.Rhythm
             backgroundCaption = null;
             page = Stretch("Page", content);
             pageAnchor = ResponsiveUi.TopLeft;
-            if (!pauseOverlay && !isTitle && !resultScreen)
+            if (!pauseOverlay && !isTitle && !resultScreen && !selectionScreen)
             {
                 Panel("Background credit panel", new Rect(1018, 30, 592, 54), charcoal, 27, ResponsiveUi.TopRight);
                 backgroundCaption = Label("Background credit", "", new Rect(1040, 42, 548, 30), 17, anchor: ResponsiveUi.TopRight);
@@ -174,73 +186,22 @@ namespace Gonggam.Rhythm
         public void PlayTitleExit(Vector2 screenPoint) => titleStage.BeginExit(screenPoint);
         public void CancelTitleExit() => titleStage.CancelExit();
 
+        public void SetSelectionDirection(int direction) => selectionView?.SetDirection(direction);
+
         public void ShowSelection(bool newVideo = false)
         {
             bool changedSong = hasSelection && lastSelection != game.SelectedSong;
             hasSelection = true;
             lastSelection = game.SelectedSong;
-            Open(newVideo, useSelectedVideo: true);
-            SongChart song = game.SelectedSong;
-            Button("Back", "타이틀", new Rect(64, 30, 208, 72), game.ReturnToTitle, symbol: PauseActionIconGraphic.Symbol.Back);
-            Button("Settings", "설정", new Rect(292, 30, 240, 72), game.ShowSettings, symbol: PauseActionIconGraphic.Symbol.Settings);
-            if (game.HasChart) Button("Practice", "조작 연습", new Rect(552, 30, 250, 90), game.ReplayTutorial);
-            Label("Eyebrow", "노래 선택", new Rect(68, 137, 720, 42), 26);
-            Label("Title", song != null ? song.title : "NEON STEPS", new Rect(64, 185, 1150, 102), 76, true);
-            float seconds = song != null && song.music != null ? song.music.length : 0;
-            string length = TimeSpan.FromSeconds(seconds).ToString(@"m\:ss");
-            string details = song != null ? song.artist + "   /   " + song.bpm.ToString("0") + " BPM   /   " + length : "Original synth demo / 120 BPM";
-            Label("Subtitle", details, new Rect(70, 300, 1000, 48), 29);
-            Label("Chart", game.HasChart ? "탭 · 홀드 · 플릭 · 중앙 드래그" : "MUSIC + VIDEO", new Rect(70, 365, 1000, 44), 26);
-            Label("Best", "BEST  " + game.SelectedBestScore.ToString("N0"), new Rect(70, 417, 550, 42), 24);
-            if (game.HasChart)
-                Label("Controls", "처음이라면 ‘조작 연습’에서 직접 익혀 보세요", new Rect(70, 466, 1050, 44), 26);
-            Button("Primary", "플레이", new Rect(1182, 407, 420, 72), game.StartSong, true, PauseActionIconGraphic.Symbol.Play, ResponsiveUi.TopRight);
-
-            var stripBounds = new Rect(58, 516, 1556, 217);
-            var strip = Panel("Filmstrip", stripBounds, new Color(0.08f, 0.08f, 0.09f, 0.66f), 28);
-            ResponsiveUi.Span(strip.rectTransform, stripBounds, ResponsiveUi.BottomLeft, ResponsiveUi.BottomRight);
-            int count = game.SongCount;
-            int slots = Mathf.Min(count, 4);
-            float cardWidth = slots > 0 ? Mathf.Min(350, 1228f / slots - 16) : 350;
-            int first = Mathf.Clamp(game.SelectedSongIndex - 1, 0, Mathf.Max(0, count - slots));
-            for (int slot = 0; slot < slots; slot++)
+            Open(newVideo, useSelectedVideo: true, selectionScreen: true);
+            if (selectionView == null)
             {
-                int index = first + slot;
-                SongChart item = game.SongAt(index);
-                float x = 222 + slot * (cardWidth + 16);
-                bool selected = item == song;
-                var card = MenuButtonStyle.Create(Rect("Song " + index, page, new Rect(x, 540, cardWidth, 165)),
-                    "", font, () => game.SelectSong(index), card: true);
-                AnchorSongCard((RectTransform)card.transform, new Rect(x, 540, cardWidth, 165), x, cardWidth);
-                card.gameObject.AddComponent<Mask>().showMaskGraphic = true;
-                Texture2D thumbnail = item != null ? item.menuThumbnail : null;
-                if (thumbnail != null)
-                {
-                    var art = Stretch("Video still", card.transform).gameObject.AddComponent<RawImage>();
-                    art.texture = thumbnail;
-                    art.raycastTarget = false;
-                    thumbnails.Add(art);
-                    // The still is confined to the card; fill its width without distorting it.
-                    art.uvRect = Crop((float)thumbnail.width / thumbnail.height, cardWidth / 165);
-                    var shade = Stretch("Caption shade", card.transform).gameObject.AddComponent<Image>();
-                    shade.color = new Color(0, 0, 0, 0.74f);
-                    shade.raycastTarget = false;
-                    shade.rectTransform.anchorMax = new Vector2(1, 0.3f);
-                }
-                var caption = Label("Song caption " + index, item != null ? item.title : "Unavailable",
-                    new Rect(x + 14, 661, cardWidth - 28, 36), 22, selected);
-                AnchorSongCard(caption.rectTransform, new Rect(x + 14, 661, cardWidth - 28, 36), x, cardWidth);
-                caption.alignment = TextAnchor.MiddleCenter;
-                var border = Panel("Song border " + index, new Rect(x, 540, cardWidth, 165),
-                    selected ? paper : new Color(1, 1, 1, .3f), MenuButtonStyle.Radius);
-                border.BorderWidth = selected ? 3 : 1.5f;
-                AnchorSongCard(border.rectTransform, new Rect(x, 540, cardWidth, 165), x, cardWidth);
+                selectionView = page.gameObject.AddComponent<SongSelectionFanView>();
+                selectionView.Initialize(game, font, characters);
+                characterView = selectionView.Characters;
+                characterView?.SetElapsedTime(characterTime);
             }
-            Button("Previous song", "", new Rect(80, 583, 90, 90), () => game.ChangeSong(-1), symbol: PauseActionIconGraphic.Symbol.Previous, anchor: ResponsiveUi.BottomLeft).interactable = count > 1;
-            Button("Next song", "", new Rect(1502, 583, 90, 90), () => game.ChangeSong(1), symbol: PauseActionIconGraphic.Symbol.Next, anchor: ResponsiveUi.BottomRight).interactable = count > 1;
-            Label("Selection index", count > 0 ? (game.SelectedSongIndex + 1) + " / " + count : "DEMO",
-                new Rect(1497, 686, 94, 30), 18, anchor: ResponsiveUi.BottomRight).alignment = TextAnchor.MiddleCenter;
-            Characters(new Rect(491, 694, 690, 230), MenuCharacterMood.Selection);
+            else selectionView.RefreshSong(changedSong);
             if (changedSong) characterView?.ReactToSelection();
         }
 
@@ -453,8 +414,10 @@ namespace Gonggam.Rhythm
 
         public void Hide()
         {
+            selectionView?.CancelInput();
             StopPreview();
             root.gameObject.SetActive(false);
+            playfieldContent.gameObject.SetActive(true);
             skipCharacterDelta = true;
         }
 
@@ -511,9 +474,12 @@ namespace Gonggam.Rhythm
         public void SetPageVisible(bool visible)
         {
             if (page == null) return;
+            if (!visible) selectionView?.CancelInput();
             if (page.gameObject.activeSelf != visible) skipCharacterDelta = true;
             page.gameObject.SetActive(visible);
-            if (isTitle) titleStage.gameObject.SetActive(visible);
+            // The title is also the full-screen background. Keep it behind transitions,
+            // and hide only its start prompt with the other page controls.
+            if (isTitle) titleStage.StartPrompt.gameObject.SetActive(visible);
         }
 
         public void Suspend(bool pause)
@@ -524,6 +490,7 @@ namespace Gonggam.Rhythm
             titleStage.SkipNextDelta();
             if (pause)
             {
+                selectionView?.CancelInput();
                 suspendedAt = AudioSettings.dspTime;
                 background.Pause();
                 previewAudio.Pause();
@@ -557,6 +524,7 @@ namespace Gonggam.Rhythm
                         else characterTime += Time.unscaledDeltaTime;
                     }
                     characterView?.SetElapsedTime(characterTime);
+                    selectionView?.Tick();
                 }
                 TickPreview();
             }
@@ -568,6 +536,7 @@ namespace Gonggam.Rhythm
         {
             if (root == null) return;
             ResponsiveUi.MirrorSafeArea(safeArea, referenceSafeArea);
+            selectionView?.RefreshLayout();
             foreach (RawImage art in thumbnails)
             {
                 if (art == null || art.texture == null) continue;
@@ -652,12 +621,6 @@ namespace Gonggam.Rhythm
             var rect = Stretch(name, parent);
             ResponsiveUi.Pin(rect, bounds, anchor ?? pageAnchor);
             return rect;
-        }
-
-        private static void AnchorSongCard(RectTransform rect, Rect bounds, float x, float width)
-        {
-            // Expand the card row between the fixed navigation buttons, retaining vertical size and caption padding.
-            ResponsiveUi.Span(rect, bounds, new Vector2((x - 222) / 1228, 0), new Vector2((x + width - 222) / 1228, 0));
         }
 
         public void Dispose()

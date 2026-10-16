@@ -339,6 +339,15 @@ def main():
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--report-dir", type=Path, help="Optional analysis JSON output directory")
     args = parser.parse_args()
+    # These profiles create the historical mixed-audio draft. A score-authored
+    # chart must not silently revert to that draft when this old command is used.
+    if args.write:
+        protected = [folder for folder in PROFILES
+                     if "-score-" in (SONGS / folder / "Song.asset").read_text(encoding="utf-8")]
+        if protected:
+            parser.error("Score-authored charts are registered: " + ", ".join(protected)
+                         + ". Use their Tools/score_rechart_*.py authoring commands; "
+                         "this mixed-audio draft writer cannot replace them.")
     for folder, profile in PROFILES.items():
         path = SONGS / folder / "Music.wav"
         duration, times, strengths, bands, rms = analyze_audio(path)

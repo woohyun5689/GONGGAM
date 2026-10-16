@@ -141,22 +141,26 @@ namespace Gonggam.Rhythm.Tests
                     var page = (RectTransform)root.transform.Find("Rhythm Canvas/Video-first menu/Safe Area/Content/Page");
                     if (screen == "selection")
                     {
-                        AssertInset(page, "Back", left: 64, top: 30, width: 208, height: 90);
-                        AssertInset(page, "Settings", left: 292, top: 30, width: 240, height: 90);
-                        AssertInset(page, "Primary", right: 70, top: 407, width: 420, height: 90);
-                        AssertInset(page, "Previous song", left: 80, bottom: 268, width: 90, height: 90);
-                        AssertInset(page, "Next song", right: 80, bottom: 268, width: 90, height: 90);
-                        AssertInset(page, "Filmstrip", left: 58, right: 58, bottom: 208, height: 217);
-                        AssertInset(page, "Version", left: 64, bottom: 24);
+                        Assert.That(page.GetComponent<SongSelectionFanView>(), Is.Not.Null);
+                        foreach (string name in new[] { "Back", "Settings", "Previous song", "Next song", "Primary" })
+                        {
+                            Rect control = ScreenBounds((RectTransform)page.Find(name));
+                            float minimum = name == "Primary" ? 56 : 48;
+                            Assert.That(control.width, Is.GreaterThanOrEqualTo(minimum - 1), name);
+                            Assert.That(control.height, Is.GreaterThanOrEqualTo(minimum - 1), name);
+                        }
+                        // The four actual songs have unique sleeves; the selected sleeve remains foremost.
+                        var selected = (RectTransform)page.Find("Song " + game.SelectedSongIndex);
                         for (int i = 0; i < game.SongCount; i++)
                         {
                             var card = page.Find("Song " + i) as RectTransform;
-                            if (card == null) continue;
-                            Rect cardBounds = RelativeBounds(card, page);
-                            Rect caption = RelativeBounds((RectTransform)page.Find("Song caption " + i), page);
-                            Assert.That(caption.xMin - cardBounds.xMin, Is.EqualTo(14).Within(.1));
-                            Assert.That(cardBounds.xMax - caption.xMax, Is.EqualTo(14).Within(.1));
-                            Assert.That(cardBounds.height, Is.EqualTo(165).Within(.1));
+                            Assert.That(card, Is.Not.Null);
+                            Assert.That(card.rect.width / card.rect.height, Is.EqualTo(.8f).Within(.005));
+                            if (i != game.SelectedSongIndex)
+                            {
+                                Assert.That(selected.localScale.x, Is.GreaterThan(card.localScale.x));
+                                Assert.That(selected.GetSiblingIndex(), Is.GreaterThan(card.GetSiblingIndex()));
+                            }
                         }
                     }
                     else if (screen == "pause")
@@ -352,8 +356,14 @@ namespace Gonggam.Rhythm.Tests
         {
             var corners = new Vector3[4];
             rect.GetWorldCorners(corners);
-            Vector2 min = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
-            Vector2 max = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+            Vector2 min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+            Vector2 max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+            foreach (Vector3 corner in corners)
+            {
+                Vector2 point = RectTransformUtility.WorldToScreenPoint(camera, corner);
+                min = Vector2.Min(min, point);
+                max = Vector2.Max(max, point);
+            }
             return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 

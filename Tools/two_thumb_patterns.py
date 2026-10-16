@@ -162,6 +162,13 @@ def main():
     from pathlib import Path
     parser.add_argument('--source-dir', type=Path, default=SONGS, help='Optional original Song.asset folders to rearrange.')
     args = parser.parse_args()
+    if args.write_existing:
+        protected = [folder for folder in PROFILES
+                     if '-score-' in (SONGS / folder / 'Song.asset').read_text(encoding='utf-8')]
+        if protected:
+            parser.error('Score-authored charts are registered: ' + ', '.join(protected) +
+                         '. Use their Tools/score_rechart_*.py authoring commands; '
+                         'the legacy rearranger cannot replace source mappings or chart IDs.')
     for folder, profile in PROFILES.items():
         asset = SONGS / folder / 'Song.asset'
         original = read_asset_notes(args.source_dir / folder / 'Song.asset')

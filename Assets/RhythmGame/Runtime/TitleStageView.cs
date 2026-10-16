@@ -100,6 +100,7 @@ namespace Gonggam.Rhythm
 
         public void Open()
         {
+            startPrompt.gameObject.SetActive(true);
             elapsed = 0;
             skipDelta = false;
             lastFrame = Time.frameCount;

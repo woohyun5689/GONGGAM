@@ -80,6 +80,10 @@ namespace Gonggam.Rhythm.Tests
             InputSystem.QueueStateEvent(screen, new TouchState
             { touchId = id == 0 ? slot + 1 : id, phase = phase, position = Point(Lanes[slot]) });
 
+        private void QueueAt(int id, UnityEngine.InputSystem.TouchPhase phase, int lane, double time, float offset = 0) =>
+            InputSystem.QueueStateEvent(screen, new TouchState
+            { touchId = id, phase = phase, position = Point(lane, offset: offset) }, time);
+
         // Exercise a screen snapshot as well as the per-contact native event path.
         private void QueueTogether(UnityEngine.InputSystem.TouchPhase phase, int idBase = 1)
         {
@@ -216,6 +220,110 @@ namespace Gonggam.Rhythm.Tests
             QueueTogether(UnityEngine.InputSystem.TouchPhase.Began, 21);
             InputSystem.Update();
             Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(8));
+        }
+
+        [UnityTest]
+        public IEnumerator BufferedTapUsesItsEventTimeAndAppliesCalibrationOnce()
+        {
+            game.SetInputOffsetMs(120);
+            StartChart(new ChartNote(0, 2));
+            // Let this run's input epoch precede the simulated buffered events.
+            yield return new WaitForSecondsRealtime(.4f);
+            SetTime(2 + .12 + .3);
+            double now = InputState.currentTime;
+            QueueAt(1, UnityEngine.InputSystem.TouchPhase.Began, 0, now - .3);
+            InputSystem.Update();
+            Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(1),
+                "A 300ms delivery delay must not change an on-time calibrated tap into a miss.");
+        }
+
+        [UnityTest]
+        public IEnumerator BufferedFlickUsesTheReleaseTimestamp()
+        {
+            StartChart(new ChartNote(0, 2, gesture: NoteGesture.FlickRight));
+            yield return new WaitForSecondsRealtime(.4f);
+            SetTime(2.3);
+            double now = InputState.currentTime;
+            QueueAt(1, UnityEngine.InputSystem.TouchPhase.Began, 0, now - .35);
+            QueueAt(1, UnityEngine.InputSystem.TouchPhase.Ended, 0, now - .3, .24f);
+            InputSystem.Update();
+            Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(1),
+                "The final release movement occurred on the beat even when delivered in a later frame.");
+        }
+
+        [UnityTest]
+        public IEnumerator TouchDeltaResetCannotHideBufferedFlickOrHoldRelease()
+        {
+            StartChart(new ChartNote(1, 1.9f, 1), new ChartNote(0, 2, gesture: NoteGesture.FlickRight),
+                new ChartNote(1, 2.5f, 1));
+            yield return new WaitForSecondsRealtime(.5f);
+            SetTime(2.2);
+            double now = InputState.currentTime;
+            QueueAt(1, UnityEngine.InputSystem.TouchPhase.Began, 0, now - .3);
+            QueueAt(2, UnityEngine.InputSystem.TouchPhase.Began, 1, now - .3);
+            QueueAt(1, UnityEngine.InputSystem.TouchPhase.Moved, 0, now - .28, .02f);
+            QueueAt(2, UnityEngine.InputSystem.TouchPhase.Moved, 1, now - .28, .02f);
+            InputSystem.Update();
+            Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(1));
+            // The next input update resets both nonzero deltas at its current time
+            // before it processes these older, but genuine, release events.
+            QueueAt(1, UnityEngine.InputSystem.TouchPhase.Ended, 0, now - .2, .24f);
+            QueueAt(2, UnityEngine.InputSystem.TouchPhase.Ended, 1, now - .2, .02f);
+            InputSystem.Update();
+            Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(2));
+            Assert.That(game.Session.Count(Judgement.Miss), Is.EqualTo(1),
+                "Releasing a finger must break its hold even after a synthetic delta reset.");
+        }
+
+        [UnityTest]
+        public IEnumerator StationaryFrameDoesNotCompressABufferedSlowStroke()
+        {
+            StartChart(new ChartNote(0, 2, gesture: NoteGesture.FlickRight));
+            yield return new WaitForSecondsRealtime(.5f);
+            SetTime(2.2);
+            double now = InputState.currentTime;
+            QueueAt(1, UnityEngine.InputSystem.TouchPhase.Began, 0, now - .4);
+            InputSystem.Update();
+            game.SendMessage("Update");
+            QueueAt(1, UnityEngine.InputSystem.TouchPhase.Ended, 0, now - .1, .24f);
+            InputSystem.Update();
+            Assert.That(game.Session.JudgedNotes, Is.Zero,
+                "A 24% movement over 300ms never travels 18% within the flick's 160ms window.");
+            game.Session.Advance(2.5);
+            Assert.That(game.Session.Count(Judgement.Miss), Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator BufferedEarlyReleaseCannotFinishAHoldAtDeliveryTime()
+        {
+            StartChart(new ChartNote(0, 2, 1), new ChartNote(0, 2.3f, 1));
+            yield return new WaitForSecondsRealtime(.5f);
+            SetTime(2.4);
+            double now = InputState.currentTime;
+            QueueAt(1, UnityEngine.InputSystem.TouchPhase.Began, 0, now - .4);
+            QueueAt(1, UnityEngine.InputSystem.TouchPhase.Ended, 0, now - .2);
+            InputSystem.Update();
+            Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(1));
+            Assert.That(game.Session.Count(Judgement.Miss), Is.EqualTo(1),
+                "The finger lifted 100ms before the tail, despite delivery after the tail.");
+        }
+
+        [UnityTest]
+        public IEnumerator QueuedPressFromBeforeResumeCannotEnterTheResumedRun()
+        {
+            StartChart(new ChartNote(0, 2));
+            yield return new WaitForSecondsRealtime(.05f);
+            SetTime(2);
+            double beforePause = InputState.currentTime - .01;
+            game.PauseSong();
+            game.ResumeSong();
+            QueueAt(1, UnityEngine.InputSystem.TouchPhase.Began, 0, beforePause);
+            InputSystem.Update();
+            Assert.That(game.Session.JudgedNotes, Is.Zero);
+            QueueAt(2, UnityEngine.InputSystem.TouchPhase.Began, 0, InputState.currentTime);
+            InputSystem.Update();
+            Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(1),
+                "Only a contact created after resuming can score or reacquire a hold.");
         }
     }
 }

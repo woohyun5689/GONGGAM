@@ -1,0 +1,397 @@
+{
+  "library": "UI SFX",
+  "pack": "Minimal",
+  "repository": "https://github.com/romainsimon/uisfx",
+  "commit": "9950fe66f993a6660dab9c2651dcbcd899ffd83b",
+  "retrievedOn": "2026-10-15",
+  "audioLicense": "CC0-1.0",
+  "licenseAudioUrl": "https://raw.githubusercontent.com/romainsimon/uisfx/9950fe66f993a6660dab9c2651dcbcd899ffd83b/LICENSE-AUDIO",
+  "licenseAudioSha256": "b608f986ab3b405a626f33345ccd216fba9f6d6cb0ec8b9672a0cc3d4bbda0c9",
+  "cc0LegalCodeUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt",
+  "cc0LegalCodeSha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+  "upstreamManifestUrl": "https://raw.githubusercontent.com/romainsimon/uisfx/9950fe66f993a6660dab9c2651dcbcd899ffd83b/packages/uisfx/manifest.json",
+  "upstreamManifestSha256": "1f2b82656e343f2772b3c43e559c245e059173a7a0d0a7c1057579783439fe59",
+  "upstreamManifestVersion": "0.4.0",
+  "upstreamPackDescription": {
+    "name": "minimal",
+    "label": "Minimal",
+    "description": "Dry, precise, almost invisible.",
+    "bestFor": "Productivity, SaaS, system UI",
+    "color": "#e84d2a"
+  },
+  "conversion": {
+    "tool": "imageio-ffmpeg ffmpeg 7.1",
+    "toolPath": "D:\\NEW_MUSIC_GAME\\.verification\\media-tools\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v7.1.exe",
+    "arguments": [
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-nostdin",
+      "-n",
+      "-i",
+      "pipe:0",
+      "-map_metadata",
+      "-1",
+      "-vn",
+      "-c:a",
+      "pcm_s24le",
+      "<cue>.wav"
+    ],
+    "reason": "Upstream .ogg files contain Opus; Unity documents Ogg Vorbis support. Decode the original Opus into PCM WAV without MP3 re-encoding.",
+    "processing": "No resampling, normalization, gain, fades, trimming, channel changes or synthesis. Preserve decoder-native sample rate and channel count. Source container metadata was not copied.",
+    "verification": "Static source signature, pinned-manifest byte length, SHA-256 and WAV header inspection only. Unity import, playback, builds and tests were not run."
+  },
+  "assets": [
+    {
+      "cue": "press",
+      "resourcePath": "Rhythm/Minimal/press",
+      "sourceUrl": "https://raw.githubusercontent.com/romainsimon/uisfx/9950fe66f993a6660dab9c2651dcbcd899ffd83b/packages/uisfx/sounds/minimal/press.ogg",
+      "sourceBytes": 1493,
+      "sourceSha256": "174b27587e2bd6a26cd5af32caecd13ba73cc30df9b0c03250175d76848ca647",
+      "sourceCodec": "Ogg Opus",
+      "outputFile": "press.wav",
+      "outputBytes": 21532,
+      "outputSha256": "55546a02dd1ef0f7a8ba4ebb430cc0a8dd96633417edb1f8f06b05f8a7ac1bd9",
+      "outputCodec": "PCM signed 24-bit little-endian WAV",
+      "header": {
+        "sampleRateHz": 48000,
+        "channels": 1,
+        "bitsPerSample": 24,
+        "frames": 7143,
+        "durationSeconds": 0.1488125
+      },
+      "upstreamManifestAsset": {
+        "pack": "minimal",
+        "cue": "press",
+        "category": "input",
+        "duration": 0.149,
+        "channels": 1,
+        "loop": false,
+        "playback": "one-shot",
+        "defaultVolume": 0.2,
+        "files": {
+          "mp3": {
+            "path": "sounds/minimal/press.mp3",
+            "bytes": 1714
+          },
+          "ogg": {
+            "path": "sounds/minimal/press.ogg",
+            "bytes": 1493
+          }
+        }
+      }
+    },
+    {
+      "cue": "snap",
+      "resourcePath": "Rhythm/Minimal/snap",
+      "sourceUrl": "https://raw.githubusercontent.com/romainsimon/uisfx/9950fe66f993a6660dab9c2651dcbcd899ffd83b/packages/uisfx/sounds/minimal/snap.ogg",
+      "sourceBytes": 1983,
+      "sourceSha256": "bef57b07d082a422879b3aa0b0ad4603a9a9037e1f8219c4b17bf866b1b0cb99",
+      "sourceCodec": "Ogg Opus",
+      "outputFile": "snap.wav",
+      "outputBytes": 21532,
+      "outputSha256": "cbc6681274d600646518ab20c8cdd9967e0660250f0e0bd0e84e8e733b2160e2",
+      "outputCodec": "PCM signed 24-bit little-endian WAV",
+      "header": {
+        "sampleRateHz": 48000,
+        "channels": 1,
+        "bitsPerSample": 24,
+        "frames": 7143,
+        "durationSeconds": 0.1488125
+      },
+      "upstreamManifestAsset": {
+        "pack": "minimal",
+        "cue": "snap",
+        "category": "movement",
+        "duration": 0.149,
+        "channels": 1,
+        "loop": false,
+        "playback": "one-shot",
+        "defaultVolume": 0.2,
+        "files": {
+          "mp3": {
+            "path": "sounds/minimal/snap.mp3",
+            "bytes": 1714
+          },
+          "ogg": {
+            "path": "sounds/minimal/snap.ogg",
+            "bytes": 1983
+          }
+        }
+      }
+    },
+    {
+      "cue": "swipe",
+      "resourcePath": "Rhythm/Minimal/swipe",
+      "sourceUrl": "https://raw.githubusercontent.com/romainsimon/uisfx/9950fe66f993a6660dab9c2651dcbcd899ffd83b/packages/uisfx/sounds/minimal/swipe.ogg",
+      "sourceBytes": 2225,
+      "sourceSha256": "7824ce3366e0922d290ffd2ebc9b75458fa503a81a6e349e4a56804d7d72a511",
+      "sourceCodec": "Ogg Opus",
+      "outputFile": "swipe.wav",
+      "outputBytes": 92382,
+      "outputSha256": "0007a61490557feace2de4917c2fa200814b7105ecf07c70fec13722956812d5",
+      "outputCodec": "PCM signed 24-bit little-endian WAV",
+      "header": {
+        "sampleRateHz": 48000,
+        "channels": 2,
+        "bitsPerSample": 24,
+        "frames": 15380,
+        "durationSeconds": 0.3204166666666667
+      },
+      "upstreamManifestAsset": {
+        "pack": "minimal",
+        "cue": "swipe",
+        "category": "movement",
+        "duration": 0.32,
+        "channels": 2,
+        "loop": false,
+        "playback": "one-shot",
+        "defaultVolume": 0.14,
+        "files": {
+          "mp3": {
+            "path": "sounds/minimal/swipe.mp3",
+            "bytes": 4746
+          },
+          "ogg": {
+            "path": "sounds/minimal/swipe.ogg",
+            "bytes": 2225
+          }
+        }
+      }
+    },
+    {
+      "cue": "release",
+      "resourcePath": "Rhythm/Minimal/release",
+      "sourceUrl": "https://raw.githubusercontent.com/romainsimon/uisfx/9950fe66f993a6660dab9c2651dcbcd899ffd83b/packages/uisfx/sounds/minimal/release.ogg",
+      "sourceBytes": 1280,
+      "sourceSha256": "163c3ce0c7efd0af8ab7d5cfdf29b2e24eed07164d15eb51be9abea2bd8fbe13",
+      "sourceCodec": "Ogg Opus",
+      "outputFile": "release.wav",
+      "outputBytes": 23778,
+      "outputSha256": "a0535618765a2eebdfbded78a7c076283a1abd8dfd7983d45d643889efb97f6b",
+      "outputCodec": "PCM signed 24-bit little-endian WAV",
+      "header": {
+        "sampleRateHz": 48000,
+        "channels": 1,
+        "bitsPerSample": 24,
+        "frames": 7892,
+        "durationSeconds": 0.16441666666666666
+      },
+      "upstreamManifestAsset": {
+        "pack": "minimal",
+        "cue": "release",
+        "category": "input",
+        "duration": 0.164,
+        "channels": 1,
+        "loop": false,
+        "playback": "one-shot",
+        "defaultVolume": 0.18,
+        "files": {
+          "mp3": {
+            "path": "sounds/minimal/release.mp3",
+            "bytes": 1923
+          },
+          "ogg": {
+            "path": "sounds/minimal/release.ogg",
+            "bytes": 1280
+          }
+        }
+      }
+    },
+    {
+      "cue": "processing",
+      "resourcePath": "Rhythm/Minimal/processing",
+      "sourceUrl": "https://raw.githubusercontent.com/romainsimon/uisfx/9950fe66f993a6660dab9c2651dcbcd899ffd83b/packages/uisfx/sounds/minimal/processing.ogg",
+      "sourceBytes": 6592,
+      "sourceSha256": "4830fa75386e9d432e78456f0616a529e0ff21b17ce278ad6096173db9be836c",
+      "sourceCodec": "Ogg Opus",
+      "outputFile": "processing.wav",
+      "outputBytes": 230502,
+      "outputSha256": "8696552d161457bc1ddcca9aab3f16f8cd8ef1c33c933b4f92959b2334f27c32",
+      "outputCodec": "PCM signed 24-bit little-endian WAV",
+      "header": {
+        "sampleRateHz": 48000,
+        "channels": 1,
+        "bitsPerSample": 24,
+        "frames": 76800,
+        "durationSeconds": 1.6
+      },
+      "upstreamManifestAsset": {
+        "pack": "minimal",
+        "cue": "processing",
+        "category": "loops",
+        "duration": 1.6,
+        "channels": 1,
+        "loop": true,
+        "playback": "loop",
+        "defaultVolume": 0.08,
+        "files": {
+          "mp3": {
+            "path": "sounds/minimal/processing.mp3",
+            "bytes": 13417
+          },
+          "ogg": {
+            "path": "sounds/minimal/processing.ogg",
+            "bytes": 6592
+          }
+        }
+      }
+    },
+    {
+      "cue": "drag-start",
+      "resourcePath": "Rhythm/Minimal/drag-start",
+      "sourceUrl": "https://raw.githubusercontent.com/romainsimon/uisfx/9950fe66f993a6660dab9c2651dcbcd899ffd83b/packages/uisfx/sounds/minimal/drag-start.ogg",
+      "sourceBytes": 2105,
+      "sourceSha256": "55118c87a878463d395d7d66c87f8e732ad9198e0d1e9ae01b694cc86dbf6047",
+      "sourceCodec": "Ogg Opus",
+      "outputFile": "drag-start.wav",
+      "outputBytes": 35010,
+      "outputSha256": "0f835b1f12be5f5fd7f169e50963749ddefef4a71c86a97a96d478711dc89f49",
+      "outputCodec": "PCM signed 24-bit little-endian WAV",
+      "header": {
+        "sampleRateHz": 48000,
+        "channels": 1,
+        "bitsPerSample": 24,
+        "frames": 11636,
+        "durationSeconds": 0.24241666666666667
+      },
+      "upstreamManifestAsset": {
+        "pack": "minimal",
+        "cue": "drag-start",
+        "category": "movement",
+        "duration": 0.242,
+        "channels": 1,
+        "loop": false,
+        "playback": "one-shot",
+        "defaultVolume": 0.18,
+        "files": {
+          "mp3": {
+            "path": "sounds/minimal/drag-start.mp3",
+            "bytes": 2550
+          },
+          "ogg": {
+            "path": "sounds/minimal/drag-start.ogg",
+            "bytes": 2105
+          }
+        }
+      }
+    },
+    {
+      "cue": "streaming",
+      "resourcePath": "Rhythm/Minimal/streaming",
+      "sourceUrl": "https://raw.githubusercontent.com/romainsimon/uisfx/9950fe66f993a6660dab9c2651dcbcd899ffd83b/packages/uisfx/sounds/minimal/streaming.ogg",
+      "sourceBytes": 7746,
+      "sourceSha256": "5f4d99ac3daf2878f71e89840574ef3df819e5975c232a1adbc10cb39944f4fd",
+      "sourceCodec": "Ogg Opus",
+      "outputFile": "streaming.wav",
+      "outputBytes": 345702,
+      "outputSha256": "7c15c53f8068ba056d3d654723b634ed3af229b4ba5502f7d96d708c5c11ad40",
+      "outputCodec": "PCM signed 24-bit little-endian WAV",
+      "header": {
+        "sampleRateHz": 48000,
+        "channels": 2,
+        "bitsPerSample": 24,
+        "frames": 57600,
+        "durationSeconds": 1.2
+      },
+      "upstreamManifestAsset": {
+        "pack": "minimal",
+        "cue": "streaming",
+        "category": "loops",
+        "duration": 1.2,
+        "channels": 2,
+        "loop": true,
+        "playback": "loop",
+        "defaultVolume": 0.07,
+        "files": {
+          "mp3": {
+            "path": "sounds/minimal/streaming.mp3",
+            "bytes": 15090
+          },
+          "ogg": {
+            "path": "sounds/minimal/streaming.ogg",
+            "bytes": 7746
+          }
+        }
+      }
+    },
+    {
+      "cue": "progress-step",
+      "resourcePath": "Rhythm/Minimal/progress-step",
+      "sourceUrl": "https://raw.githubusercontent.com/romainsimon/uisfx/9950fe66f993a6660dab9c2651dcbcd899ffd83b/packages/uisfx/sounds/minimal/progress-step.ogg",
+      "sourceBytes": 1823,
+      "sourceSha256": "86c9b5c54f37d728e396f69854bf7e5dbd7a59e1522d619c1cb248f77d642308",
+      "sourceCodec": "Ogg Opus",
+      "outputFile": "progress-step.wav",
+      "outputBytes": 29394,
+      "outputSha256": "72cc1e9582a169cfc03f03725712949834aabb1adcbe6d3d0ebbf7dabe591d76",
+      "outputCodec": "PCM signed 24-bit little-endian WAV",
+      "header": {
+        "sampleRateHz": 48000,
+        "channels": 1,
+        "bitsPerSample": 24,
+        "frames": 9764,
+        "durationSeconds": 0.20341666666666666
+      },
+      "upstreamManifestAsset": {
+        "pack": "minimal",
+        "cue": "progress-step",
+        "category": "progress",
+        "duration": 0.203,
+        "channels": 1,
+        "loop": false,
+        "playback": "one-shot",
+        "defaultVolume": 0.12,
+        "files": {
+          "mp3": {
+            "path": "sounds/minimal/progress-step.mp3",
+            "bytes": 2132
+          },
+          "ogg": {
+            "path": "sounds/minimal/progress-step.ogg",
+            "bytes": 1823
+          }
+        }
+      }
+    },
+    {
+      "cue": "complete",
+      "resourcePath": "Rhythm/Minimal/complete",
+      "sourceUrl": "https://raw.githubusercontent.com/romainsimon/uisfx/9950fe66f993a6660dab9c2651dcbcd899ffd83b/packages/uisfx/sounds/minimal/complete.ogg",
+      "sourceBytes": 4687,
+      "sourceSha256": "472b8a981cb5f215e3b0d5729d985808c0b3b57de8fe19c5356cf98591fd880f",
+      "sourceCodec": "Ogg Opus",
+      "outputFile": "complete.wav",
+      "outputBytes": 93418,
+      "outputSha256": "b4d639b199ae6cb0ff16d24e81ef90839a8e70fe84e2d51251bf32e659e2a33b",
+      "outputCodec": "PCM signed 24-bit little-endian WAV",
+      "header": {
+        "sampleRateHz": 48000,
+        "channels": 1,
+        "bitsPerSample": 24,
+        "frames": 31105,
+        "durationSeconds": 0.6480208333333334
+      },
+      "upstreamManifestAsset": {
+        "pack": "minimal",
+        "cue": "complete",
+        "category": "progress",
+        "duration": 0.648,
+        "channels": 1,
+        "loop": false,
+        "playback": "one-shot",
+        "defaultVolume": 0.24,
+        "files": {
+          "mp3": {
+            "path": "sounds/minimal/complete.mp3",
+            "bytes": 5685
+          },
+          "ogg": {
+            "path": "sounds/minimal/complete.ogg",
+            "bytes": 4687
+          }
+        }
+      }
+    }
+  ]
+}
