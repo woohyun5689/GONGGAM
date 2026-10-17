@@ -17,7 +17,7 @@ OUTPUT = WORKSPACE / "output/chart-v12"
 def read_notes(path):
     notes = []
     for block in path.read_text(encoding="utf-8").split("  - lane: ")[1:]:
-        fields = re.findall(r"(lane|time|chainId|special|offset|gesture): ([-\d.]+)", "lane: " + block)
+        fields = re.findall(r"(lane|time|chainId|special|offset|gesture|endHasAttack): ([-\d.]+)", "lane: " + block)
         notes.append({k: float(v) if k in ("time", "offset") else int(v) for k, v in fields})
     return notes
 

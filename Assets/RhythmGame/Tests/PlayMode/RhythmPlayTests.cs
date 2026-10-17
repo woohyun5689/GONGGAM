@@ -47,7 +47,7 @@ namespace Gonggam.Rhythm.Tests
         private void SetSongTime(double value)
         {
             typeof(RhythmGameController).GetField("startDsp", BindingFlags.Instance | BindingFlags.NonPublic)
-                .SetValue(game, AudioSettings.dspTime - value);
+                .SetValue(game, AudioSettings.dspTime - value - (game.IsTutorial ? 0 : game.AudioOffsetMs / 1000.0));
         }
 
         private void SetTransitionDuration(float seconds) => typeof(RhythmGameController)
@@ -419,7 +419,7 @@ namespace Gonggam.Rhythm.Tests
             game.Session.Move(7, 2, 3.13f);
             Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(3));
             Assert.That(sustain.isPlaying, Is.False, "The successful tail ends its sustain immediately.");
-            Assert.That(hits.isPlaying, Is.True, "A successful tail plays scratch step 4.");
+            Assert.That(hits.isPlaying, Is.False, "A successful tail ends tracking without adding a release attack.");
             hits.Stop();
             game.PressLane(4);
             Assert.That(hits.isPlaying, Is.True, "A separate tap at the release still plays normally.");
@@ -534,7 +534,8 @@ namespace Gonggam.Rhythm.Tests
             Assert.That(original.height, Is.EqualTo(941));
             var images = root.GetComponentsInChildren<ReferenceArtworkGraphic>(true);
             Assert.That(System.Array.Exists(images, image => image.Artwork == original), Is.True);
-            Assert.That(System.Array.Exists(images, image => image.Artwork == clean), Is.True);
+            Assert.That(root.transform.Find("Rhythm Canvas/Safe Area/Content/Score card").GetComponent<MenuSurfaceGraphic>(),
+                Is.Not.Null, "The score card must not reuse artwork with a baked COMBO caption.");
             foreach (var image in images)
                 Assert.That(image.GetComponent<CanvasRenderer>(), Is.Not.Null,
                     image.name + " requires a CanvasRenderer to display its artwork.");
@@ -544,7 +545,7 @@ namespace Gonggam.Rhythm.Tests
             game.PressLane(0);
             var content = root.transform.Find("Rhythm Canvas/Safe Area/Content");
             Assert.That(content.Find("Score").GetComponent<Text>().text, Is.EqualTo(game.Session.Score.ToString("N0")));
-            Assert.That(content.Find("Combo").GetComponent<Text>().text, Does.Contain("1"));
+            Assert.That(content.Find("Hit feedback/Combo").GetComponent<Text>().text, Does.Contain("1"));
             var rect = (RectTransform)content;
             Assert.That(rect.rect.size, Is.EqualTo(((RectTransform)rect.parent).rect.size),
                 "The playfield must use the complete safe area instead of a fixed 16:9 box.");
@@ -805,7 +806,7 @@ namespace Gonggam.Rhythm.Tests
             SetSongTime(2);
             game.PauseSong();
             var content = root.transform.Find("Rhythm Canvas/Safe Area/Content");
-            foreach (string name in new[] { "Menu overlay", "Notes", "Judgement", "Original PERFECT lettering", "Countdown" })
+            foreach (string name in new[] { "Menu overlay", "Notes", "Hit feedback", "Countdown" })
                 content.Find(name).gameObject.SetActive(false);
             root.transform.Find("Rhythm Canvas/Video-first menu").gameObject.SetActive(false);
             yield return null;
@@ -1192,8 +1193,10 @@ namespace Gonggam.Rhythm.Tests
             Assert.That(guide.PlayerPosition, Is.EqualTo(game.CenterControlPosition).Within(.001));
             Assert.That(guide.Active && guide.InRange && guide.Holding, Is.True);
             Assert.That(guide.Status, Is.EqualTo("누른 채 유지"));
+            Assert.That(view.Content.Find("Hit feedback/Original PERFECT lettering").gameObject.activeSelf, Is.True);
+            Assert.That(view.Content.Find("Hit feedback/Combo").GetComponent<Text>().text, Is.EqualTo(game.Session.Combo.ToString()));
             foreach (int lane in new[] { 0, 4 })
-                Assert.That(view.Content.Find("Lane judgement " + lane).GetComponent<Text>().text, Is.EqualTo("PERFECT"));
+                Assert.That(view.Content.Find("Lane judgement " + lane), Is.Null, "Judgements share the central combo display.");
             Canvas.ForceUpdateCanvases();
             Assert.That(guide.canvasRenderer.GetMesh().vertexCount, Is.GreaterThan(40));
             Assert.That(guide.raycastTarget, Is.False, "The guide cannot consume simultaneous input.");

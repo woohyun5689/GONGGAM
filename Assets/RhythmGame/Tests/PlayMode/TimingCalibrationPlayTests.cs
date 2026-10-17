@@ -46,7 +46,8 @@ namespace Gonggam.Rhythm.Tests
             yield return null;
         }
 
-        private void SetTime(double time) => typeof(RhythmGameController).GetField("startDsp", Private).SetValue(game, AudioSettings.dspTime - time);
+        private void SetTime(double time) => typeof(RhythmGameController).GetField("startDsp", Private)
+            .SetValue(game, AudioSettings.dspTime - time - (game.IsTutorial ? 0 : game.AudioOffsetMs / 1000.0));
 
         private void UseChart(params ChartNote[] notes)
         {
@@ -116,11 +117,12 @@ namespace Gonggam.Rhythm.Tests
         }
 
         [UnityTest]
-        public IEnumerator AudioOffsetMovesMusicWithoutMovingChartClockAndProtectsDelayedTail()
+        public IEnumerator AudioOffsetShiftsGameplayRelativeToMusicAndProtectsDelayedTail()
         {
             var started = typeof(RhythmGameController).GetMethod("MusicHasStarted", Private);
             var musicStart = typeof(RhythmGameController).GetProperty("MusicStartDsp", Private);
             var musicEnd = typeof(RhythmGameController).GetProperty("MusicEndTime", Private);
+            float positiveOffsetNoteY = 0;
             foreach (float offset in new[] { 300f, -300f })
             {
                 game.ReturnToSelection();
@@ -130,14 +132,29 @@ namespace Gonggam.Rhythm.Tests
                 // Exercise the song scheduler directly, independent of the first-play tutorial preference.
                 typeof(RhythmGameController).GetMethod("BeginPlayback", Private).Invoke(game, null);
                 yield return null;
-                double chartStart = (double)typeof(RhythmGameController).GetField("startDsp", Private).GetValue(game);
-                Assert.That((double)musicStart.GetValue(game), Is.EqualTo(chartStart - offset / 1000.0).Within(.00001));
+                double transportStart = (double)musicStart.GetValue(game);
+                var songAtDsp = typeof(RhythmGameController).GetMethod("SongTimeAtDsp", Private);
+                Assert.That((double)songAtDsp.Invoke(game, new object[] { transportStart + 2.08 }),
+                    Is.EqualTo(2.08 - offset / 1000.0).Within(.00001),
+                    "With input calibration fixed, the same music position must produce a different chart time.");
                 Assert.That((bool)started.Invoke(game, new object[] { -.1 }), Is.EqualTo(offset > 0),
                     "During countdown, positive audio offset can already be playing.");
                 Assert.That((bool)started.Invoke(game, new object[] { .1 }), Is.EqualTo(offset > 0),
                     "After chart time zero, negative audio offset can still be waiting to start.");
+                // Hold the music position and input offset fixed, then inspect the actual playfield.
+                typeof(RhythmGameController).GetField("startDsp", Private).SetValue(game, AudioSettings.dspTime - 1.68);
+                Assert.That(game.JudgementTime, Is.EqualTo(1.6 - offset / 1000.0).Within(.05));
+                game.SendMessage("RenderNotes", game.SongTime);
+                var note = root.GetComponentInChildren<RhythmNoteGraphic>();
+                Assert.That(note, Is.Not.Null);
+                float noteY = (1 - (note.rectTransform.anchorMin.y + note.rectTransform.anchorMax.y) * .5f) * 941;
+                if (offset > 0) positiveOffsetNoteY = noteY;
+                else Assert.That(noteY, Is.GreaterThan(positiveOffsetNoteY + 10),
+                    "Changing only audio calibration must visibly change note position at the same music position.");
                 SetTime(2.08);
-                Assert.That(game.JudgementTime, Is.EqualTo(2).Within(.05), "Audio offset must not move the judgement clock.");
+                Assert.That(game.JudgementTime, Is.EqualTo(2).Within(.05), "Apply input calibration once after audio calibration.");
+                game.PressLane(0);
+                Assert.That(game.Session.Count(Judgement.Perfect), Is.EqualTo(1));
                 var music = (AudioSource)typeof(RhythmGameController).GetField("source", Private).GetValue(game);
                 Assert.That((double)musicEnd.GetValue(game), Is.GreaterThanOrEqualTo(music.clip.length - offset / 1000.0));
                 game.SetAudioOffsetMs(0);
@@ -145,6 +162,82 @@ namespace Gonggam.Rhythm.Tests
                 game.PauseSong();
                 game.SetAudioOffsetMs(0);
                 Assert.That(game.AudioOffsetMs, Is.EqualTo(offset), "Pause must preserve the scheduled offset too.");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator AudioOffsetFromSettingsReachesActualPlaybackAndResumeWithFixedInputOffset()
+        {
+            const string seenKey = "Gonggam.Onboarding.Pads.v1.Seen";
+            bool hadSeen = PlayerPrefs.HasKey(seenKey);
+            int savedSeen = PlayerPrefs.GetInt(seenKey);
+            AudioClip clip = null;
+            try
+            {
+                PlayerPrefs.SetInt(seenKey, 1);
+                if (Object.FindFirstObjectByType<AudioListener>() == null) root.AddComponent<AudioListener>();
+                clip = AudioClip.Create("Audio offset integration", 44100 * 8, 1, 44100, false);
+                var music = (AudioSource)typeof(RhythmGameController).GetField("source", Private).GetValue(game);
+                foreach (float offset in new[] { 0f, 300f, -300f })
+                {
+                    game.ReturnToSelection();
+                    game.SetInputOffsetMs(80);
+                    game.ShowSettings();
+                    game.ShowTimingCalibration();
+                    yield return null;
+                    var timing = root.GetComponentInChildren<TimingCalibrationView>();
+                    timing.transform.Find("Controls viewport/Controls content/Audio offset tab").GetComponent<Button>().onClick.Invoke();
+                    timing.transform.Find("Controls viewport/Controls content/Offset slider").GetComponent<Slider>().value = offset;
+                    game.CloseTimingCalibration();
+                    game.CloseSettings();
+                    game.CloseSettings(); // Also leave the restored settings navigation, if present.
+                    Assert.That(game.State, Is.EqualTo(PlayState.Ready));
+                    Assert.That(game.AudioOffsetMs, Is.EqualTo(offset));
+                    Assert.That(game.InputOffsetMs, Is.EqualTo(80));
+                    music.clip = clip;
+                    UseChart(new ChartNote(0, 2));
+                    game.StartSong();
+                    double deadline = Time.realtimeSinceStartupAsDouble + 10;
+                    while ((game.State != PlayState.Playing || music.timeSamples < 4410) &&
+                        Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+                    Assert.That(game.State, Is.EqualTo(PlayState.Playing));
+                    Assert.That(music.timeSamples, Is.GreaterThanOrEqualTo(4410), "Observe playback, not just a scheduled timestamp.");
+
+                    for (int phase = 0; phase < 2; phase++)
+                    {
+                        double end = AudioSettings.dspTime + .3;
+                        int observations = 0;
+                        while (AudioSettings.dspTime < end && Time.realtimeSinceStartupAsDouble < deadline)
+                        {
+                            double musicTime = (double)music.timeSamples / clip.frequency;
+                            Assert.That(musicTime - game.SongTime, Is.EqualTo(offset / 1000.0).Within(.05));
+                            Assert.That(musicTime - game.JudgementTime, Is.EqualTo((offset + 80) / 1000.0).Within(.05));
+                            // Buffered touches must use the same calibrated clock as rendering and direct taps.
+                            typeof(RhythmGameController).GetMethod("CaptureInputClock", Private).Invoke(game, null);
+                            double touchTime = (double)typeof(RhythmGameController).GetField("inputClockSongTime", Private).GetValue(game);
+                            Assert.That(touchTime, Is.EqualTo(game.JudgementTime).Within(.01));
+                            observations++;
+                            yield return null;
+                        }
+                        Assert.That(observations, Is.GreaterThan(0));
+                        if (phase != 0) continue;
+                        game.PauseSong();
+                        double paused = game.SongTime;
+                        yield return null;
+                        Assert.That(game.SongTime, Is.EqualTo(paused));
+                        game.ResumeSong();
+                        while (game.State == PlayState.Paused && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+                        Assert.That(game.State, Is.EqualTo(PlayState.Playing));
+                    }
+                }
+            }
+            finally
+            {
+                game.PauseSong();
+                if (clip != null) Object.Destroy(clip);
+                if (hadSeen) PlayerPrefs.SetInt(seenKey, savedSeen);
+                else PlayerPrefs.DeleteKey(seenKey);
+                PlayerPrefs.Save();
             }
         }
 

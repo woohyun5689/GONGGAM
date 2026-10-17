@@ -17,10 +17,14 @@ namespace Gonggam.Rhythm
         public bool special;
         public float offset;
         public NoteGesture gesture;
+        // Explicit musical attack on a centre path's final node. Default false:
+        // ordinary hold releases and centre note-offs must not invent percussion.
+        public bool endHasAttack;
         public bool IsFlick => gesture == NoteGesture.FlickLeft || gesture == NoteGesture.FlickRight;
         public float Position => lane + (special ? offset : 0);
 
-        public ChartNote(int lane, float time, int chainId = 0, bool special = false, float offset = 0, NoteGesture gesture = NoteGesture.Trace)
+        public ChartNote(int lane, float time, int chainId = 0, bool special = false, float offset = 0, NoteGesture gesture = NoteGesture.Trace,
+            bool endHasAttack = false)
         {
             this.lane = lane;
             this.time = time;
@@ -28,22 +32,26 @@ namespace Gonggam.Rhythm
             this.special = special;
             this.offset = offset;
             this.gesture = gesture;
+            this.endHasAttack = endHasAttack;
         }
     }
 
     public enum Judgement { None, Perfect, Great, Good, Miss }
+    public enum HitFeedback { None, TooEarly, FlickLeft, FlickRight, WrongDirection, TooLate, ReleasedEarly, OffPath, ResumeExpired, ContactLost }
 
     public readonly struct HitResult
     {
         public readonly int NoteIndex;
         public readonly Judgement Judgement;
         public readonly double Error;
+        public readonly HitFeedback Feedback;
 
-        public HitResult(int noteIndex, Judgement judgement, double error)
+        public HitResult(int noteIndex, Judgement judgement, double error, HitFeedback feedback = HitFeedback.None)
         {
             NoteIndex = noteIndex;
             Judgement = judgement;
             Error = error;
+            Feedback = feedback;
         }
     }
 
@@ -69,6 +77,9 @@ namespace Gonggam.Rhythm
         private readonly int[] next, previous;
         private readonly Dictionary<int, Hold> holds = new Dictionary<int, Hold>();
         private readonly Dictionary<int, Contact> contacts = new Dictionary<int, Contact>();
+        private readonly List<int> specialHeads = new List<int>();
+        private readonly HashSet<int> releasedPointers = new HashSet<int>();
+        private bool requireFreshCenterPress;
         private readonly struct FlickSample
         {
             public readonly float Position;
@@ -78,7 +89,7 @@ namespace Gonggam.Rhythm
         private sealed class Contact
         {
             public float Position, Anchor;
-            public double Time, AnchorTime;
+            public double Time, AnchorTime, StartedAt, AvailableAt = double.NegativeInfinity;
             public int Direction;
             public int Lane;
             public readonly Queue<FlickSample> Samples = new Queue<FlickSample>();
@@ -113,6 +124,8 @@ namespace Gonggam.Rhythm
         public bool Complete => JudgedNotes == TotalNotes;
         public float LastNoteTime => notes[notes.Length - 1].time;
         public event Action<HitResult> Judged;
+        // Advice for an actual input that did not resolve a note. Never scores or plays a hit sound.
+        public event Action<HitResult> InputHinted;
 
         public RhythmSession(IReadOnlyList<ChartNote> chart)
         {
@@ -162,10 +175,13 @@ namespace Gonggam.Rhythm
             }
             foreach (int end in last.Values)
                 if (previous[end] < 0) throw new ArgumentException("A hold path needs at least two notes with the same Chain Id.");
+            for (int i = 0; i < notes.Length; i++)
+                if (notes[i].special && previous[i] < 0) specialHeads.Add(i);
         }
 
         public ChartNote GetNote(int index) => notes[index];
         public bool IsResolved(int index) => resolved[index];
+        public bool HasContact(int pointer) => contacts.ContainsKey(pointer);
         public int Count(Judgement judgement) => counts[(int)judgement];
         public int NextInChain(int index) => next[index];
         public int PreviousInChain(int index) => previous[index];
@@ -214,7 +230,7 @@ namespace Gonggam.Rhythm
                     return true;
                 }
             active = false;
-            for (int i = expiryCursor; i < notes.Length; i++)
+            foreach (int i in specialHeads)
             {
                 if (notes[i].time > songTime + previewWindow) break;
                 if (!resolved[i] && notes[i].special && previous[i] < 0 && songTime - notes[i].time <= GoodWindow + Epsilon)
@@ -244,43 +260,66 @@ namespace Gonggam.Rhythm
 
         public void Advance(double songTime)
         {
-            if (suspended) return;
+            if (suspended || !Finite(songTime)) return;
+            // Centre contacts can be armed before arrival. Advance them on their
+            // own sample/frame, never from another finger's tap using stale position.
+            foreach (var entry in contacts)
+                if (entry.Value.Lane == 2) SustainSpecial(entry.Key, entry.Value.Position, songTime);
             foreach (Hold hold in holds.Values) Track(hold, hold.Position, songTime);
             ExpireUnstartedNotes(songTime);
         }
 
         private void ExpireUnstartedNotes(double songTime)
         {
+            // An armed centre head may be behind the shared expiry cursor while
+            // its finger's sample is still pending in this input batch.
+            foreach (int head in specialHeads)
+            {
+                if (songTime - notes[head].time <= GoodWindow + Epsilon) break;
+                if (resolved[head]) continue;
+                bool armed = false;
+                foreach (Contact contact in contacts.Values)
+                    if (contact.Lane == 2 && contact.StartedAt <= notes[head].time + GoodWindow + Epsilon)
+                    { armed = true; break; }
+                if (!armed) ExpireChain(head, songTime);
+            }
             while (expiryCursor < notes.Length && songTime - notes[expiryCursor].time > GoodWindow + Epsilon)
             {
                 // Active paths belong to their pointer samples and the end-of-frame Advance.
                 // A second finger's press must never evaluate a path using stale input.
-                if (!resolved[expiryCursor] &&
+                if (!notes[expiryCursor].special && !resolved[expiryCursor] &&
                     !(holds.TryGetValue(notes[expiryCursor].chainId, out Hold hold) && hold.Active))
                 {
-                    double expiredAt = notes[expiryCursor].time + GoodWindow + Epsilon;
-                    Resolve(expiryCursor, Judgement.Miss, songTime - notes[expiryCursor].time, expiredAt);
-                    for (int node = next[expiryCursor]; node >= 0; node = next[node])
-                        if (!resolved[node]) Resolve(node, Judgement.Miss, songTime - notes[node].time, expiredAt);
+                    ExpireChain(expiryCursor, songTime);
                 }
                 expiryCursor++;
             }
         }
+
+        private void ExpireChain(int head, double songTime)
+        {
+            double expiredAt = notes[head].time + GoodWindow + Epsilon;
+            for (int node = head; node >= 0; node = next[node])
+                if (!resolved[node]) Resolve(node, Judgement.Miss, songTime - notes[node].time, expiredAt);
+        }
+
+        private static bool Finite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
 
         public HitResult TryHit(int lane, double songTime) => Press(-100 - lane, lane, songTime);
 
         public HitResult Press(int pointer, float lanePosition, double songTime)
         {
             var none = new HitResult(-1, Judgement.None, 0);
-            if (suspended || float.IsNaN(lanePosition) || lanePosition < -0.5f || lanePosition > 4.5f) return none;
-            contacts[pointer] = new Contact { Position = lanePosition, Anchor = lanePosition, Time = songTime,
-                AnchorTime = songTime, Lane = Math.Min(4, Math.Max(0, (int)Math.Floor(lanePosition + .5f))) };
+            if (suspended || !Finite(songTime) || float.IsNaN(lanePosition) || lanePosition < -0.5f || lanePosition > 4.5f) return none;
             // A resume requires a fresh grab; paused or stale contacts cannot finish a hold.
             foreach (Hold hold in holds.Values)
             {
                 if (!hold.Active) continue;
                 if (!hold.NeedsGrab && hold.Pointer == pointer) return none;
             }
+            releasedPointers.Remove(pointer);
+            contacts[pointer] = new Contact { Position = lanePosition, Anchor = lanePosition, Time = songTime,
+                AnchorTime = songTime, StartedAt = songTime, Lane = Math.Min(4, Math.Max(0, (int)Math.Floor(lanePosition + .5f))) };
             if (TryResumeHold(pointer, lanePosition, songTime, false)) return none;
             ExpireUnstartedNotes(songTime);
             int lane = Math.Min(4, Math.Max(0, (int)Math.Floor(lanePosition + 0.5f)));
@@ -295,19 +334,41 @@ namespace Gonggam.Rhythm
                 double distance = Math.Abs(error);
                 Judgement judgement = distance <= PerfectWindow + Epsilon ? Judgement.Perfect :
                     distance <= GreatWindow + Epsilon ? Judgement.Great : Judgement.Good;
-                HitResult result = Resolve(i, judgement, error, songTime);
                 if (next[i] >= 0)
                     holds[notes[i].chainId] = new Hold { Node = i, Pointer = pointer, Position = lanePosition, SampleTime = songTime };
-                return result;
+                return Resolve(i, judgement, error, songTime);
             }
-            return new HitResult(-1, Judgement.None, 0);
+            HintUnusedInput(lane, songTime);
+            return none;
         }
 
-        public void Move(int pointer, float lanePosition, double songTime, float? gesturePosition = null)
+        private void HintUnusedInput(int lane, double songTime, int flickDirection = 0)
         {
-            if (suspended) return;
+            if (lane == 2) return; // The centre can intentionally be held before arrival.
+            for (int i = expiryCursor; i < notes.Length; i++)
+            {
+                double error = songTime - notes[i].time;
+                if (error < -.6) break;
+                if (resolved[i] || previous[i] >= 0 || notes[i].lane != lane ||
+                    (flickDirection != 0 && !notes[i].IsFlick)) continue;
+                HitFeedback feedback;
+                if (error < -GoodWindow - Epsilon) feedback = HitFeedback.TooEarly;
+                else if (!notes[i].IsFlick) return;
+                else if (flickDirection == 0)
+                    feedback = notes[i].gesture == NoteGesture.FlickLeft ? HitFeedback.FlickLeft : HitFeedback.FlickRight;
+                else if (flickDirection != (notes[i].gesture == NoteGesture.FlickLeft ? -1 : 1))
+                    feedback = HitFeedback.WrongDirection;
+                else return;
+                InputHinted?.Invoke(new HitResult(i, Judgement.None, error, feedback));
+                return;
+            }
+        }
+
+        public void Move(int pointer, float lanePosition, double songTime, float? gesturePosition = null, bool sampleFlick = true)
+        {
+            if (suspended || !Finite(songTime)) return;
             float gestureSample = gesturePosition ?? lanePosition;
-            SampleFlick(pointer, gestureSample, songTime);
+            if (sampleFlick) SampleFlick(pointer, gestureSample, songTime);
             foreach (Hold hold in holds.Values)
                 if (hold.Active && !hold.NeedsGrab && hold.Pointer == pointer)
                     Track(hold, lanePosition, songTime);
@@ -317,20 +378,46 @@ namespace Gonggam.Rhythm
         // Ordinary taps still require a fresh press.
         public void SustainSpecial(int pointer, float position, double songTime)
         {
-            if (suspended || float.IsNaN(position) || float.IsInfinity(position) || position < 1.5f || position >= 2.5f) return;
+            if (suspended || !Finite(songTime) || float.IsNaN(position) || float.IsInfinity(position) || position < 1.5f || position >= 2.5f) return;
+            if (!contacts.TryGetValue(pointer, out Contact contact))
+            {
+                // Preserve direct centre-sustain callers at the start of a run,
+                // but a released or suspended contact always needs an explicit press.
+                if (requireFreshCenterPress || releasedPointers.Contains(pointer)) return;
+                contact = new Contact { Lane = 2, Position = position, Anchor = position,
+                    StartedAt = songTime, Time = songTime, AnchorTime = songTime };
+                contacts.Add(pointer, contact);
+            }
+            if (contact.Lane != 2 || songTime < contact.Time) return;
             // A fresh grab can start outside the moving target. Let that same contact
             // reconnect after dragging into range, without accepting pre-pause contacts.
-            if (TryResumeHold(pointer, position, songTime, true)) return;
-            Move(pointer, position, songTime);
-            foreach (Hold hold in holds.Values)
-                if (hold.Active && hold.Pointer == pointer) return;
-            for (int i = expiryCursor; i < notes.Length && notes[i].time <= songTime; i++)
+            TryResumeHold(pointer, position, songTime, true);
+            Move(pointer, position, songTime, sampleFlick: false);
+            foreach (int i in specialHeads)
             {
-                if (resolved[i] || !notes[i].special || notes[i].IsFlick || previous[i] >= 0 ||
-                    songTime - notes[i].time > GoodWindow) continue;
-                Press(pointer, position, songTime);
-                return;
+                if (notes[i].time > songTime) break;
+                if (resolved[i] || contact.StartedAt > notes[i].time + GoodWindow + Epsilon) continue;
+                bool busy = false;
+                foreach (Hold active in holds.Values)
+                    if (active.Active && active.Pointer == pointer) { busy = true; break; }
+                if (busy) break;
+                double started = Math.Max(notes[i].time, Math.Max(contact.StartedAt, contact.AvailableAt));
+                if (started - notes[i].time > GoodWindow + Epsilon)
+                {
+                    if (songTime - notes[i].time > GoodWindow + Epsilon) ExpireChain(i, songTime);
+                    continue;
+                }
+                float startPosition = Interpolate(contact.Position, position,
+                    Math.Max(0, Math.Min(1, (started - contact.Time) / Math.Max(Epsilon, songTime - contact.Time))));
+                var hold = new Hold { Node = i, Pointer = pointer, Position = startPosition, SampleTime = started };
+                holds[notes[i].chainId] = hold;
+                double error = started - notes[i].time;
+                Resolve(i, error <= PerfectWindow + Epsilon ? Judgement.Perfect :
+                    error <= GreatWindow + Epsilon ? Judgement.Great : Judgement.Good, error, started);
+                Track(hold, position, songTime);
             }
+            contact.Position = position;
+            contact.Time = songTime;
         }
 
         private bool TryResumeHold(int pointer, float position, double time, bool specialOnly)
@@ -343,6 +430,7 @@ namespace Gonggam.Rhythm
             {
                 if (!hold.Active || !hold.NeedsGrab || time > hold.GrabUntil ||
                     (specialOnly && !notes[hold.Node].special) ||
+                    (notes[hold.Node].special && contact.Lane != 2) ||
                     Math.Abs(position - Target(hold.Node, time)) > Tolerance(hold.Node)) continue;
                 hold.NeedsGrab = false;
                 hold.Pointer = pointer;
@@ -354,21 +442,28 @@ namespace Gonggam.Rhythm
             return false;
         }
 
-        public void Release(int pointer, double songTime)
+        public void Release(int pointer, double songTime, bool canceled = false)
         {
+            if (!Finite(songTime)) return;
+            if (!canceled && contacts.TryGetValue(pointer, out Contact contact) && contact.Lane == 2)
+                SustainSpecial(pointer, contact.Position, songTime);
             contacts.Remove(pointer);
+            releasedPointers.Add(pointer);
             if (suspended) return;
             foreach (Hold hold in holds.Values)
             {
                 if (!hold.Active || hold.NeedsGrab || hold.Pointer != pointer) continue;
-                Track(hold, hold.Position, songTime);
-                if (hold.Active) Break(hold, songTime);
+                // Cancellation does not prove that the finger stayed down until
+                // delivery; never award checkpoints from its last known position.
+                if (!canceled) Track(hold, hold.Position, songTime);
+                if (hold.Active) Break(hold, songTime, canceled ? HitFeedback.ContactLost : HitFeedback.ReleasedEarly);
             }
         }
 
         public void SuspendHolds()
         {
             suspended = true;
+            requireFreshCenterPress = true;
             contacts.Clear();
             foreach (Hold hold in holds.Values)
                 if (hold.Active) hold.NeedsGrab = true;
@@ -376,6 +471,7 @@ namespace Gonggam.Rhythm
 
         public void ResumeHolds(double songTime)
         {
+            if (!Finite(songTime)) return;
             suspended = false;
             foreach (Hold hold in holds.Values)
             {
@@ -390,10 +486,11 @@ namespace Gonggam.Rhythm
             if (!hold.Active || time < hold.SampleTime) return;
             if (hold.NeedsGrab)
             {
-                if (time > hold.GrabUntil) Break(hold, hold.GrabUntil);
+                if (time > hold.GrabUntil) Break(hold, hold.GrabUntil, HitFeedback.ResumeExpired);
                 return;
             }
             double start = hold.SampleTime;
+            double sampledUntil = start;
             float from = hold.Position;
             // Interpolate between input samples, including every checkpoint, so a low frame
             // rate neither skips a turn nor awards an entire path from its final position.
@@ -401,9 +498,10 @@ namespace Gonggam.Rhythm
             for (int step = 1; step <= steps && hold.Active; step++)
             {
                 double sample = start + (time - start) * step / steps;
-                if (next[hold.Node] >= 0 && notes[next[hold.Node]].time > hold.SampleTime && notes[next[hold.Node]].time < sample)
+                if (next[hold.Node] >= 0 && notes[next[hold.Node]].time > sampledUntil && notes[next[hold.Node]].time < sample)
                     Sample(hold, Interpolate(from, position, (notes[next[hold.Node]].time - start) / Math.Max(Epsilon, time - start)), notes[next[hold.Node]].time);
                 if (hold.Active) Sample(hold, Interpolate(from, position, (double)step / steps), sample);
+                sampledUntil = sample;
             }
             hold.SampleTime = time;
             hold.Position = position;
@@ -433,18 +531,25 @@ namespace Gonggam.Rhythm
             int end = next[hold.Node];
             if (end >= 0 && time + Epsilon >= notes[end].time)
             {
-                if (time - notes[end].time > GoodWindow + Epsilon) { Break(hold, time); return; }
+                if (time - notes[end].time > GoodWindow + Epsilon) { Break(hold, time, HitFeedback.TooLate); return; }
                 Resolve(end, Judgement.Perfect, 0, Math.Max(time, notes[end].time));
                 hold.Node = end;
-                if (next[end] < 0) hold.Active = false;
+                if (next[end] < 0) CompleteHold(hold, Math.Max(time, notes[end].time));
             }
         }
 
-        private void Break(Hold hold, double time)
+        private void Break(Hold hold, double time, HitFeedback feedback = HitFeedback.OffPath)
+        {
+            CompleteHold(hold, time);
+            for (int node = next[hold.Node]; node >= 0; node = next[node])
+                if (!resolved[node]) Resolve(node, Judgement.Miss, time - notes[node].time, time, feedback);
+        }
+
+        private void CompleteHold(Hold hold, double time)
         {
             hold.Active = false;
-            for (int node = next[hold.Node]; node >= 0; node = next[node])
-                if (!resolved[node]) Resolve(node, Judgement.Miss, time - notes[node].time, time);
+            if (contacts.TryGetValue(hold.Pointer, out Contact contact))
+                contact.AvailableAt = Math.Max(contact.AvailableAt, time);
         }
 
         private void SampleSpecial(Hold hold, float position, double time)
@@ -462,9 +567,10 @@ namespace Gonggam.Rhythm
                 late <= PerfectWindow + Epsilon ? Judgement.Perfect :
                 late <= GreatWindow + Epsilon ? Judgement.Great : Judgement.Good;
             Resolve(end, result, late, result == Judgement.Miss
-                ? notes[end].time + SpecialRecoveryWindow + Epsilon : Math.Max(time, notes[end].time));
+                ? notes[end].time + SpecialRecoveryWindow + Epsilon : Math.Max(time, notes[end].time),
+                result == Judgement.Miss && !inside ? HitFeedback.OffPath : HitFeedback.None);
             hold.Node = end;
-            if (next[end] < 0) hold.Active = false;
+            if (next[end] < 0) CompleteHold(hold, Math.Max(time, notes[end].time));
         }
 
         // A flick consumes a short directional stroke, never the press that begins it.
@@ -514,7 +620,7 @@ namespace Gonggam.Rhythm
         public HitResult Flick(int pointer, int direction, double songTime)
         {
             var none = new HitResult(-1, Judgement.None, 0);
-            if (suspended || (direction != -1 && direction != 1) ||
+            if (suspended || !Finite(songTime) || (direction != -1 && direction != 1) ||
                 !contacts.TryGetValue(pointer, out Contact contact) || contact.Lane == 2) return none;
             foreach (Hold hold in holds.Values)
                 if (hold.Active && hold.Pointer == pointer) return none;
@@ -524,11 +630,16 @@ namespace Gonggam.Rhythm
                 double error = songTime - notes[i].time;
                 if (error < -GoodWindow - Epsilon) break;
                 if (resolved[i] || !notes[i].IsFlick || notes[i].lane != contact.Lane) continue;
-                if (direction != (notes[i].gesture == NoteGesture.FlickLeft ? -1 : 1)) return none;
+                if (direction != (notes[i].gesture == NoteGesture.FlickLeft ? -1 : 1))
+                {
+                    InputHinted?.Invoke(new HitResult(i, Judgement.None, error, HitFeedback.WrongDirection));
+                    return none;
+                }
                 double distance = Math.Abs(error);
                 return Resolve(i, distance <= PerfectWindow + Epsilon ? Judgement.Perfect :
                     distance <= GreatWindow + Epsilon ? Judgement.Great : Judgement.Good, error, songTime);
             }
+            HintUnusedInput(contact.Lane, songTime, direction);
             return none;
         }
 
@@ -560,7 +671,8 @@ namespace Gonggam.Rhythm
             MaxCombo = maximum;
         }
 
-        private HitResult Resolve(int index, Judgement judgement, double error, double judgedAt)
+        private HitResult Resolve(int index, Judgement judgement, double error, double judgedAt,
+            HitFeedback feedback = HitFeedback.None)
         {
             resolved[index] = true;
             JudgedNotes++;
@@ -568,7 +680,8 @@ namespace Gonggam.Rhythm
             RecordCombo(index, judgement == Judgement.Miss, judgedAt);
             if (judgement != Judgement.Miss)
                 weight += judgement == Judgement.Perfect ? 1000 : judgement == Judgement.Great ? 700 : 400;
-            var result = new HitResult(index, judgement, error);
+            if (judgement == Judgement.Miss && feedback == HitFeedback.None) feedback = HitFeedback.TooLate;
+            var result = new HitResult(index, judgement, error, feedback);
             Judged?.Invoke(result);
             return result;
         }

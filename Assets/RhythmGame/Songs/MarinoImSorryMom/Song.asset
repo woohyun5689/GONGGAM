@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cda995ec908248c2a0e1e6f2d57839fa, type: 3}
   m_Name: MarinoImSorryMom
   m_EditorClassIdentifier:
-  songId: marino-im-sorry-mom-normal-v14-special-phrases
+  songId: marino-im-sorry-mom-normal-v15-audio-sync
   title: "I'm Sorry Mom"
   artist: MARINO
   music: {fileID: 8300000, guid: 1b0736c922274ba2b500f71149cfcab9, type: 3}
@@ -309,6 +309,7 @@ MonoBehaviour:
     time: 19.543000
     chainId: 1
     special: 1
+    endHasAttack: 1
     offset: 0.240000
     gesture: 0
   - lane: 0
@@ -801,6 +802,7 @@ MonoBehaviour:
     time: 47.793000
     chainId: 4
     special: 1
+    endHasAttack: 1
     offset: 0.200000
     gesture: 0
   - lane: 0
@@ -891,6 +893,7 @@ MonoBehaviour:
     time: 53.793000
     chainId: 2
     special: 1
+    endHasAttack: 1
     offset: -0.240000
     gesture: 0
   - lane: 0
@@ -1023,6 +1026,7 @@ MonoBehaviour:
     time: 61.543000
     chainId: 5
     special: 1
+    endHasAttack: 1
     offset: 0.060000
     gesture: 0
   - lane: 0
@@ -1320,7 +1324,7 @@ MonoBehaviour:
     offset: 0.000000
     gesture: 0
   - lane: 3
-    time: 77.793000
+    time: 77.810000
     chainId: 0
     special: 0
     offset: 0.000000
@@ -1719,5 +1723,6 @@ MonoBehaviour:
     time: 103.793000
     chainId: 3
     special: 1
+    endHasAttack: 1
     offset: 0.000000
     gesture: 0

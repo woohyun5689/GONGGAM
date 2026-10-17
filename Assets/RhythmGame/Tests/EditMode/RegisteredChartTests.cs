@@ -6,8 +6,8 @@ namespace Gonggam.Rhythm.Tests
 {
     public sealed class RegisteredChartTests
     {
-        [TestCase("MarinoImSorryMom", "normal-v14-special-phrases")]
-        [TestCase("TakPppp", "normal-v15-special-phrases")]
+        [TestCase("MarinoImSorryMom", "normal-v15-audio-sync")]
+        [TestCase("TakPppp", "normal-v16-audio-sync")]
         public void ScoreAuthoredChartIsPlayableAndCanBePerfectlyCompleted(string folder, string revision)
         {
             var chart = AssetDatabase.LoadAssetAtPath<SongChart>(

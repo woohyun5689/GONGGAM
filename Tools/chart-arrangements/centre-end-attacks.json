@@ -1,0 +1,14 @@
+{
+  "basis": "Restore only centre endpoints authored from actual score attacks. Ordinary hold releases and PPPP vocal-path note-offs stay unmarked and silent. This changes audio metadata only, not node times or scoring.",
+  "MarinoImSorryMom": [
+    {"chainId": 1, "time": 19.543, "source_id": "rhythm_guitar:m10:e76"},
+    {"chainId": 4, "time": 47.793, "source_id": "rhythm_guitar:m24:e181"},
+    {"chainId": 2, "time": 53.793, "source_id": "rhythm_guitar:m27:e205"},
+    {"chainId": 5, "time": 61.543, "source_id": "rhythm_guitar:m31:e236"},
+    {"chainId": 3, "time": 103.793, "source_id": "rhythm_guitar:m52:e407"}
+  ],
+  "TakPppp": [
+    {"chainId": 51, "time": 63.020526, "basis": "Final existing piano attack converted to the measure-40 centre phrase."},
+    {"chainId": 52, "time": 149.665263, "basis": "Final existing piano attack converted to the measure-95 centre phrase."}
+  ]
+}

@@ -11,7 +11,7 @@ namespace Gonggam.Rhythm
     {
         private readonly RhythmGameController game;
         private readonly Font font;
-        private readonly Texture2D original, clean;
+        private readonly Texture2D original;
         private readonly Material noteMaterial, circleMaterial, foregroundMaterial;
         private readonly CanvasScaler scaler;
         private readonly RectTransform safeRoot, content;
@@ -27,8 +27,11 @@ namespace Gonggam.Rhythm
         private RhythmNoteGraphic[] notes;
         private readonly SpecialLaneGuideGraphic specialGuide;
         private readonly SpecialJudgementGraphic specialJudgement;
-        private readonly Text[] laneJudgements = new Text[5];
-        private readonly float[] laneFeedbackUntil = new float[5];
+        private readonly Text[] laneDetails = new Text[5];
+        private readonly float[] laneDetailUntil = new float[5];
+        private readonly Text missNotice;
+        private readonly GameObject missPanel;
+        private float missFeedbackUntil;
         private LongNoteRibbonGraphic ribbons;
         private readonly NoteHitBurstGraphic hitBursts;
         private readonly RhythmLaneGraphic road;
@@ -46,8 +49,7 @@ namespace Gonggam.Rhythm
             game = controller;
             font = Resources.Load<Font>("Rhythm/Fonts/NanumGothic-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             original = Resources.Load<Texture2D>("Rhythm/GameplayReference");
-            clean = Resources.Load<Texture2D>("Rhythm/GameplayClean");
-            if (original == null || clean == null) throw new InvalidOperationException("The reference playfield textures are missing.");
+            if (original == null) throw new InvalidOperationException("The reference playfield texture is missing.");
             Shader shader = Resources.Load<Shader>("Rhythm/ReferenceArtwork");
             if (shader == null) throw new InvalidOperationException("The reference artwork shader is missing.");
             noteMaterial = new Material(shader) { name = "Original neon note cutout" };
@@ -68,7 +70,7 @@ namespace Gonggam.Rhythm
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
             safeRoot = FullRect("Safe Area", canvasObject.transform);
             content = FullRect("Content", safeRoot);
-            // Use the full width; RefreshLayout preserves the stage height on unfolded displays.
+            // Lanes and hit coordinates use the entire available safe screen.
             ResponsiveUi.Fill(content);
 
             road = FullRect("Empty highway", content).gameObject.AddComponent<RhythmLaneGraphic>();
@@ -97,36 +99,46 @@ namespace Gonggam.Rhythm
             ApplyPlaySettings();
             for (int lane = 0; lane < 5; lane++)
             {
-                laneJudgements[lane] = Label("Lane judgement " + lane, content, "",
-                    new Rect(PerspectiveLaneGeometry.CenterX(lane, PerspectiveLaneGeometry.JudgementY) - 80, 532, 160, 38),
-                    28, Color.white);
-                laneJudgements[lane].fontStyle = FontStyle.Bold;
-                var outline = laneJudgements[lane].gameObject.AddComponent<Outline>();
-                outline.effectColor = new Color(0, 0, 0, .95f);
-                outline.effectDistance = new Vector2(2, -2);
+                laneDetails[lane] = Label("Lane timing " + lane, content, "",
+                    new Rect(PerspectiveLaneGeometry.CenterX(lane, PerspectiveLaneGeometry.JudgementY) - 84, 574, 168, 32),
+                    20, Color.white);
+                AddFeedbackOutline(laneDetails[lane]);
             }
             var pauseRect = FullRect("Pause", content);
             ResponsiveUi.PinTop(pauseRect, new Rect(40, 24, 104, 104), false);
             pause = MenuButtonStyle.Create(pauseRect, "", font, game.TogglePause, PauseActionIconGraphic.Symbol.Pause);
-            var scoreCard = Artwork("Score card", content, clean, new Rect(1454, 20, 190, 136));
-            ResponsiveUi.PinTop(scoreCard.rectTransform, new Rect(1354, 24, 278, 172), true);
+            // The old artwork includes a baked COMBO caption; keep this card score-only.
+            var scoreCard = FullRect("Score card", content);
+            ResponsiveUi.PinTop(scoreCard, new Rect(1354, 24, 278, 118), true);
+            var scoreSurface = scoreCard.gameObject.AddComponent<MenuSurfaceGraphic>();
+            scoreSurface.color = new Color(.025f, .045f, .065f, .9f);
+            scoreSurface.Radius = 16;
+            scoreSurface.raycastTarget = false;
+            var scoreCaption = Label("Score caption", content, "SCORE", new Rect(1370, 34, 246, 30),
+                22, new Color(.3f, 1, 1));
+            ResponsiveUi.PinTop(scoreCaption.rectTransform, new Rect(1370, 34, 246, 30), true);
             score = Label("Score", content, "0", new Rect(1468, 26, 166, 50), 40, Color.white);
-            combo = Label("Combo", content, "0", new Rect(1490, 96, 127, 55), 52, Color.white);
-            ResponsiveUi.PinTop(score.rectTransform, new Rect(1370, 30, 246, 64), true);
-            ResponsiveUi.PinTop(combo.rectTransform, new Rect(1395, 111, 196, 70), true);
+            ResponsiveUi.PinTop(score.rectTransform, new Rect(1370, 66, 246, 64), true);
             score.fontSize = score.resizeTextMaxSize = 50;
-            combo.fontSize = combo.resizeTextMaxSize = 64;
+            // One centred stack: judgement above a larger combo, clear of the receivers.
+            var hitFeedback = FullRect("Hit feedback", content);
+            ResponsiveUi.PlaceFixed(hitFeedback, new Rect(656, 260, 360, 208));
+            combo = Label("Combo", hitFeedback, "", new Rect(0, 100, 360, 108), 88, Color.white);
+            ResponsiveUi.SetBounds(combo.rectTransform, new Rect(0, 100, 360, 108));
+            combo.fontStyle = FontStyle.Bold;
+            AddFeedbackOutline(combo);
             var glow = combo.gameObject.AddComponent<Outline>();
             glow.effectColor = new Color(0, 0.6f, 1, 1);
             glow.effectDistance = new Vector2(2.5f, -2.5f);
             var outerGlow = combo.gameObject.AddComponent<Shadow>();
             outerGlow.effectColor = new Color(0, 1, 1, 0.65f);
             outerGlow.effectDistance = new Vector2(0, -1);
-            judgement = Label("Judgement", content, "", new Rect(1090, 380, 230, 65), 34, Color.white);
+            judgement = Label("Judgement", hitFeedback, "", new Rect(0, 26, 360, 64), 48, Color.white);
+            ResponsiveUi.SetBounds(judgement.rectTransform, new Rect(0, 26, 360, 64));
             judgement.fontStyle = FontStyle.BoldAndItalic;
-            judgement.transform.localRotation = Quaternion.Euler(0, 0, 9);
-            perfect = Artwork("Original PERFECT lettering", content, original, new Rect(753, 510, 170, 77));
-            ResponsiveUi.PlaceFixed(perfect.rectTransform, new Rect(1110, 370, 170, 77));
+            AddFeedbackOutline(judgement);
+            perfect = Artwork("Original PERFECT lettering", hitFeedback, original, new Rect(753, 510, 170, 77));
+            ResponsiveUi.SetBounds(perfect.rectTransform, new Rect(70, 0, 220, 100));
             perfect.material = noteMaterial;
             // Exclude the baked rails at both edges of the feedback crop.
             perfect.NormalizedOutline = new[] {
@@ -134,6 +146,19 @@ namespace Gonggam.Rhythm
                 new Vector2(0.97f, 1), new Vector2(0, 1), new Vector2(0, 0.43f)
             };
             perfect.gameObject.SetActive(false);
+            var missBackground = FullRect("Recent miss", content);
+            Place(missBackground, new Rect(1080, 238, 540, 62));
+            var missSurface = missBackground.gameObject.AddComponent<MenuSurfaceGraphic>();
+            missSurface.color = new Color(.07f, .018f, .03f, .94f);
+            missSurface.Radius = 12;
+            missSurface.raycastTarget = false;
+            missPanel = missBackground.gameObject;
+            missNotice = Label("Miss reason", missBackground, "", new Rect(0, 0, 1672, 941),
+                24, new Color(1, .65f, .7f));
+            missNotice.rectTransform.offsetMin = new Vector2(12, 6);
+            missNotice.rectTransform.offsetMax = new Vector2(-12, -6);
+            missNotice.fontStyle = FontStyle.Bold;
+            missPanel.SetActive(false);
             countdown = Label("Countdown", content, "", new Rect(751, 290, 170, 110), 84, Color.white);
 
             var panel = FullRect("Menu overlay", content).gameObject.AddComponent<Image>();
@@ -231,7 +256,7 @@ namespace Gonggam.Rhythm
                 float diameter = PerspectiveLaneGeometry.NoteDiameter(note.lane, y);
                 Place(notes[i].rectTransform, new Rect(point.x - diameter / 2, y - diameter / 2, diameter, diameter));
             }
-            // Calibration moves notes, but the countdown still follows audio playback start.
+            // Count down to calibrated chart zero; input calibration only affects notes.
             countdown.text = game.SongTime < 0 ? Math.Ceiling(-game.SongTime).ToString() : "";
         }
 
@@ -298,7 +323,8 @@ namespace Gonggam.Rhythm
             lessonStatus.text = status;
             SetLessonHighlight(FirstPlayLesson.Lane(step));
             score.text = "조작 연습";
-            combo.text = (step + 1) + " / 4";
+            // Lesson progress already has its own heading; this number is always a combo.
+            combo.text = game.Session != null && game.Session.Combo > 0 ? game.Session.Combo.ToString() : "";
         }
 
         private void SetLessonHighlight(int lane)
@@ -356,7 +382,7 @@ namespace Gonggam.Rhythm
             safeRoot.anchorMax = new Vector2((safe.xMax - viewport.xMin) / viewport.width,
                 (safe.yMax - viewport.yMin) / viewport.height);
             ((RectTransform)Canvas.transform).ForceUpdateRectTransforms();
-            ResponsiveUi.FitLandscapeComposition(content);
+            ResponsiveUi.Fill(content);
             float target = Mathf.Max(104, ResponsiveUi.TouchUnits(Canvas));
             ResponsiveUi.PinTop((RectTransform)pause.transform, new Rect(40, 24, target, target), false);
             ResponsiveUi.Pin((RectTransform)skipLesson.transform,
@@ -369,9 +395,12 @@ namespace Gonggam.Rhythm
             characters.Tick(game.Session, game.SongTime, game.SelectedSong != null ? game.SelectedSong.bpm : 120, playing);
             if (playing) SetCenterControl(game.CenterControlPosition, game.IsCenterCharacterHeld);
             if (!playing && game.State != PlayState.Paused) characters.Reset();
-            for (int lane = 0; lane < laneJudgements.Length; lane++)
-                if ((!playing && game.State != PlayState.Paused) || Time.unscaledTime > laneFeedbackUntil[lane])
-                    laneJudgements[lane].text = "";
+            for (int lane = 0; lane < laneDetails.Length; lane++)
+            {
+                if ((!playing && game.State != PlayState.Paused) || Time.unscaledTime > laneDetailUntil[lane])
+                    laneDetails[lane].text = "";
+            }
+            if (!playing || Time.unscaledTime > missFeedbackUntil) missPanel.SetActive(false);
             if (!playing || Time.unscaledTime <= feedbackUntil) return;
             perfect.gameObject.SetActive(false);
             judgement.text = "";
@@ -379,9 +408,9 @@ namespace Gonggam.Rhythm
 
         public void UpdateStats(RhythmSession session)
         {
+            combo.text = session != null && session.Combo > 0 ? session.Combo.ToString() : "";
             if (game.IsTutorial) return;
             score.text = session != null ? session.Score.ToString("N0") : "0";
-            combo.text = session != null ? session.Combo.ToString() : "0";
         }
 
         public void ShowJudgement(HitResult result, RhythmSession session)
@@ -390,14 +419,56 @@ namespace Gonggam.Rhythm
             notes[result.NoteIndex].gameObject.SetActive(false);
             hitBursts.Play(session.GetNote(result.NoteIndex).lane, result.Judgement, session.GetNote(result.NoteIndex).Position);
             int lane = session.GetNote(result.NoteIndex).lane;
-            laneJudgements[lane].text = result.Judgement.ToString().ToUpperInvariant();
-            laneJudgements[lane].color = result.Judgement == Judgement.Miss ? new Color(1, .3f, .4f) : new Color(.6f, 1, .88f);
-            laneFeedbackUntil[lane] = Time.unscaledTime + NoteHitBurstGraphic.Duration;
+            laneDetails[lane].text = result.Judgement == Judgement.Miss ? FeedbackText(result.Feedback) :
+                Math.Abs(result.Error) >= .001 ? (result.Error < 0 ? "FAST " : "LATE ") +
+                    Math.Round(Math.Abs(result.Error) * 1000) + " ms" : "";
+            laneDetails[lane].color = result.Judgement == Judgement.Miss ? new Color(1, .3f, .4f) : new Color(.6f, 1, .88f);
+            laneDetailUntil[lane] = Time.unscaledTime + .65f;
+            if (result.Judgement == Judgement.Miss)
+            {
+                // This notice survives subsequent successful hits, including simultaneous lanes.
+                missNotice.text = (lane + 1) + "번 · " + FeedbackText(result.Feedback);
+                missFeedbackUntil = Time.unscaledTime + 1.25f;
+                missPanel.SetActive(true);
+            }
             perfect.gameObject.SetActive(result.Judgement == Judgement.Perfect);
             judgement.text = result.Judgement == Judgement.Perfect ? "" : result.Judgement.ToString().ToUpperInvariant();
             judgement.color = result.Judgement == Judgement.Miss ? new Color(1, 0.25f, 0.4f) : new Color(0.3f, 1, 1);
             feedbackUntil = Time.unscaledTime + 0.55f;
             UpdateStats(session);
+        }
+
+        public void ShowInputHint(HitResult result, RhythmSession session)
+        {
+            if (session == null || result.NoteIndex < 0) return;
+            int lane = session.GetNote(result.NoteIndex).lane;
+            laneDetails[lane].text = FeedbackText(result.Feedback);
+            laneDetails[lane].color = new Color(1, .84f, .46f);
+            laneDetailUntil[lane] = Time.unscaledTime + .65f;
+        }
+
+        private static string FeedbackText(HitFeedback feedback)
+        {
+            switch (feedback)
+            {
+                case HitFeedback.TooEarly: return "너무 빠름";
+                case HitFeedback.FlickLeft: return "← 플릭";
+                case HitFeedback.FlickRight: return "플릭 →";
+                case HitFeedback.WrongDirection: return "반대 방향";
+                case HitFeedback.ReleasedEarly: return "홀드 일찍 뗌";
+                case HitFeedback.OffPath: return "경로 이탈";
+                case HitFeedback.ResumeExpired: return "홀드 재잡기 실패";
+                case HitFeedback.ContactLost: return "터치 입력 끊김";
+                case HitFeedback.TooLate: return "판정 시간 지남";
+                default: return "";
+            }
+        }
+
+        private static void AddFeedbackOutline(Text label)
+        {
+            var outline = label.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0, 0, 0, .95f);
+            outline.effectDistance = new Vector2(2, -2);
         }
 
         public void BeginRun(RhythmSession session)
@@ -410,7 +481,8 @@ namespace Gonggam.Rhythm
             pause.interactable = true;
             perfect.gameObject.SetActive(false);
             judgement.text = countdown.text = "";
-            foreach (Text label in laneJudgements) label.text = "";
+            foreach (Text label in laneDetails) label.text = "";
+            missPanel.SetActive(false);
             foreach (var note in notes) note.gameObject.SetActive(false);
             ribbons.Render(null, 0, 1);
             UpdateStats(session);

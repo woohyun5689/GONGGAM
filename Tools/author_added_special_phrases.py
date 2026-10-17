@@ -63,6 +63,11 @@ def prepare_song(song,spec):
             maximum_offset_speed=round(max(abs(b['offset']-a['offset'])/(b['time']-a['time']) for a,b in zip(points,points[1:])),6)))
         chain+=1
     notes.sort(key=lambda n:(n['time'],n['lane']))
+    end_attacks=json.loads((PROJECT/'Tools/chart-arrangements/centre-end-attacks.json').read_text(encoding='utf-8'))[song]
+    for mark in end_attacks:
+        for n in notes:
+            if n['special'] and n['chainId']==mark['chainId'] and abs(n['time']-mark['time'])<.000001:
+                n['endHasAttack']=1
     report=dict(song=song,song_id=spec['song_id'],chart_version=spec['chart_version'],draft=True,
         bpm=spec['bpm'],duration_seconds=old['duration_seconds'],audio_sha256=old['audio_sha256'],
         basis=json.loads(PLAN.read_text(encoding='utf-8'))['basis'],
@@ -90,7 +95,9 @@ def main():
         header=asset.read_text(encoding='utf-8').split('  notes:')[0]
         text=re.sub(r'^  songId: .*',f"  songId: {report['song_id']}",header,flags=re.M)+'  notes:\n'
         for n in notes:
-            text+=f"  - lane: {n['lane']}\n    time: {n['time']:.6f}\n    chainId: {n['chainId']}\n    special: {n['special']}\n    offset: {n['offset']:.6f}\n    gesture: {n['gesture']}\n"
+            text+=f"  - lane: {n['lane']}\n    time: {n['time']:.6f}\n    chainId: {n['chainId']}\n    special: {n['special']}\n"
+            if n.get('endHasAttack'):text+='    endHasAttack: 1\n'
+            text+=f"    offset: {n['offset']:.6f}\n    gesture: {n['gesture']}\n"
         asset.write_text(text,encoding='utf-8',newline='\n')
         for folder,data in [('chart-analysis',report),('score-analysis',detail)]:
             (PROJECT/f'Tools/{folder}/{song}.json').write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')

@@ -39,6 +39,7 @@ namespace Gonggam.Rhythm
         private SongChart previewSong;
         private double previewStart, previewEnd;
         private bool clockStarted;
+        private double previewWaitStarted = -1;
         private bool suspended;
         private bool isPauseOverlay;
         private double suspendedAt;
@@ -110,8 +111,8 @@ namespace Gonggam.Rhythm
             titleStage.gameObject.SetActive(isTitle);
             if (pauseOverlay || isTitle || isCalibration) StopPreview();
             // Pausing shows the frozen gameplay underneath, never a random menu video.
-            scrim.LeftOpacity = isCalibration ? 1 : pauseOverlay ? 0.42f : selectionScreen ? 0.20f : resultScreen ? 0.24f : 0.86f;
-            scrim.RightOpacity = isCalibration ? 1 : pauseOverlay ? 0.42f : selectionScreen ? 0.26f : resultScreen ? 0.24f : 0.18f;
+            scrim.LeftOpacity = isCalibration ? 1 : pauseOverlay ? 0.42f : selectionScreen ? 0.20f : resultScreen ? 0.78f : 0.86f;
+            scrim.RightOpacity = isCalibration ? 1 : pauseOverlay ? 0.42f : selectionScreen ? 0.26f : resultScreen ? 0.78f : 0.18f;
             scrim.SetVerticesDirty();
             if (!pauseOverlay && !isTitle && !isCalibration)
             {
@@ -131,6 +132,7 @@ namespace Gonggam.Rhythm
                     background.Restart();
                     SetPreviewRange();
                     clockStarted = false;
+                    previewWaitStarted = -1;
                 }
             }
             // Keep sleeve transforms and pointer capture alive while changing tracks.
@@ -234,9 +236,9 @@ namespace Gonggam.Rhythm
             SongChart song = game.SelectedSong;
             Color gold = new Color(1f, .83f, .30f);
             Color muted = new Color(.78f, .79f, .81f);
-            Color glass = new Color(.055f, .045f, .045f, .66f);
+            Color glass = new Color(.055f, .045f, .045f, .96f);
 
-            ResultBand("Results header", new Rect(0, 40, 1672, 306), new Color(.12f, .07f, .04f, .56f), false);
+            ResultBand("Results header", new Rect(0, 40, 1672, 306), new Color(.12f, .07f, .04f, .96f), false);
             ResultBand("Header rule", new Rect(0, 350, 1672, 2), new Color(1, .78f, .32f, .65f), false);
             Panel("Cover frame", new Rect(62, 80, 224, 224), new Color(1, 1, 1, .4f), 4);
             Panel("Cover fallback", new Rect(64, 82, 220, 220), new Color(.12f, .10f, .09f), 2);
@@ -376,6 +378,7 @@ namespace Gonggam.Rhythm
         {
             selectionView?.CancelInput();
             menuPanel.ShowMenu();
+            if (page != null) page.gameObject.SetActive(false);
         }
 
         public void ShowSettings(bool restoreNavigation = false)
@@ -384,10 +387,16 @@ namespace Gonggam.Rhythm
             if (isTitle || isCalibration || !IsVisible || selectionView == null) ShowSelection();
             selectionView?.CancelInput();
             menuPanel.ShowSettings(restoreNavigation);
+            if (page != null) page.gameObject.SetActive(false);
         }
 
         public bool BackToMenu() => menuPanel.BackToMenu();
-        public void CloseMenu() => menuPanel.Close();
+        public void CloseMenu()
+        {
+            menuPanel.Close();
+            if (page != null) page.gameObject.SetActive(true);
+            skipCharacterDelta = true;
+        }
 
         public void ShowTimingCalibration()
         {
@@ -416,6 +425,7 @@ namespace Gonggam.Rhythm
             previewAudio.Stop();
             background.StopAndClear();
             clockStarted = false;
+            previewWaitStarted = -1;
         }
 
         private void SetPreviewRange()
@@ -441,11 +451,20 @@ namespace Gonggam.Rhythm
                 previewAudio.Stop();
                 background.Restart();
                 clockStarted = false;
+                previewWaitStarted = -1;
             }
             if (!clockStarted)
             {
                 // Seek while silent so decoder startup does not play the intro or offset the music.
-                if (!background.PrepareAt(previewStart)) return;
+                if (previewWaitStarted < 0) previewWaitStarted = game.ForegroundTime;
+                if (!background.PrepareAt(previewStart))
+                {
+                    // isPrepared alone does not cover a seek whose completion callback
+                    // never arrives. Keep the menu usable and let its audio start without
+                    // video after a bounded foreground wait, including on the result page.
+                    if (game.ForegroundTime - previewWaitStarted < 15) return;
+                    background.UseBlackFallback("Menu preview preparation or seeking timed out.");
+                }
                 if (previewAudio.clip != null && previewAudio.clip.loadState == AudioDataLoadState.Loading) return;
                 videoStart = AudioSettings.dspTime - previewStart;
                 clockStarted = true;
@@ -464,8 +483,9 @@ namespace Gonggam.Rhythm
             menuPanel.SetPageVisible(visible);
             if (page == null) return;
             if (!visible) selectionView?.CancelInput();
-            if (page.gameObject.activeSelf != visible) skipCharacterDelta = true;
-            page.gameObject.SetActive(visible);
+            bool showPage = visible && !menuPanel.IsVisible;
+            if (page.gameObject.activeSelf != showPage) skipCharacterDelta = true;
+            page.gameObject.SetActive(showPage);
             // The title is also the full-screen background. Keep it behind transitions,
             // and hide only its start prompt with the other page controls.
             if (isTitle) titleStage.StartPrompt.gameObject.SetActive(visible);
@@ -526,7 +546,7 @@ namespace Gonggam.Rhythm
         {
             if (root == null) return;
             ResponsiveUi.MirrorSafeArea(safeArea, referenceSafeArea);
-            ResponsiveUi.FitLandscapeComposition(content);
+            ResponsiveUi.Fill(content);
             menuPanel.RefreshLayout();
             selectionView?.RefreshLayout();
             foreach (RawImage art in thumbnails)

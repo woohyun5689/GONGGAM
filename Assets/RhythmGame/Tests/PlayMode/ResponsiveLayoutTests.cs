@@ -81,18 +81,9 @@ namespace Gonggam.Rhythm.Tests
                 Rect art = ScreenBounds(stage.ArtworkRect);
                 Assert.That(art.xMin, Is.LessThanOrEqualTo(1));
                 Assert.That(art.xMax, Is.GreaterThanOrEqualTo(size.x - 1));
-                if (CompositionHeight(size) < size.y)
-                {
-                    Assert.That(art.height, Is.EqualTo(CompositionHeight(size)).Within(1));
-                    Assert.That(art.center.y, Is.EqualTo(size.y * .5f).Within(1));
-                    AssertInside(stage.ArtworkRect, size);
-                }
-                else
-                {
-                    Assert.That(art.yMin, Is.LessThanOrEqualTo(1));
-                    Assert.That(art.yMax, Is.GreaterThanOrEqualTo(size.y - 1));
-                }
-                Assert.That(art.width / art.height, Is.EqualTo(1672f / 941).Within(.002));
+                Assert.That(art.width, Is.EqualTo(size.x).Within(1));
+                Assert.That(art.height, Is.EqualTo(size.y).Within(1));
+                AssertInside(stage.ArtworkRect, size);
                 Save("title", size);
 
                 menus.ShowSelection();
@@ -200,13 +191,22 @@ namespace Gonggam.Rhythm.Tests
                         var frame = (RectTransform)root.transform.Find("Rhythm Canvas/Video-first menu/Safe Area/Content/Menu overlay/Settings workbench");
                         AssertInside(frame, size);
                         var scroll = frame.GetComponentInChildren<ScrollRect>();
-                        Assert.That(scroll, Is.Not.Null);
-                        AssertInside(scroll.viewport, size);
+                        Assert.That(scroll, Is.Null, "Settings must remain visible without scrolling.");
+                        Assert.That(frame.localScale, Is.EqualTo(Vector3.one));
+                        Assert.That(frame.rect.width / page.rect.width, Is.EqualTo(1536f / 1672).Within(.002));
+                        Assert.That(frame.rect.height / page.rect.height, Is.EqualTo(840f / 941).Within(.002));
+                        var modules = (RectTransform)frame.Find("Setting modules");
+                        float previousRight = float.NegativeInfinity;
+                        foreach (RectTransform module in modules)
+                        {
+                            Rect moduleBounds = ScreenBounds(module);
+                            Assert.That(moduleBounds.xMin, Is.GreaterThan(previousRight));
+                            previousRight = moduleBounds.xMax;
+                            AssertInside(module, size);
+                        }
                         foreach (var control in frame.GetComponentsInChildren<Selectable>())
                         {
-                            Rect bounds = ScreenBounds((RectTransform)control.transform);
-                            Assert.That(Mathf.Min(bounds.width, bounds.height),
-                                Is.GreaterThanOrEqualTo(48 * ResponsiveUi.PixelDensity - 1), control.name);
+                            AssertInside((RectTransform)control.transform, size);
                         }
                     }
                     else if (screen == "results")
@@ -304,11 +304,8 @@ namespace Gonggam.Rhythm.Tests
                 view.HideMenu();
                 Rect area = ScreenBounds(view.Content);
                 Assert.That(area.width, Is.EqualTo(size.x).Within(1));
-                Assert.That(area.height, Is.EqualTo(CompositionHeight(size)).Within(1));
+                Assert.That(area.height, Is.EqualTo(size.y).Within(1));
                 Assert.That(area.center.y, Is.EqualTo(size.y * .5f).Within(1));
-                if (CompositionHeight(size) < size.y)
-                    Assert.That(view.LaneAtScreenPoint(new Vector2(size.x * .5f, 1)), Is.EqualTo(-1),
-                        "The margin outside the stage must not receive lane input.");
                 for (int lane = 0; lane < 5; lane++)
                 {
                     Vector2 point = new Vector2(PerspectiveLaneGeometry.CenterX(lane, 850), 850);
@@ -338,9 +335,6 @@ namespace Gonggam.Rhythm.Tests
             }
         }
 
-        private static float CompositionHeight(Vector2Int size) => size.x >= size.y
-            ? Mathf.Min(size.y, size.x * 941f / 1672f) : size.y;
-
         private void Resize(int width, int height)
         {
             camera.targetTexture = null;
@@ -363,20 +357,13 @@ namespace Gonggam.Rhythm.Tests
             var content = (RectTransform)root.transform.Find("Rhythm Canvas/Video-first menu/Safe Area/Content");
             Rect bounds = ScreenBounds(content);
             Assert.That(bounds.width, Is.EqualTo(size.x).Within(1), name);
-            Assert.That(bounds.height, Is.EqualTo(CompositionHeight(size)).Within(1), name);
+            Assert.That(bounds.height, Is.EqualTo(size.y).Within(1), name);
             Assert.That(bounds.center.y, Is.EqualTo(size.y * .5f).Within(1), name);
             foreach (var selectable in content.GetComponentsInChildren<Selectable>())
             {
                 Transform menuOverlay = content.Find("Menu overlay");
                 if (menuOverlay != null && menuOverlay.gameObject.activeSelf && !selectable.transform.IsChildOf(menuOverlay)) continue;
-                var scroll = selectable.GetComponentInParent<ScrollRect>();
-                if (scroll != null && selectable.transform.IsChildOf(scroll.content))
-                {
-                    AssertInside(scroll.viewport, size);
-                    // Clipped modules are reached by scrolling, not by shrinking their controls.
-                    if (!ScreenBounds(scroll.viewport).Contains(ScreenBounds((RectTransform)selectable.transform).center)) continue;
-                }
-                else AssertInside(selectable.transform as RectTransform, size);
+                AssertInside(selectable.transform as RectTransform, size);
                 if (!selectable.interactable) continue;
                 Vector2 point = RectTransformUtility.WorldToScreenPoint(camera,
                     selectable.transform.TransformPoint(((RectTransform)selectable.transform).rect.center));

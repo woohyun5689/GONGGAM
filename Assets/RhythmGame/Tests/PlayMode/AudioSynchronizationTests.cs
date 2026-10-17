@@ -31,7 +31,7 @@ namespace Gonggam.Rhythm.Tests
                 source.clip = clip;
                 game.StartSong();
                 double deadline = Time.realtimeSinceStartupAsDouble + 12;
-                while (game.SongTime < .2 && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+                while ((game.State != PlayState.Playing || game.SongTime < .2) && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
                 Assert.That(source.timeSamples, Is.GreaterThan(0), "The test must observe actual audio playback.");
                 var log = new List<string> { "phase,song_seconds,audio_seconds,error_ms" };
                 double maxError = 0;
@@ -42,7 +42,7 @@ namespace Gonggam.Rhythm.Tests
                     {
                         double time = game.SongTime;
                         double audio = (double)source.timeSamples / clip.frequency;
-                        double error = time - audio;
+                        double error = time + game.AudioOffsetMs / 1000.0 - audio;
                         maxError = Math.Max(maxError, Math.Abs(error));
                         log.Add(FormattableString.Invariant($"{phase},{time:F6},{audio:F6},{error * 1000:F3}"));
                         yield return null;
@@ -54,7 +54,8 @@ namespace Gonggam.Rhythm.Tests
                         yield return new WaitForSecondsRealtime(.15f);
                         Assert.That(game.SongTime, Is.EqualTo(paused));
                         game.ResumeSong();
-                        yield return null;
+                        while (game.State == PlayState.Paused && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+                        Assert.That(game.State, Is.EqualTo(PlayState.Playing));
                     }
                 }
                 string directory = Environment.GetEnvironmentVariable("GONGGAM_AUDIO_SYNC_REPORT");

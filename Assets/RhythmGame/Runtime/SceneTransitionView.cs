@@ -75,7 +75,7 @@ namespace Gonggam.Rhythm
         {
             if (root == null) return;
             ResponsiveUi.MirrorSafeArea(safeArea, referenceSafeArea);
-            ResponsiveUi.FitLandscapeComposition(content);
+            ResponsiveUi.Fill(content);
             float height = Mathf.Max(MenuButtonStyle.Height, ResponsiveUi.TouchUnits(root.GetComponentInParent<Canvas>()));
             ResponsiveUi.Pin((RectTransform)cancel.transform, new Rect(716, 590, 240, height), ResponsiveUi.Center);
         }

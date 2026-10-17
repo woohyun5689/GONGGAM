@@ -1,196 +1,95 @@
 {
   "song": "TakPppp",
-  "song_id": "tak-pppp-normal-v15-special-phrases",
-  "chart_version": 15,
+  "song_id": "tak-pppp-normal-v16-audio-sync",
+  "chart_version": 16,
   "draft": true,
+  "audio_sha256": "a8f5d01aee2a63826f67bb0f42572e61ff1adac13c071fd0d32afad329a659a6",
+  "before_asset_sha256": "29c89f1daf48b802d38223294a6b31d283d43377feed271ed95f33e971484683",
+  "before_song_id": "tak-pppp-normal-v15-special-phrases",
+  "before_node_count": 638,
+  "note_count": 634,
+  "retimed_node_count": 2,
+  "removed_node_count": 4,
+  "method": "Fresh original stereo PCM inspection: centred 23 ms spectral-flux windows at 1 ms hop, 93 ms frequency/band-energy windows, and 46 ms source-pitch harmonic envelopes for PPPP. Timing is an authored estimate, not sample-exact isolated-instrument ground truth.",
+  "limitations": "Mixed audio cannot isolate each instrument. No manual audition, game playback, Unity, build or test execution. The previous strongest-transient detector also selected releases; its nearest-attack offsets are not applied wholesale.",
+  "edits": [
+    {
+      "lane": 1,
+      "before": 30.322829,
+      "after": null,
+      "reason": "Very low mixed and target-pitch energy, falling toward the rest. The next audible attack is already represented by the hold at 30.429737 s. Omit this quiet articulation instead of creating a duplicate attack."
+    },
+    {
+      "lane": 3,
+      "before": 102.954408,
+      "after": null,
+      "reason": "Repeated quiet articulation: target-pitch and mixed envelopes decay into the rest. The next attack is already represented by the hold at 103.061316 s. The old 102.856399 s detector candidate was a release, not a new onset."
+    },
+    {
+      "lane": 3,
+      "before": 113.31625,
+      "after": null,
+      "reason": "Merge this short lead-in with the corrected 113.355 s attack. Keep one representative input for this onset rather than a 39 ms two-note burst after correction; this is an explicit normal-difficulty arrangement reduction."
+    },
+    {
+      "lane": 1,
+      "before": 113.414934,
+      "after": 113.355,
+      "reason": "Target MIDI 71 harmonic envelope rises sharply around 113.35-113.36 s, corroborated by band flux and the new spectral component. The old note was on its decay."
+    },
+    {
+      "lane": 0,
+      "before": 113.710987,
+      "after": null,
+      "reason": "Merge this short lead-in with the corrected 113.745 s attack. Avoid a 34 ms two-note burst; preserve one representative input for the audible onset."
+    },
+    {
+      "lane": 3,
+      "before": 113.809671,
+      "after": 113.745,
+      "reason": "Target MIDI 75 harmonic rise occurs around 113.74 s; low/mid flux peaks near 113.7515 s and energy rises at the same boundary. Use 113.745 s near the attack edge."
+    }
+  ],
+  "retained": [
+    {
+      "time": 38.620526,
+      "reason": "The target MIDI 63 component has a renewed rise near the current note. The 38.542930 s mixed transient is not evidence to move this later pitch articulation."
+    },
+    {
+      "time": 91.013618,
+      "reason": "The target MIDI 79 component rises near 90.99-91.01 s and peaks near 91.006 s. Current time is close to that target articulation; the 90.938757 s mixed attack belongs to the preceding sound."
+    },
+    {
+      "time": 143.719211,
+      "reason": "Target MIDI 72 energy rises near 143.70-143.72 s, supporting the current note. The later mixed detector candidate would move the input into its decay."
+    }
+  ],
+  "evidence_directory": ".verification/sync-review-20261016",
+  "authoring_tool": "Tools/apply_audio_sync_revision.py",
+  "arrangement_plan": "Tools\\chart-arrangements\\audio-sync-20261016.json",
+  "arrangement_sha256": "323248f9dbc061667a1d9fa3cf11068d040c8edc50af5b3a213f76893890dc2a",
+  "after_asset_sha256": "6ffe338bea3ca02efc8028a8f6d66c088c5a42770f28eee30b118c535b8c1dc8",
+  "notes_sha256": "5963e9e043e581ad110e58af5597654385540b5ce934344cf85e5231376b956c",
+  "release_audio_policy": "Hold and centre note-off tails stay silent. Only centre endpoints explicitly marked endHasAttack play their final musical attack. Independent taps still sound.",
+  "previous_asset": "D:\\NEW_MUSIC_GAME\\.verification\\sync-review-20261016\\before\\GONGGAM\\Assets\\RhythmGame\\Songs\\TakPppp\\Song.asset",
   "bpm": 152,
   "duration_seconds": 156.0845351473923,
-  "audio_sha256": "a8f5d01aee2a63826f67bb0f42572e61ff1adac13c071fd0d32afad329a659a6",
-  "basis": "Add two centre phrases to each registered song by converting selected existing instrument taps. Preserve every input timestamp and all notes outside the selected phrases. Curves are gameplay choreography, not claims of sustained sound through score rests.",
-  "previous_asset": "D:\\NEW_MUSIC_GAME\\.verification\\special-phrases-20261016\\before\\Assets\\RhythmGame\\Songs\\TakPppp\\Song.asset",
-  "previous_asset_sha256": "5a8367cb5ba910869b2a02202d4ee1fab8760902de80cfa067efb9f9e87f3c37",
-  "previous_report": "D:\\NEW_MUSIC_GAME\\.verification\\special-phrases-20261016\\before\\Tools\\score-analysis\\TakPppp.json",
-  "note_count": 638,
-  "converted_node_count": 15,
-  "unchanged_node_count": 623,
-  "preserved_timestamp_count": 638,
   "hold_path_count": 45,
+  "special_path_count": 7,
   "flick_note_count": 12,
   "chord_event_count": 0,
-  "special_path_count": 7,
-  "added_special_path_count": 2,
-  "arrangement_plan": "Tools\\chart-arrangements\\added-special-phrases.json",
-  "arrangement_sha256": "951572b4353655f090e3f3fbc9226e4fb9e579d44da0f9607217c5d9cf3c1bd7",
-  "authoring_tool": "Tools/author_added_special_phrases.py",
-  "added_special_paths": [
+  "previous_report": "D:\\NEW_MUSIC_GAME\\.verification\\sync-review-20261016\\before\\GONGGAM\\Tools\\score-analysis\\TakPppp.json",
+  "centre_end_attacks": [
     {
       "chainId": 51,
-      "measure": 40,
-      "part": "piano_staff_1",
-      "intent": "Follow the upper piano line's octave drops and small responses; only recent gap additions are converted.",
-      "source_ids": [
-        "piano:m40:n3",
-        "piano:m40:n5",
-        "piano:m40:n7",
-        "piano:m40:n8",
-        "piano:m40:n10",
-        "piano:m40:n16",
-        "piano:m40:n11",
-        "piano:m40:n12"
-      ],
-      "points": [
-        {
-          "lane": 2,
-          "time": 61.638947,
-          "chainId": 51,
-          "special": 1,
-          "offset": 0.12,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 61.836316,
-          "chainId": 51,
-          "special": 1,
-          "offset": -0.12,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 62.033684,
-          "chainId": 51,
-          "special": 1,
-          "offset": 0.02,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 62.231053,
-          "chainId": 51,
-          "special": 1,
-          "offset": -0.12,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 62.428421,
-          "chainId": 51,
-          "special": 1,
-          "offset": 0.06,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 62.625789,
-          "chainId": 51,
-          "special": 1,
-          "offset": -0.18,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 62.823158,
-          "chainId": 51,
-          "special": 1,
-          "offset": -0.12,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 63.020526,
-          "chainId": 51,
-          "special": 1,
-          "offset": -0.18,
-          "gesture": 0
-        }
-      ],
-      "entry_gap_seconds": 0.197368,
-      "exit_gap_seconds": 0.197369,
-      "minimum_point_gap_seconds": 0.197368,
-      "maximum_offset_speed": 1.216003
+      "time": 63.020526,
+      "basis": "Final existing piano attack converted to the measure-40 centre phrase."
     },
     {
       "chainId": 52,
-      "measure": 95,
-      "part": "piano_staff_1",
-      "intent": "Coda upper piano pitches settle to a repeated low note; the preserved vocal chart resumes afterward.",
-      "source_ids": [
-        "piano:m95:n2",
-        "piano:m95:n4",
-        "piano:m95:n6",
-        "piano:m95:n7",
-        "piano:m95:n9",
-        "piano:m95:n10",
-        "piano:m95:n11"
-      ],
-      "points": [
-        {
-          "lane": 2,
-          "time": 148.481053,
-          "chainId": 52,
-          "special": 1,
-          "offset": 0.18,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 148.678421,
-          "chainId": 52,
-          "special": 1,
-          "offset": -0.012,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 148.875789,
-          "chainId": 52,
-          "special": 1,
-          "offset": 0.1,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 149.073158,
-          "chainId": 52,
-          "special": 1,
-          "offset": -0.012,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 149.270526,
-          "chainId": 52,
-          "special": 1,
-          "offset": 0.132,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 149.467895,
-          "chainId": 52,
-          "special": 1,
-          "offset": -0.06,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 149.665263,
-          "chainId": 52,
-          "special": 1,
-          "offset": -0.06,
-          "gesture": 0
-        }
-      ],
-      "entry_gap_seconds": 0.197369,
-      "exit_gap_seconds": 0.369737,
-      "minimum_point_gap_seconds": 0.197368,
-      "maximum_offset_speed": 0.972802
+      "time": 149.665263,
+      "basis": "Final existing piano attack converted to the measure-95 centre phrase."
     }
   ],
-  "limitations": [
-    "Central motion expresses an instrument phrase, not continuous acoustic sustain.",
-    "Source evidence and timing limitations from the previous report still apply.",
-    "No build, tests, Unity, whole-song manual audition or device play."
-  ],
-  "execution_scope": "Saved chart/source inspection and artifact authoring only."
+  "centre_end_attack_count": 2
 }

@@ -163,18 +163,12 @@ namespace Gonggam.Rhythm
         {
             if (artRect == null) return;
             ResponsiveUi.MirrorSafeArea(safeArea, referenceSafeArea);
-            ResponsiveUi.FitLandscapeComposition(composition);
+            ResponsiveUi.Fill(composition);
             Vector2 available = composition.rect.size;
-            float scale = Mathf.Max(available.x / 1672, available.y / 941);
-            if (scale <= 0) return;
-            artRect.localScale = Vector3.one * scale;
-            // Preserve the approved framing. The prompt is independent of the artwork crop.
-            float visibleHeight = available.y / (941 * scale);
-            float bottom = Mathf.Min(Mathf.Max(.04f, .84f - visibleHeight), 1 - visibleHeight);
-            bool promptCropped = bottom > .075f;
-            if (promptCropped) bottom = Mathf.Min(Mathf.Max(.13f, bottom), 1 - visibleHeight);
-            artRect.anchoredPosition = new Vector2(0, (.5f - bottom - visibleHeight * .5f) * 941 * scale);
-            // Keep the prompt at the composition's bottom edge, including on unfolded displays.
+            if (available.x <= 0 || available.y <= 0) return;
+            // Adapt the complete illustration to the screen instead of cropping it or adding bars.
+            artRect.localScale = new Vector3(available.x / 1672, available.y / 941, 1);
+            artRect.anchoredPosition = Vector2.zero;
         }
 
         private void Render()

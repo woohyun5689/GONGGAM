@@ -1,133 +1,84 @@
 {
   "song": "MarinoImSorryMom",
-  "song_id": "marino-im-sorry-mom-normal-v14-special-phrases",
-  "chart_version": 14,
+  "song_id": "marino-im-sorry-mom-normal-v15-audio-sync",
+  "chart_version": 15,
   "draft": true,
+  "audio_sha256": "8ea42e543687625dd5d9920551fdba24b8b8d88e98af7e800c961d8647f328d3",
+  "before_asset_sha256": "a249580407dde46195ef232fab0053ba6dc49f72e539e7cef10a3cd49551c897",
+  "before_song_id": "marino-im-sorry-mom-normal-v14-special-phrases",
+  "before_node_count": 283,
+  "note_count": 283,
+  "retimed_node_count": 1,
+  "removed_node_count": 0,
+  "method": "Fresh original stereo PCM inspection: centred 23 ms spectral-flux windows at 1 ms hop, 93 ms frequency/band-energy windows, and 46 ms source-pitch harmonic envelopes for PPPP. Timing is an authored estimate, not sample-exact isolated-instrument ground truth.",
+  "limitations": "Mixed audio cannot isolate each instrument. No manual audition, game playback, Unity, build or test execution. The previous strongest-transient detector also selected releases; its nearest-attack offsets are not applied wholesale.",
+  "edits": [
+    {
+      "lane": 3,
+      "before": 77.793,
+      "after": 77.81,
+      "reason": "Bass/body transition begins around 77.81 s; low-band flux peaks at 77.821655 s. The earlier 77.744018 s mixed attack is high-frequency activity preceding the bass transition. Use the transition edge, not that unrelated earlier attack."
+    }
+  ],
+  "retained": [
+    {
+      "time": 31.293,
+      "reason": "The 31.338939 s detector candidate lies in a bass decay/body change, without a distinct broadband drum attack. Insufficient evidence to move the written drum subdivision."
+    },
+    {
+      "time": 74.918,
+      "reason": "Bass articulation/slur lies within a sustained low-register passage. The 74.963429 s detector candidate is not a separate bass onset. Retain source rhythm rather than snap to it."
+    },
+    {
+      "time": 85.293,
+      "reason": "Low-register continuation and a local body-energy dip/recovery coincide with the current subdivision. The earlier mixed peak does not identify the bass transition."
+    },
+    {
+      "time": 101.293,
+      "reason": "The 101.236807 s detector candidate is part of sustained mixed high-band energy, not an isolated new drum transient. Retain source subdivision; attribution remains uncertain."
+    }
+  ],
+  "evidence_directory": ".verification/sync-review-20261016",
+  "authoring_tool": "Tools/apply_audio_sync_revision.py",
+  "arrangement_plan": "Tools\\chart-arrangements\\audio-sync-20261016.json",
+  "arrangement_sha256": "323248f9dbc061667a1d9fa3cf11068d040c8edc50af5b3a213f76893890dc2a",
+  "after_asset_sha256": "b11559c344e255e1fac6021e77680778622542753abf0c614a83e43e67e26eab",
+  "notes_sha256": "6d955f7ac4c751f43abc128a8e6621556c97f857ad5f63860de181b35b7f4d0e",
+  "release_audio_policy": "Hold and centre note-off tails stay silent. Only centre endpoints explicitly marked endHasAttack play their final musical attack. Independent taps still sound.",
+  "previous_asset": "D:\\NEW_MUSIC_GAME\\.verification\\sync-review-20261016\\before\\GONGGAM\\Assets\\RhythmGame\\Songs\\MarinoImSorryMom\\Song.asset",
   "bpm": 120,
   "duration_seconds": 108.92480725623582,
-  "audio_sha256": "8ea42e543687625dd5d9920551fdba24b8b8d88e98af7e800c961d8647f328d3",
-  "basis": "Add two centre phrases to each registered song by converting selected existing instrument taps. Preserve every input timestamp and all notes outside the selected phrases. Curves are gameplay choreography, not claims of sustained sound through score rests.",
-  "previous_asset": "D:\\NEW_MUSIC_GAME\\.verification\\special-phrases-20261016\\before\\Assets\\RhythmGame\\Songs\\MarinoImSorryMom\\Song.asset",
-  "previous_asset_sha256": "f8f35a7883682c0c06e0d32689506fbcb16d3763a76bf2e0c0825dc1c27fba9f",
-  "previous_report": "D:\\NEW_MUSIC_GAME\\.verification\\special-phrases-20261016\\before\\Tools\\score-analysis\\MarinoImSorryMom.json",
-  "note_count": 283,
-  "converted_node_count": 8,
-  "unchanged_node_count": 275,
-  "preserved_timestamp_count": 283,
   "hold_path_count": 0,
+  "special_path_count": 5,
   "flick_note_count": 5,
   "chord_event_count": 11,
-  "special_path_count": 5,
-  "added_special_path_count": 2,
-  "arrangement_plan": "Tools\\chart-arrangements\\added-special-phrases.json",
-  "arrangement_sha256": "951572b4353655f090e3f3fbc9226e4fb9e579d44da0f9607217c5d9cf3c1bd7",
-  "authoring_tool": "Tools/author_added_special_phrases.py",
-  "added_special_paths": [
+  "previous_report": "D:\\NEW_MUSIC_GAME\\.verification\\sync-review-20261016\\before\\GONGGAM\\Tools\\score-analysis\\MarinoImSorryMom.json",
+  "centre_end_attacks": [
+    {
+      "chainId": 1,
+      "time": 19.543,
+      "source_id": "rhythm_guitar:m10:e76"
+    },
     {
       "chainId": 4,
-      "measure": 24,
-      "part": "rhythm_guitar",
-      "intent": "Guitar answer sweeps left and returns through the cadence.",
-      "source_ids": [
-        "rhythm_guitar:m24:e174",
-        "rhythm_guitar:m24:e176",
-        "rhythm_guitar:m24:e177",
-        "rhythm_guitar:m24:e179",
-        "rhythm_guitar:m24:e181"
-      ],
-      "points": [
-        {
-          "lane": 2,
-          "time": 46.043,
-          "chainId": 4,
-          "special": 1,
-          "offset": 0,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 46.543,
-          "chainId": 4,
-          "special": 1,
-          "offset": -0.12,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 46.793,
-          "chainId": 4,
-          "special": 1,
-          "offset": -0.26,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 47.293,
-          "chainId": 4,
-          "special": 1,
-          "offset": 0.02,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 47.793,
-          "chainId": 4,
-          "special": 1,
-          "offset": 0.2,
-          "gesture": 0
-        }
-      ],
-      "entry_gap_seconds": 0.5,
-      "exit_gap_seconds": 0.25,
-      "minimum_point_gap_seconds": 0.25,
-      "maximum_offset_speed": 0.56
+      "time": 47.793,
+      "source_id": "rhythm_guitar:m24:e181"
+    },
+    {
+      "chainId": 2,
+      "time": 53.793,
+      "source_id": "rhythm_guitar:m27:e205"
     },
     {
       "chainId": 5,
-      "measure": 31,
-      "part": "rhythm_guitar",
-      "intent": "Short guitar response from the recently added gap inputs; one compact outward turn.",
-      "source_ids": [
-        "rhythm_guitar:m31:e234",
-        "rhythm_guitar:m31:e235",
-        "rhythm_guitar:m31:e236"
-      ],
-      "points": [
-        {
-          "lane": 2,
-          "time": 61.043,
-          "chainId": 5,
-          "special": 1,
-          "offset": 0,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 61.293,
-          "chainId": 5,
-          "special": 1,
-          "offset": 0.2,
-          "gesture": 0
-        },
-        {
-          "lane": 2,
-          "time": 61.543,
-          "chainId": 5,
-          "special": 1,
-          "offset": 0.06,
-          "gesture": 0
-        }
-      ],
-      "entry_gap_seconds": 0.25,
-      "exit_gap_seconds": 0.25,
-      "minimum_point_gap_seconds": 0.25,
-      "maximum_offset_speed": 0.8
+      "time": 61.543,
+      "source_id": "rhythm_guitar:m31:e236"
+    },
+    {
+      "chainId": 3,
+      "time": 103.793,
+      "source_id": "rhythm_guitar:m52:e407"
     }
   ],
-  "limitations": [
-    "Central motion expresses an instrument phrase, not continuous acoustic sustain.",
-    "Source evidence and timing limitations from the previous report still apply.",
-    "No build, tests, Unity, whole-song manual audition or device play."
-  ],
-  "execution_scope": "Saved chart/source inspection and artifact authoring only."
+  "centre_end_attack_count": 5
 }

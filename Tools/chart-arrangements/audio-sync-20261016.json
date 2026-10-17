@@ -1,0 +1,44 @@
+{
+  "date": "2026-10-16",
+  "method": "Fresh original stereo PCM inspection: centred 23 ms spectral-flux windows at 1 ms hop, 93 ms frequency/band-energy windows, and 46 ms source-pitch harmonic envelopes for PPPP. Timing is an authored estimate, not sample-exact isolated-instrument ground truth.",
+  "evidence_directory": ".verification/sync-review-20261016",
+  "limitations": "Mixed audio cannot isolate each instrument. No manual audition, game playback, Unity, build or test execution. The previous strongest-transient detector also selected releases; its nearest-attack offsets are not applied wholesale.",
+  "songs": [
+    {
+      "song": "MarinoImSorryMom",
+      "before_id": "marino-im-sorry-mom-normal-v14-special-phrases",
+      "after_id": "marino-im-sorry-mom-normal-v15-audio-sync",
+      "chart_version": 15,
+      "audio_sha256": "8ea42e543687625dd5d9920551fdba24b8b8d88e98af7e800c961d8647f328d3",
+      "edits": [
+        {"lane": 3, "before": 77.793, "after": 77.810, "reason": "Bass/body transition begins around 77.81 s; low-band flux peaks at 77.821655 s. The earlier 77.744018 s mixed attack is high-frequency activity preceding the bass transition. Use the transition edge, not that unrelated earlier attack."}
+      ],
+      "retained": [
+        {"time": 31.293, "reason": "The 31.338939 s detector candidate lies in a bass decay/body change, without a distinct broadband drum attack. Insufficient evidence to move the written drum subdivision."},
+        {"time": 74.918, "reason": "Bass articulation/slur lies within a sustained low-register passage. The 74.963429 s detector candidate is not a separate bass onset. Retain source rhythm rather than snap to it."},
+        {"time": 85.293, "reason": "Low-register continuation and a local body-energy dip/recovery coincide with the current subdivision. The earlier mixed peak does not identify the bass transition."},
+        {"time": 101.293, "reason": "The 101.236807 s detector candidate is part of sustained mixed high-band energy, not an isolated new drum transient. Retain source subdivision; attribution remains uncertain."}
+      ]
+    },
+    {
+      "song": "TakPppp",
+      "before_id": "tak-pppp-normal-v15-special-phrases",
+      "after_id": "tak-pppp-normal-v16-audio-sync",
+      "chart_version": 16,
+      "audio_sha256": "a8f5d01aee2a63826f67bb0f42572e61ff1adac13c071fd0d32afad329a659a6",
+      "edits": [
+        {"lane": 1, "before": 30.322829, "after": null, "reason": "Very low mixed and target-pitch energy, falling toward the rest. The next audible attack is already represented by the hold at 30.429737 s. Omit this quiet articulation instead of creating a duplicate attack."},
+        {"lane": 3, "before": 102.954408, "after": null, "reason": "Repeated quiet articulation: target-pitch and mixed envelopes decay into the rest. The next attack is already represented by the hold at 103.061316 s. The old 102.856399 s detector candidate was a release, not a new onset."},
+        {"lane": 3, "before": 113.316250, "after": null, "reason": "Merge this short lead-in with the corrected 113.355 s attack. Keep one representative input for this onset rather than a 39 ms two-note burst after correction; this is an explicit normal-difficulty arrangement reduction."},
+        {"lane": 1, "before": 113.414934, "after": 113.355, "reason": "Target MIDI 71 harmonic envelope rises sharply around 113.35-113.36 s, corroborated by band flux and the new spectral component. The old note was on its decay."},
+        {"lane": 0, "before": 113.710987, "after": null, "reason": "Merge this short lead-in with the corrected 113.745 s attack. Avoid a 34 ms two-note burst; preserve one representative input for the audible onset."},
+        {"lane": 3, "before": 113.809671, "after": 113.745, "reason": "Target MIDI 75 harmonic rise occurs around 113.74 s; low/mid flux peaks near 113.7515 s and energy rises at the same boundary. Use 113.745 s near the attack edge."}
+      ],
+      "retained": [
+        {"time": 38.620526, "reason": "The target MIDI 63 component has a renewed rise near the current note. The 38.542930 s mixed transient is not evidence to move this later pitch articulation."},
+        {"time": 91.013618, "reason": "The target MIDI 79 component rises near 90.99-91.01 s and peaks near 91.006 s. Current time is close to that target articulation; the 90.938757 s mixed attack belongs to the preceding sound."},
+        {"time": 143.719211, "reason": "Target MIDI 72 energy rises near 143.70-143.72 s, supporting the current note. The later mixed detector candidate would move the input into its decay."}
+      ]
+    }
+  ]
+}

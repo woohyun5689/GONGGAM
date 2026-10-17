@@ -64,7 +64,7 @@ namespace Gonggam.Rhythm.Tests
         }
 
         private void SetTime(double time) => typeof(RhythmGameController).GetField("startDsp", Private)
-            .SetValue(game, AudioSettings.dspTime - time);
+            .SetValue(game, AudioSettings.dspTime - time - (game.IsTutorial ? 0 : game.AudioOffsetMs / 1000.0));
 
         private Vector2 Point(int lane, float y = 850, float offset = 0)
         {

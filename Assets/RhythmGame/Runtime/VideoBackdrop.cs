@@ -186,7 +186,7 @@ namespace Gonggam.Rhythm
         private void OnPrepared(VideoPlayer preparedPlayer)
         {
             preparing = false;
-            if (this == null || !videoEnabled || image == null || preparedPlayer != player) return;
+            if (this == null || failed || !videoEnabled || image == null || preparedPlayer != player) return;
             ReleaseTexture();
             // Limit background memory use while retaining the source aspect ratio.
             double scale = Math.Min(1.0, 1920.0 / Math.Max(1u, Math.Max(player.width, player.height)));
@@ -207,7 +207,7 @@ namespace Gonggam.Rhythm
 
         private void ApplyClock()
         {
-            if (!videoEnabled || !IsPrepared || requestedTime < 0 || !isActiveAndEnabled) return;
+            if (failed || !videoEnabled || !IsPrepared || requestedTime < 0 || !isActiveAndEnabled) return;
             double time = Math.Max(0, requestedTime);
             if (player.length > 0)
                 time = loop ? time % player.length : Math.Min(time, Math.Max(0, player.length - 0.001));
@@ -242,7 +242,7 @@ namespace Gonggam.Rhythm
 
         private void OnFrameReady(VideoPlayer source, long frame)
         {
-            if (!videoEnabled || image == null || texture == null || !allowFrames || requestedTime < 0 || !isActiveAndEnabled) return;
+            if (source != player || failed || !videoEnabled || image == null || texture == null || !allowFrames || requestedTime < 0 || !isActiveAndEnabled) return;
             hasFrame = true;
             image.texture = texture;
             image.color = VideoTint;
@@ -288,11 +288,20 @@ namespace Gonggam.Rhythm
 
         private void OnError(VideoPlayer source, string message)
         {
+            if (source != player) return;
+            UseBlackFallback(message);
+        }
+
+        internal void UseBlackFallback(string message)
+        {
+            if (failed) return;
             preparing = false;
             seeking = false;
             failed = true;
-            source.Stop();
+            wantsPlayback = false;
+            if (player != null) player.Stop();
             ShowBlack();
+            ReleaseTexture();
             Debug.LogWarning("Background video could not play; keeping the black background. " + message, this);
         }
 

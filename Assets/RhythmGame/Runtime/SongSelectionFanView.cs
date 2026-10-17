@@ -38,7 +38,7 @@ namespace Gonggam.Rhythm
         private Button menu, previous, next, play;
         private MenuSurfaceGraphic footer;
         private Vector2 layoutSize, fanCenter;
-        private float layoutScale, density, sleeveWidth, spacing, suppressedClickUntil;
+        private float layoutScale, density, sleeveWidth, spacing, suppressedClickUntil, visualScale = 1;
         private int selected = -1, pendingDirection, tickFrame = -1;
         private int heldDirection, heldPointer = int.MinValue, keyboardDirection, dragPointer = int.MinValue;
         private float holdAt, keyboardAt;
@@ -232,10 +232,11 @@ namespace Gonggam.Rhythm
             if (size.x <= 0 || size.y <= 0) return;
             layoutSize = size; layoutScale = scale; density = nextDensity;
             float w = size.x, h = size.y;
+            visualScale = Mathf.Sqrt(w / 1672f * h / 941f);
             float margin = Mathf.Max(32, 16 * density / scale);
-            float smallButton = Mathf.Max(88, 48 * density / scale);
-            float buttonHeight = Mathf.Max(104, 56 * density / scale);
-            float gap = Mathf.Max(18, 8 * density / scale);
+            float smallButton = Mathf.Max(88 * visualScale, 48 * density / scale);
+            float buttonHeight = Mathf.Max(104 * visualScale, 56 * density / scale);
+            float gap = Mathf.Max(18 * visualScale, 8 * density / scale);
             // Choose the stacked fallback only when the actual controls cannot fit.
             // A Fold's aspect ratio or reported DPI alone must not change the design.
             compact = w < h || w < margin * 2 + buttonHeight * 5 + gap * 4;
@@ -269,22 +270,22 @@ namespace Gonggam.Rhythm
             }
             else
             {
-                sleeveWidth = Mathf.Min(250, w * .15f);
+                sleeveWidth = Mathf.Min(250 * visualScale, w * .17f);
                 spacing = sleeveWidth * .65f;
-                fanCenter = new Vector2(Mathf.Max(w * .23f, margin + sleeveWidth * 1.65f), margin + buttonHeight + sleeveWidth * .65f);
+                fanCenter = new Vector2(w * .29f, margin + buttonHeight + sleeveWidth * .65f);
                 float rightX = w * .60f, rightWidth = w - rightX - margin;
                 float bottomLineY = h - margin - line;
                 float playY = bottomLineY - gap - buttonHeight;
                 float artistY = playY - gap - line;
                 Place(title.rectTransform, rightX, artistY - gap - titleHeight, rightWidth, titleHeight);
                 Place(artist.rectTransform, rightX, artistY, rightWidth, line);
-                float playWidth = Mathf.Max(300, buttonHeight * 2.6f);
+                float playWidth = Mathf.Min(rightWidth, Mathf.Max(300 * visualScale, buttonHeight * 2.6f));
                 Place(play, w - margin - playWidth, playY, playWidth, buttonHeight);
                 Place(previous, margin, h - margin - buttonHeight, buttonHeight, buttonHeight);
-                Place(next, fanCenter.x + spacing * 2, h - margin - buttonHeight, buttonHeight, buttonHeight);
+                Place(next, rightX - gap - buttonHeight, h - margin - buttonHeight, buttonHeight, buttonHeight);
                 Place(position.rectTransform, rightX, h - margin - line, rightWidth * .35f, line);
                 Place(best.rectTransform, rightX + rightWidth * .4f, h - margin - line, rightWidth * .6f, line);
-                characterWidth = 360;
+                characterWidth = Mathf.Min(360 * visualScale, w * .25f);
                 characterCenter = fanCenter + new Vector2(-sleeveWidth * .8f, sleeveWidth * .96f);
             }
             title.alignment = compact ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
@@ -448,7 +449,7 @@ namespace Gonggam.Rhythm
                 if (caption != null) icon.rectTransform.anchoredPosition = new Vector2(size * .8f, 0);
             }
         }
-        private int FontSize(int authored, int dp) => Mathf.RoundToInt(Mathf.Max(authored, dp * density / Mathf.Max(.01f, layoutScale)));
+        private int FontSize(int authored, int dp) => Mathf.RoundToInt(Mathf.Max(authored * visualScale, dp * density / Mathf.Max(.01f, layoutScale)));
         private void SetFont(Text text, int authored, int dp)
         {
             int size = FontSize(authored, dp);

@@ -43,7 +43,12 @@ namespace Gonggam.Rhythm
         private HitSoundPlayer hitSounds;
         private AudioClip generatedClip;
         private ChartNote[] chart;
+        // startDsp is the music transport origin. pausedTime is calibrated chart time.
         private double startDsp, pausedTime;
+        private const double ResumeLeadSeconds = 0.1;
+        private bool resumePending, pausedMusicHasPosition;
+        private int pausedMusicSample;
+        private double resumeDsp;
         private float approach, duration;
         private string trackTitle, bestKey;
         private bool configured;
@@ -70,7 +75,23 @@ namespace Gonggam.Rhythm
             }
         }
         private readonly Dictionary<TouchControl, TouchContact> heldTouches = new Dictionary<TouchControl, TouchContact>();
-        private double inputClockTime, inputClockSongTime, inputEpoch;
+        private readonly struct TouchSample
+        {
+            public readonly TouchControl Control;
+            public readonly TouchState State;
+            public readonly double EventTime, SongTime;
+            public readonly int Order;
+            public TouchSample(TouchControl control, TouchState state, double eventTime, double songTime, int order)
+            {
+                Control = control; State = state; EventTime = eventTime; SongTime = songTime; Order = order;
+            }
+        }
+        private readonly List<TouchSample> pendingTouches = new List<TouchSample>();
+        private int nextTouchSampleOrder;
+        private double inputClockTime, inputClockSongTime, inputClockDspTime, inputEpoch;
+        private readonly Dictionary<TouchControl, (int TouchId, double DspTime)> calibrationTouches =
+            new Dictionary<TouchControl, (int TouchId, double DspTime)>();
+        private double calibrationInputEpoch;
         private InputDevice touchEventDevice;
         private double touchEventTime;
         private int nextTouchPointer = 1;
@@ -97,16 +118,22 @@ namespace Gonggam.Rhythm
         public bool BackgroundVideoEnabled => backgroundVideoEnabled;
         public bool SimpleHitEffects => simpleHitEffects;
         private float DisplayApproach => Mathf.Max(.5f, approach / noteSpeed);
-        private double MusicStartDsp => startDsp - audioOffsetMs / 1000.0;
-        private double MusicEndTime => source.clip == null ? duration : Math.Max(duration, source.clip.length - audioOffsetMs / 1000.0);
-        private bool MusicHasStarted(double songTime) => songTime + audioOffsetMs / 1000.0 >= 0;
+        private double AudioOffsetSeconds => IsTutorial ? 0 : audioOffsetMs / 1000.0;
+        private double MusicStartDsp => startDsp;
+        private double MusicEndTime => source.clip == null ? duration : Math.Max(duration, MusicToChartTime(source.clip.length));
+        private double MusicToChartTime(double musicTime) => musicTime - AudioOffsetSeconds;
+        private double ChartToMusicTime(double chartTime) => chartTime + AudioOffsetSeconds;
+        private double SongTimeAtDsp(double dspTime) => MusicToChartTime(dspTime - MusicStartDsp);
+        private bool MusicHasStarted(double songTime) => ChartToMusicTime(songTime) >= 0;
         public UnityEngine.Video.VideoClip MenuBackgroundClip => menus?.BackgroundClip;
         public SongChart SongAt(int index) => index >= 0 && index < songLibrary.Length ? songLibrary[index] : null;
 
         public PlayState State { get; private set; } = PlayState.Ready;
         private bool CanShowTouchFeedback => !applicationSuspended && State != PlayState.Title && State != PlayState.Playing;
         public RhythmSession Session { get; private set; }
-        public double SongTime => State == PlayState.Paused ? pausedTime : AudioSettings.dspTime - startDsp;
+        // Apply device calibration to the shared gameplay clock, not just PlayScheduled.
+        // Positive audio offset makes a musical beat occur before its displayed note.
+        public double SongTime => State == PlayState.Paused ? pausedTime : SongTimeAtDsp(AudioSettings.dspTime);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void DisablePlayerRenderingDebugger()
@@ -159,7 +186,7 @@ namespace Gonggam.Rhythm
             // actions can miss a new finger reusing a still-pressed slot at the same position.
             touchInput = new InputAction("Rhythm contacts", InputActionType.PassThrough, "<Touchscreen>/touch*");
             touchInput.performed += OnTouchChanged;
-            InputSystem.onBeforeUpdate += CaptureInputClock;
+            InputSystem.onBeforeUpdate += BeforeInputUpdate;
             InputSystem.onEvent += ObserveTouchEvent;
             InputSystem.onAfterUpdate += FinishInputUpdate;
             InputSystem.onDeviceChange += OnTouchDeviceChange;
@@ -181,10 +208,20 @@ namespace Gonggam.Rhythm
                 menus?.ShowSelection();
             }
             touchInput?.Disable();
+            ClearCalibrationTouches();
             heldTouches.Clear();
+            pendingTouches.Clear();
             sideGestureGrabs.Clear();
             hitSounds?.Stop();
             PlayerPrefs.Save();
+        }
+
+        private void BeforeInputUpdate()
+        {
+            CaptureInputClock();
+            // Device events run before MonoBehaviour.Update. Open gameplay before
+            // their callbacks so the first press after the audio resumes can grab.
+            TryCompleteScheduledResume();
         }
 
         private void CaptureInputClock()
@@ -192,17 +229,46 @@ namespace Gonggam.Rhythm
             // Input events use the realtime clock, not the audio DSP clock. Take one
             // correspondence per input update so buffered contacts retain their spacing.
             inputClockTime = InputState.currentTime;
-            inputClockSongTime = InputTime;
+            inputClockDspTime = AudioSettings.dspTime;
+            inputClockSongTime = (State == PlayState.Paused ? pausedTime : SongTimeAtDsp(inputClockDspTime))
+                - (IsTutorial ? 0 : inputOffsetMs / 1000.0);
         }
 
-        private void BeginInputEpoch()
+        // Events collected while the input update is running may be newer than
+        // its opening snapshot. Keep their spacing instead of collapsing them to zero.
+        private double InputEventTimeDelta(double eventTime) => eventTime - inputClockTime;
+
+        internal void ClearCalibrationTouches()
+        {
+            calibrationTouches.Clear();
+            calibrationInputEpoch = InputState.currentTime;
+        }
+
+        internal bool TryConsumeCalibrationTouch(InputDevice device, int touchId, out double dspTime)
+        {
+            foreach (var entry in calibrationTouches)
+            {
+                if (entry.Key.device != device || entry.Value.TouchId != touchId) continue;
+                dspTime = entry.Value.DspTime;
+                calibrationTouches.Remove(entry.Key);
+                return true;
+            }
+            dspTime = 0;
+            return false;
+        }
+
+        private void BeginInputEpoch(double? epochDsp = null)
         {
             // Starting, restarting or resuming play must also remove unfinished menu bursts.
             touchFeedback?.ClearTouches();
             heldTouches.Clear();
+            pendingTouches.Clear();
+            nextTouchSampleOrder = 0;
             sideGestureGrabs.Clear();
-            inputEpoch = InputState.currentTime;
             CaptureInputClock();
+            // Buffered presses after the actual restart belong to this run, even
+            // when its first input update arrives later than the scheduled audio.
+            inputEpoch = inputClockTime + (epochDsp.HasValue ? epochDsp.Value - inputClockDspTime : 0);
         }
 
         private void ObserveTouchEvent(InputEventPtr inputEvent, InputDevice device)
@@ -212,18 +278,49 @@ namespace Gonggam.Rhythm
             touchEventTime = inputEvent.time;
         }
 
-        private void FinishInputUpdate() => touchEventDevice = null;
+        private void FinishInputUpdate()
+        {
+            touchEventDevice = null;
+            // A later sample from one finger must not expire another finger's
+            // earlier tap in the same batch. Equal timestamps retain delivery order.
+            pendingTouches.Sort((a, b) => a.EventTime != b.EventTime
+                ? a.EventTime.CompareTo(b.EventTime) : a.Order.CompareTo(b.Order));
+            try
+            {
+                for (int i = 0; i < pendingTouches.Count; i++)
+                {
+                    TouchSample sample = pendingTouches[i];
+                    if (State == PlayState.Playing && sample.EventTime >= inputEpoch)
+                    {
+                        try { ProcessTouchSample(sample); }
+                        catch (Exception error)
+                        {
+                            // Report the failure without dropping other fingers
+                            // already collected in this batch or replaying this one.
+                            Debug.LogException(error, this);
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                pendingTouches.Clear();
+                nextTouchSampleOrder = 0;
+            }
+        }
 
         private void OnTouchDeviceChange(InputDevice device, InputDeviceChange change)
         {
             if (!(device is Touchscreen) || (change != InputDeviceChange.Removed &&
                 change != InputDeviceChange.Disconnected && change != InputDeviceChange.Disabled &&
                 change != InputDeviceChange.SoftReset && change != InputDeviceChange.HardReset)) return;
+            ClearCalibrationTouches();
+            pendingTouches.RemoveAll(sample => sample.Control.device == device);
             var removed = new List<TouchControl>();
             foreach (var entry in heldTouches)
             {
                 if (entry.Key.device != device) continue;
-                EndPointer(entry.Value.Pointer);
+                EndPointerAtTime(entry.Value.Pointer, InputTime, true);
                 removed.Add(entry.Key);
             }
             foreach (TouchControl touch in removed) heldTouches.Remove(touch);
@@ -236,7 +333,17 @@ namespace Gonggam.Rhythm
             // before onBeforeUpdate. Those are not physical samples and must not age
             // the contact ahead of the buffered move/release about to be delivered.
             if (touchEventDevice != touch.device || Math.Abs(context.time - touchEventTime) > .000001) return;
+            // The DSP boundary can also pass while this batch is being processed.
+            TryCompleteScheduledResume();
             TouchState state = context.ReadValue<TouchState>();
+            if (double.IsNaN(context.time) || double.IsInfinity(context.time)) return;
+            if (State == PlayState.Calibration && !applicationSuspended &&
+                state.phase == UnityEngine.InputSystem.TouchPhase.Began && context.time >= calibrationInputEpoch)
+            {
+                // Retain the raw DSP timestamp until UI hit testing identifies the tap target.
+                // Key by slot, but retain the touch identity so reused slots cannot match an old finger.
+                calibrationTouches[touch] = (state.touchId, inputClockDspTime + InputEventTimeDelta(context.time));
+            }
             if (CanShowTouchFeedback && state.phase == UnityEngine.InputSystem.TouchPhase.Began)
                 touchFeedback?.ShowTouch(state.position);
             if (State == PlayState.Title && state.phase == UnityEngine.InputSystem.TouchPhase.Began)
@@ -246,27 +353,37 @@ namespace Gonggam.Rhythm
             }
             // A buffered press from before a restart/resume must not grab the new run.
             if (State != PlayState.Playing || context.time < inputEpoch) return;
-            double sampleTime = inputClockSongTime + Math.Min(0, context.time - inputClockTime);
+            pendingTouches.Add(new TouchSample(touch, state, context.time,
+                inputClockSongTime + InputEventTimeDelta(context.time), nextTouchSampleOrder++));
+        }
+
+        private void ProcessTouchSample(TouchSample sample)
+        {
+            TouchControl touch = sample.Control;
+            TouchState state = sample.State;
+            double sampleTime = sample.SongTime;
             bool tracked = heldTouches.TryGetValue(touch, out TouchContact contact);
+            // Only a new down can replace a slot's owner. A stale move/up for a
+            // different identity must not release the finger now occupying it.
+            if (tracked && contact.TouchId != state.touchId && state.phase != UnityEngine.InputSystem.TouchPhase.Began) return;
             if (tracked)
             {
-                if (context.time < contact.EventTime) return;
-                // Stationary frame samples may already have advanced this contact.
-                // Never rewind a hold/flick when a delayed device sample arrives.
-                sampleTime = Math.Max(sampleTime, contact.SampleTime);
-                contact.EventTime = context.time;
+                if (sample.EventTime < contact.EventTime) return;
+                // This is physical sample time. Frame maintenance must not rewrite
+                // it or shorten a buffered flick/release into an artificial stroke.
+                contact.EventTime = sample.EventTime;
                 contact.SampleTime = sampleTime;
                 contact.Position = state.position;
             }
             if (tracked && contact.TouchId != state.touchId)
             {
                 // Slots are reusable; ownership belongs to a touch identity, not its array index.
-                EndPointerAtTime(contact.Pointer, sampleTime);
+                EndPointerAtTime(contact.Pointer, sampleTime, true);
                 heldTouches.Remove(touch);
                 tracked = false;
                 // The replacement finger has its own history, even when its slot's
                 // previous contact already received a stationary frame sample.
-                sampleTime = inputClockSongTime + Math.Min(0, context.time - inputClockTime);
+                sampleTime = sample.SongTime;
             }
             if (!state.isInProgress)
             {
@@ -274,7 +391,7 @@ namespace Gonggam.Rhythm
                 {
                     if (state.phase == UnityEngine.InputSystem.TouchPhase.Ended)
                         MovePointerAtTime(contact.Pointer, state.position, sampleTime);
-                    EndPointerAtTime(contact.Pointer, sampleTime);
+                    EndPointerAtTime(contact.Pointer, sampleTime, state.phase != UnityEngine.InputSystem.TouchPhase.Ended);
                 }
                 heldTouches.Remove(touch);
                 return;
@@ -287,14 +404,14 @@ namespace Gonggam.Rhythm
             }
             if (state.phase != UnityEngine.InputSystem.TouchPhase.Began) return;
             int id = nextTouchPointer++;
-            heldTouches.Add(touch, new TouchContact(state.touchId, id, state.position, context.time, sampleTime));
+            heldTouches.Add(touch, new TouchContact(state.touchId, id, state.position, sample.EventTime, sampleTime));
             BeginPointerAtTime(id, state.position, sampleTime);
         }
 
         private double InputTime => SongTime - (IsTutorial ? 0 : inputOffsetMs / 1000.0);
         public double JudgementTime => InputTime;
         public bool IsCenterInputHeld => IsCenterCharacterHeld || (Keyboard.current != null && Keyboard.current.spaceKey.isPressed &&
-            (Session == null || !Session.PointerNeedsGrab(-102)));
+            Session != null && Session.HasContact(-102) && !Session.PointerNeedsGrab(-102));
 
         public void BeginPointer(int pointer, Vector2 screenPoint) => BeginPointerAtTime(pointer, screenPoint, InputTime);
 
@@ -323,7 +440,7 @@ namespace Gonggam.Rhythm
 
         public void MovePointer(int pointer, Vector2 screenPoint) => MovePointerAtTime(pointer, screenPoint, InputTime);
 
-        private void MovePointerAtTime(int pointer, Vector2 screenPoint, double sampleTime)
+        private void MovePointerAtTime(int pointer, Vector2 screenPoint, double sampleTime, bool physicalSample = true)
         {
             if (State != PlayState.Playing) return;
             if (centerCharacterPointer == pointer)
@@ -344,16 +461,16 @@ namespace Gonggam.Rhythm
             if (sideGestureGrabs.TryGetValue(pointer, out Vector3 grab) &&
                 view.TryReferencePoint(screenPoint, out Vector2 sidePoint))
                 gesturePosition = grab.y + (sidePoint.x - grab.x) / grab.z;
-            Session?.Move(pointer, position, sampleTime, gesturePosition);
+            Session?.Move(pointer, position, sampleTime, gesturePosition, physicalSample);
         }
 
         public void EndPointer(int pointer) => EndPointerAtTime(pointer, InputTime);
 
-        private void EndPointerAtTime(int pointer, double sampleTime)
+        private void EndPointerAtTime(int pointer, double sampleTime, bool canceled = false)
         {
             view.ReleasePad(pointer);
             sideGestureGrabs.Remove(pointer);
-            if (State == PlayState.Playing) Session?.Release(pointer, sampleTime);
+            if (State == PlayState.Playing) Session?.Release(pointer, sampleTime, canceled);
             if (centerCharacterPointer == pointer) ResetCenterControl();
         }
 
@@ -467,6 +584,7 @@ namespace Gonggam.Rhythm
             view.CreateNotes(lesson);
             Session = new RhythmSession(lesson);
             Session.Judged += OnJudged;
+            Session.InputHinted += OnInputHinted;
             startDsp = AudioSettings.dspTime;
             State = PlayState.Playing;
             BeginInputEpoch();
@@ -515,6 +633,7 @@ namespace Gonggam.Rhythm
         private void BeginTransition(string title, Action prepare, Func<bool> ready = null, Action completed = null, bool canCancel = false)
         {
             if (IsTransitioning) return;
+            CancelScheduledResume();
             // Zero duration keeps menu navigation immediate, useful for timing-focused play tests.
             if (sceneTransitionSeconds <= 0 && !canCancel) { prepare(); completed?.Invoke(); return; }
             IsTransitioning = true;
@@ -559,6 +678,7 @@ namespace Gonggam.Rhythm
 
         private void CancelTransition()
         {
+            CancelScheduledResume();
             if (pendingStart != null) StopCoroutine(pendingStart);
             pendingStart = null;
             IsTransitioning = false;
@@ -569,9 +689,18 @@ namespace Gonggam.Rhythm
 
         private void BeginPlayback()
         {
+            CancelScheduledResume();
+            pausedMusicHasPosition = false;
             source.Stop();
+            hitSounds.Stop();
             Session = HasChart ? new RhythmSession(chart) : null;
-            if (Session != null) Session.Judged += OnJudged;
+            if (Session != null)
+            {
+                Session.Judged += OnJudged;
+                Session.InputHinted += OnInputHinted;
+            }
+            // Keep music scheduling independent of calibration. The shared chart clock
+            // applies the audio offset to notes, input events and judgement exactly once.
             startDsp = AudioSettings.dspTime + Math.Max(3, DisplayApproach);
             source.timeSamples = 0;
             source.PlayScheduled(MusicStartDsp);
@@ -585,10 +714,12 @@ namespace Gonggam.Rhythm
 
         private void OnJudged(HitResult result)
         {
-            view.ShowJudgement(result, Session);
             if (State == PlayState.Playing)
                 hitSounds.PlayJudgement(Session, result, song != null ? song.bpm : 120f, hitSoundVolume);
+            view.ShowJudgement(result, Session);
         }
+
+        private void OnInputHinted(HitResult result) => view.ShowInputHint(result, Session);
 
         public void ChangeSong(int direction)
         {
@@ -746,13 +877,13 @@ namespace Gonggam.Rhythm
                 PlayerPrefs.SetInt(AudioMixRevisionKey, 2);
                 PlayerPrefs.Save();
             }
-            musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(musicKey, musicVolume));
-            hitSoundVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(hitsKey, hitSoundVolume));
+            musicVolume = FiniteSetting(PlayerPrefs.GetFloat(musicKey, musicVolume), DefaultMusicVolume, 0, 1);
+            hitSoundVolume = FiniteSetting(PlayerPrefs.GetFloat(hitsKey, hitSoundVolume), DefaultHitSoundVolume, 0, 1);
         }
 
         public void SetMusicVolume(float value)
         {
-            musicVolume = Mathf.Clamp01(value);
+            musicVolume = FiniteSetting(value, DefaultMusicVolume, 0, 1);
             source.volume = musicVolume;
             menus?.SetMusicVolume(musicVolume);
             PlayerPrefs.SetFloat("Gonggam.MusicVolume", musicVolume);
@@ -760,7 +891,7 @@ namespace Gonggam.Rhythm
 
         public void SetHitSoundVolume(float value)
         {
-            hitSoundVolume = Mathf.Clamp01(value);
+            hitSoundVolume = FiniteSetting(value, DefaultHitSoundVolume, 0, 1);
             if (hitSoundVolume == 0) hitSounds.Stop();
             PlayerPrefs.SetFloat("Gonggam.HitSoundVolume", hitSoundVolume);
         }
@@ -807,13 +938,15 @@ namespace Gonggam.Rhythm
 
         public float CenterKeyboardPosition { get; private set; } = 2f;
 
-        public void PressLane(int lane)
+        public void PressLane(int lane) => PressLaneAtTime(lane, InputTime);
+
+        private void PressLaneAtTime(int lane, double sampleTime)
         {
             if (lane == 2 && IsCenterCharacterHeld) return;
             if (State == PlayState.Playing && lane >= 0 && lane < 5)
             {
                 view.PressPad(-100 - lane, lane);
-                Session?.Press(-100 - lane, lane == 2 ? CenterKeyboardPosition : lane, InputTime);
+                Session?.Press(-100 - lane, lane == 2 ? CenterKeyboardPosition : lane, sampleTime);
             }
         }
 
@@ -823,6 +956,7 @@ namespace Gonggam.Rhythm
             menus?.Tick();
             transition?.Tick();
             if (applicationSuspended) return;
+            TryCompleteScheduledResume();
             Mouse mouse = Mouse.current;
             if (CanShowTouchFeedback && mouse != null && mouse.leftButton.wasPressedThisFrame && !HasTouchPressThisFrame())
                 touchFeedback?.ShowTouch(mouse.position.ReadValue());
@@ -868,9 +1002,18 @@ namespace Gonggam.Rhythm
             }
             if (State == PlayState.Playing)
             {
+                double time = SongTime;
+                // Do not expire notes or finish held checkpoints in the interval
+                // after the last input poll. That interval's release/tap can only
+                // arrive in the next input batch. Rendering still uses the live clock.
+                double frameInputTime = Math.Min(time - (IsTutorial ? 0 : inputOffsetMs / 1000.0), inputClockSongTime);
                 if (keyboard != null)
                     for (int lane = 0; lane < 5; lane++)
                         if (!keyboard[keys[lane]].isPressed) view.ReleasePad(-100 - lane);
+                // Releasing Space also clears an armed (not yet started) centre
+                // contact, including while a touch finger owns the character.
+                if (Session != null && Session.HasContact(-102) && (keyboard == null || !keyboard.spaceKey.isPressed))
+                    Session.Release(-102, frameInputTime);
                 if (keyboard != null && !IsCenterCharacterHeld && (keyboard.spaceKey.isPressed ||
                     !(keyboard.dKey.isPressed || keyboard.fKey.isPressed || keyboard.jKey.isPressed || keyboard.kKey.isPressed)))
                 {
@@ -879,7 +1022,7 @@ namespace Gonggam.Rhythm
                 }
                 if (keyboard != null)
                     for (int lane = 0; lane < 5; lane++)
-                        if (keyboard[keys[lane]].wasPressedThisFrame) PressLane(lane);
+                        if (keyboard[keys[lane]].wasPressedThisFrame) PressLaneAtTime(lane, frameInputTime);
                 if (keyboard != null && Session != null)
                 {
                     int flick = (keyboard.rightArrowKey.wasPressedThisFrame ? 1 : 0) - (keyboard.leftArrowKey.wasPressedThisFrame ? 1 : 0);
@@ -888,13 +1031,11 @@ namespace Gonggam.Rhythm
                         if (lane == 2) continue;
                         int pointer = -100 - lane;
                         if (!keyboard[keys[lane]].isPressed &&
-                            float.IsNaN(Session.PointerTarget(pointer, InputTime)))
-                            Session.Release(pointer, InputTime);
-                        else if (keyboard[keys[lane]].isPressed && flick != 0) Session.Flick(pointer, flick, InputTime);
+                            float.IsNaN(Session.PointerTarget(pointer, frameInputTime)))
+                            Session.Release(pointer, frameInputTime);
+                        else if (keyboard[keys[lane]].isPressed && flick != 0) Session.Flick(pointer, flick, frameInputTime);
                     }
                 }
-                double time = SongTime;
-                double frameInputTime = time - (IsTutorial ? 0 : inputOffsetMs / 1000.0);
                 foreach (var contact in heldTouches)
                 {
                     TouchContact held = contact.Value;
@@ -902,17 +1043,16 @@ namespace Gonggam.Rhythm
                     // would compress a subsequently delivered movement into that frame.
                     if (centerCharacterPointer != held.Pointer &&
                         (Session == null || float.IsNaN(Session.PointerTarget(held.Pointer, frameInputTime)))) continue;
-                    held.SampleTime = Math.Max(held.SampleTime, frameInputTime);
-                    MovePointerAtTime(held.Pointer, held.Position, held.SampleTime);
+                    MovePointerAtTime(held.Pointer, held.Position, Math.Max(held.SampleTime, frameInputTime), false);
                 }
                 if (centerCharacterPointer.HasValue)
                     Session?.SustainSpecial(centerCharacterPointer.Value, CenterControlPosition, frameInputTime);
                 else
                 {
                     CenterControlPosition = CenterKeyboardPosition;
-                    if (keyboard != null && keyboard.spaceKey.isPressed)
+                    if (keyboard != null && keyboard.spaceKey.isPressed && Session != null && Session.HasContact(-102))
                         Session?.SustainSpecial(-102, CenterKeyboardPosition, frameInputTime);
-                    else if (Session != null && Session.PointerIsSpecial(-102))
+                    else if (Session != null && (Session.HasContact(-102) || Session.PointerIsSpecial(-102)))
                         Session.Release(-102, frameInputTime);
                 }
                 // Desktop equivalent: keep the key beneath the moving path held, handing
@@ -925,7 +1065,8 @@ namespace Gonggam.Rhythm
                         if (float.IsNaN(target)) continue;
                         int key = Mathf.Clamp(Mathf.RoundToInt(target), 0, 4);
                         float position = Session.PointerIsSpecial(pointer) ? CenterKeyboardPosition : target;
-                        Session.Move(pointer, keyboard != null && keyboard[keys[key]].isPressed ? position : float.NaN, frameInputTime);
+                        Session.Move(pointer, keyboard != null && keyboard[keys[key]].isPressed ? position : float.NaN,
+                            frameInputTime, sampleFlick: false);
                     }
                 Session?.Advance(frameInputTime);
                 hitSounds.UpdateSpecial(Session, frameInputTime, hitSoundVolume, Time.unscaledDeltaTime);
@@ -962,16 +1103,34 @@ namespace Gonggam.Rhythm
 
         public void PauseSong()
         {
+            if (resumePending)
+            {
+                // A focus change can arrive after the scheduled audio has started
+                // but before Update has switched the UI back to Playing.
+                if (AudioSettings.dspTime >= resumeDsp) CompleteResume();
+                else { CancelScheduledResume(); return; }
+            }
             if (State != PlayState.Playing) return;
             pausedTime = SongTime;
+            double musicTime = ChartToMusicTime(pausedTime);
+            pausedMusicHasPosition = !IsTutorial && source.clip != null && musicTime >= 0 &&
+                musicTime < source.clip.length && (source.isPlaying || source.timeSamples > 0);
+            // Stop the transport before reading its stable sample cursor. Count-in
+            // and post-song judgement time retain their logical clock instead.
+            if (!MusicHasStarted(pausedTime)) source.Stop();
+            else source.Pause();
+            if (pausedMusicHasPosition)
+            {
+                pausedMusicSample = source.timeSamples;
+                pausedTime = MusicToChartTime((double)pausedMusicSample / source.clip.frequency);
+            }
             Session?.SuspendHolds();
             heldTouches.Clear();
+            pendingTouches.Clear();
             sideGestureGrabs.Clear();
             CenterKeyboardPosition = CenterControlPosition;
             centerCharacterPointer = null; // Focus loss and pause require a fresh character grab.
             hitSounds.Stop();
-            if (!MusicHasStarted(pausedTime)) source.Stop();
-            else source.Pause();
             State = PlayState.Paused;
             backdrop.Pause();
             view.ShowPause(trackTitle);
@@ -981,22 +1140,62 @@ namespace Gonggam.Rhythm
 
         public void ResumeSong()
         {
-            if (State != PlayState.Paused || applicationSuspended || !isActiveAndEnabled) return;
+            if (State != PlayState.Paused || resumePending || IsTransitioning || applicationSuspended || !isActiveAndEnabled) return;
             // Restart only the current practice step after focus loss or a pause.
             if (IsTutorial) { BeginTutorialStep(); return; }
-            startDsp = AudioSettings.dspTime - pausedTime;
+            if (pausedMusicHasPosition && source.clip != null)
+            {
+                // Seek the saved PCM position and use a future music start boundary
+                // so buffered input and hold recovery resume on the same clock.
+                source.Stop();
+                source.timeSamples = Math.Min(source.clip.samples - 1, Math.Max(0, pausedMusicSample));
+                pausedMusicSample = source.timeSamples;
+                double musicTime = (double)pausedMusicSample / source.clip.frequency;
+                pausedTime = MusicToChartTime(musicTime);
+                resumeDsp = AudioSettings.dspTime + ResumeLeadSeconds;
+                startDsp = resumeDsp - musicTime;
+                source.PlayScheduled(resumeDsp);
+                // Keep input, judgement and visuals paused during scheduling lead.
+                resumePending = true;
+                return;
+            }
+            startDsp = AudioSettings.dspTime - ChartToMusicTime(pausedTime);
             if (!MusicHasStarted(pausedTime))
             {
                 source.timeSamples = 0;
                 source.PlayScheduled(MusicStartDsp);
             }
-            else source.UnPause();
+            // If the clip already ended, advance only the remaining judgement
+            // timeline; restarting the source here could replay the song intro.
+            CompleteResume();
+        }
+
+        private void TryCompleteScheduledResume()
+        {
+            if (resumePending && !applicationSuspended && isActiveAndEnabled && !IsTransitioning &&
+                AudioSettings.dspTime >= resumeDsp) CompleteResume();
+        }
+
+        private void CompleteResume()
+        {
+            double resumedAtDsp = resumePending ? resumeDsp : AudioSettings.dspTime;
+            resumePending = false;
             State = PlayState.Playing;
-            BeginInputEpoch();
-            Session?.ResumeHolds(InputTime);
-            backdrop.Resume(pausedTime);
+            BeginInputEpoch(resumedAtDsp);
+            // Start recovery at the audio boundary, before consuming buffered
+            // presses, rather than at the later frame that noticed the restart.
+            Session?.ResumeHolds(SongTimeAtDsp(resumedAtDsp) - (IsTutorial ? 0 : inputOffsetMs / 1000.0));
+            backdrop.Resume(SongTime);
             menus.Hide();
             view.HideMenu();
+        }
+
+        private void CancelScheduledResume()
+        {
+            if (!resumePending) return;
+            resumePending = false;
+            source.Stop();
+            hitSounds.Stop();
         }
 
         private void FinishSong()
@@ -1008,7 +1207,7 @@ namespace Gonggam.Rhythm
             backdrop.StopAndClear();
             if (Session == null)
             {
-                BeginTransition("플레이 결과", () => { view.ShowPreviewComplete(trackTitle); menus.ShowResults(null, 0); }, () => menus.BackgroundReady);
+                BeginTransition("플레이 결과", () => { view.ShowPreviewComplete(trackTitle); menus.ShowResults(null, 0); });
                 return;
             }
             int previousBest = PlayerPrefs.GetInt(bestKey, 0);
@@ -1016,7 +1215,9 @@ namespace Gonggam.Rhythm
             int best = Mathf.Max(Session.Score, previousBest);
             PlayerPrefs.SetInt(bestKey, best);
             PlayerPrefs.Save();
-            BeginTransition("플레이 결과", () => { view.ShowResults(Session, best); menus.ShowResults(Session, best, newRecord); }, () => menus.BackgroundReady);
+            // Scores are already final. Optional menu video must never replace the
+            // result screen with a preparation error or delay access to its controls.
+            BeginTransition("플레이 결과", () => { view.ShowResults(Session, best); menus.ShowResults(Session, best, newRecord); });
         }
 
         private static bool HasTouchPressThisFrame()
@@ -1029,7 +1230,7 @@ namespace Gonggam.Rhythm
             return false;
         }
 
-        private double ForegroundTime
+        internal double ForegroundTime
         {
             get
             {
@@ -1070,7 +1271,8 @@ namespace Gonggam.Rhythm
         }
         private void OnDestroy()
         {
-            InputSystem.onBeforeUpdate -= CaptureInputClock;
+            CancelScheduledResume();
+            InputSystem.onBeforeUpdate -= BeforeInputUpdate;
             InputSystem.onEvent -= ObserveTouchEvent;
             InputSystem.onAfterUpdate -= FinishInputUpdate;
             InputSystem.onDeviceChange -= OnTouchDeviceChange;

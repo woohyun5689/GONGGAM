@@ -404,17 +404,9 @@ namespace Gonggam.Rhythm.Tests
                 Vector2 max = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
                 Assert.That(min.x, Is.LessThanOrEqualTo(1));
                 Assert.That(max.x, Is.GreaterThanOrEqualTo(width - 1));
-                if (width >= height && (float)width / height < 1672f / 941)
-                {
-                    Assert.That(max.y - min.y, Is.EqualTo(width * 941f / 1672).Within(1));
-                    Assert.That((min.y + max.y) * .5f, Is.EqualTo(height * .5f).Within(1));
-                }
-                else
-                {
-                    Assert.That(min.y, Is.LessThanOrEqualTo(1));
-                    Assert.That(max.y, Is.GreaterThanOrEqualTo(height - 1));
-                }
-                Assert.That((max.x - min.x) / (max.y - min.y), Is.EqualTo(1672f / 941).Within(.002));
+                Assert.That(max.x - min.x, Is.EqualTo(width).Within(1));
+                Assert.That(max.y - min.y, Is.EqualTo(height).Within(1));
+                Assert.That(min.y, Is.EqualTo(0).Within(1));
                 image = new Texture2D(width, height, TextureFormat.RGB24, false);
             }
 

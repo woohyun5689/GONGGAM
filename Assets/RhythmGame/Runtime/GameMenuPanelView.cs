@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -21,12 +22,19 @@ namespace Gonggam.Rhythm
         private readonly CanvasGroup visibility;
         private readonly Image shade;
         private RectTransform frame, body;
-        private RectTransform viewport;
-        private ScrollRect scroll;
+        private Vector2 authoredSize;
         private Vector2 layoutSize;
         private Category category;
         private bool settingsOpen, returnToMenu;
         private float reveal;
+        private sealed class LabelFit
+        {
+            public Text Label;
+            public int AuthoredSize;
+            public Vector2 LastSize;
+            public string LastText;
+        }
+        private readonly List<LabelFit> fittedLabels = new List<LabelFit>();
         public bool IsVisible => root.gameObject.activeSelf;
 
         public GameMenuPanelView(RhythmGameController controller, Transform parent, Font menuFont)
@@ -72,9 +80,6 @@ namespace Gonggam.Rhythm
             practice.interactable = game.HasChart;
             Label(frame, "Availability", game.HasChart ? "GONGGAM  /  " + Application.version : "플레이 가능한 곡을 선택하면 노트 조작을 연습할 수 있어요.",
                 new Rect(38, 539, 1400, 30), 20, Muted);
-            CreateScrollBody();
-            foreach (string name in new[] { "Play settings", "Display settings", "Audio settings", "Timing calibration", "Practice" })
-                frame.Find(name).SetParent(body, false);
             RefreshLayout();
         }
 
@@ -120,7 +125,7 @@ namespace Gonggam.Rhythm
             Label(frame, "Section title", title, new Rect(144, 25, 1050, 72), 50, Ivory, true);
             Label(frame, "Section description", subtitle, new Rect(146, 104, 1300, 38), 23, Muted);
             Label(frame, "Brand", "GONGGAM", new Rect(1236, 43, 264, 40), 24, Coral, true).alignment = TextAnchor.MiddleRight;
-            CreateScrollBody();
+            body = Box("Setting modules", frame, new Rect(36, 168, 1464, 518));
             if (category == Category.Play) PlaySettings();
             else if (category == Category.Display) DisplaySettings();
             else AudioSettings();
@@ -389,6 +394,7 @@ namespace Gonggam.Rhythm
 
         private void BuildFrame(string name, Vector2 size)
         {
+            fittedLabels.Clear();
             if (frame != null)
             {
                 frame.gameObject.SetActive(false);
@@ -399,10 +405,11 @@ namespace Gonggam.Rhythm
             SetPageVisible(true);
             shade.color = new Color(.025f, .018f, .015f, settingsOpen ? .92f : .78f);
             frame = Child(name, root);
+            frame.anchorMin = frame.anchorMax = frame.pivot = ResponsiveUi.Center;
             frame.sizeDelta = size;
+            authoredSize = size;
             layoutSize = Vector2.zero;
-            body = viewport = null;
-            scroll = null;
+            body = null;
             // An invisible hit surface keeps gaps within the workbench from dismissing it.
             var hit = frame.gameObject.AddComponent<Image>();
             hit.color = Color.clear;
@@ -411,21 +418,6 @@ namespace Gonggam.Rhythm
             blocker.transition = Selectable.Transition.None;
             blocker.navigation = new Navigation { mode = Navigation.Mode.None };
             reveal = 0;
-        }
-
-        private void CreateScrollBody()
-        {
-            viewport = Box("Settings viewport", frame, new Rect(36, 168, 1464, 518));
-            viewport.gameObject.AddComponent<Image>().color = Color.clear;
-            viewport.gameObject.AddComponent<RectMask2D>();
-            body = Box("Setting modules", viewport, new Rect(0, 0, 1464, 518));
-            scroll = viewport.gameObject.AddComponent<ScrollRect>();
-            scroll.viewport = viewport;
-            scroll.content = body;
-            scroll.horizontal = false;
-            scroll.vertical = true;
-            scroll.movementType = ScrollRect.MovementType.Clamped;
-            scroll.scrollSensitivity = 48;
         }
 
         public void Tick(float delta)
@@ -439,57 +431,49 @@ namespace Gonggam.Rhythm
         {
             if (!IsVisible || frame == null) return;
             root.ForceUpdateRectTransforms();
-            float scale = ResponsiveUi.PanelScale(root.GetComponentInParent<Canvas>());
-            Vector2 available = root.rect.size / scale - new Vector2(48, 48);
+            Vector2 available = root.rect.size;
             if (available.x <= 0 || available.y <= 0) return;
-            Vector2 size = new Vector2(Mathf.Min(1536, available.x), available.y);
-            frame.localScale = Vector3.one * scale;
+            Vector2 size = Vector2.Scale(available, new Vector2(authoredSize.x / 1672, authoredSize.y / 941));
+            frame.localScale = Vector3.one;
             frame.anchorMin = frame.anchorMax = frame.pivot = ResponsiveUi.Center;
             frame.sizeDelta = size;
-            frame.anchoredPosition = new Vector2(0, -Mathf.Pow(1 - reveal, 3) * 20 * scale);
-            if (size == layoutSize || body == null) return;
-            layoutSize = size;
-            float width = size.x - 72;
-            float footer = settingsOpen ? 144 : 68;
-            ResponsiveUi.SetBounds(viewport, new Rect(36, 168, width, Mathf.Max(96, size.y - 168 - footer)));
-            // Wrap whole modules instead of shrinking the controls inside them.
-            float x = 0, y = 0, rowHeight = 0, contentWidth = width;
-            float moduleGap = settingsOpen ? 24 : 20;
-            foreach (RectTransform child in body)
+            frame.anchoredPosition = new Vector2(0, -Mathf.Pow(1 - reveal, 3) * 20);
+            if (size != layoutSize)
             {
-                Vector2 module = child.sizeDelta;
-                if (x > 0 && x + module.x > width) { x = 0; y += rowHeight + moduleGap; rowHeight = 0; }
-                ResponsiveUi.SetBounds(child, new Rect(x, y, module.x, module.y));
-                contentWidth = Mathf.Max(contentWidth, x + module.x);
-                x += module.x + moduleGap;
-                rowHeight = Mathf.Max(rowHeight, module.y);
+                layoutSize = size;
+                frame.ForceUpdateRectTransforms();
             }
-            ResponsiveUi.SetBounds(body, new Rect(0, 0, contentWidth, y + rowHeight + 16));
-            scroll.StopMovement();
-            scroll.horizontal = contentWidth > width;
-            scroll.verticalNormalizedPosition = 1;
-            if (settingsOpen)
-            {
-                SetFrameBounds("Section title", new Rect(152, 20, width - 116, 72));
-                SetFrameBounds("Section description", new Rect(36, 112, width, 44));
-                frame.Find("Brand").gameObject.SetActive(false);
-                frame.Find("Save hint").gameObject.SetActive(false);
-                float gap = 16, buttonWidth = (width - gap * 3) / 4;
-                int i = 0;
-                foreach (string name in new[] { "Category Play", "Category Display", "Category Audio", "Done" })
-                    SetFrameBounds(name, new Rect(36 + i++ * (buttonWidth + gap), size.y - 120, buttonWidth, 96));
-            }
-            else
-            {
-                SetFrameBounds("Title", new Rect(36, 18, width - 112, 74));
-                SetFrameBounds("Hint", new Rect(36, 104, width - 112, 44));
-                SetFrameBounds("Close menu", new Rect(size.x - 132, 24, 96, 96));
-                SetFrameBounds("Availability", new Rect(36, size.y - 56, width, 44));
-            }
+            FitLabels();
         }
 
-        private void SetFrameBounds(string name, Rect bounds) =>
-            ResponsiveUi.SetBounds((RectTransform)frame.Find(name), bounds);
+        private void FitLabels()
+        {
+            foreach (LabelFit fit in fittedLabels)
+            {
+                Text label = fit.Label;
+                Vector2 bounds = label.rectTransform.rect.size;
+                if (bounds.x <= 0 || bounds.y <= 0 || (bounds == fit.LastSize && label.text == fit.LastText)) continue;
+                fit.LastSize = bounds;
+                fit.LastText = label.text;
+                int size = Mathf.Max(1, Mathf.FloorToInt(fit.AuthoredSize *
+                    Mathf.Min(frame.rect.width / authoredSize.x, frame.rect.height / authoredSize.y)));
+                var settings = label.GetGenerationSettings(bounds);
+                settings.resizeTextForBestFit = false;
+                settings.horizontalOverflow = HorizontalWrapMode.Overflow;
+                settings.verticalOverflow = VerticalWrapMode.Overflow;
+                // Measure the explicit lines only. Narrow screens shrink text
+                // within its slot instead of creating new wraps or taller bounds.
+                while (size > 1)
+                {
+                    settings.fontSize = size;
+                    float width = label.cachedTextGeneratorForLayout.GetPreferredWidth(label.text, settings) / label.pixelsPerUnit;
+                    float height = label.cachedTextGeneratorForLayout.GetPreferredHeight(label.text, settings) / label.pixelsPerUnit;
+                    if (width <= bounds.x && height <= bounds.y) break;
+                    size--;
+                }
+                label.fontSize = size;
+            }
+        }
 
         public void Hide() => root.gameObject.SetActive(false);
         public void SetPageVisible(bool visible)
@@ -509,8 +493,8 @@ namespace Gonggam.Rhythm
 
         private Text Label(Transform parent, string name, string text, Rect bounds, int size, Color color, bool bold = false)
         {
-            size = Mathf.Max(28, size);
-            bounds.height = Mathf.Max(bounds.height, size * (text.Contains("\n") ? 2.6f : 1.35f));
+            // Keep the authored slots. Enlarging every caption to 28px also enlarged
+            // its bounds and made short fader labels overlap neighbouring controls.
             var label = Box(name, parent, bounds).gameObject.AddComponent<Text>();
             label.font = font;
             label.text = text;
@@ -519,9 +503,11 @@ namespace Gonggam.Rhythm
             label.color = color;
             label.alignment = TextAnchor.MiddleLeft;
             label.raycastTarget = false;
-            label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 28;
+            label.resizeTextForBestFit = false;
+            label.resizeTextMinSize = Mathf.Min(12, size);
             label.resizeTextMaxSize = size;
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            fittedLabels.Add(new LabelFit { Label = label, AuthoredSize = size });
             return label;
         }
 
@@ -555,6 +541,7 @@ namespace Gonggam.Rhythm
             rect.pivot = ResponsiveUi.Center;
             rect.anchoredPosition = new Vector2(bounds.center.x, -bounds.center.y);
             rect.sizeDelta = bounds.size;
+            ResponsiveUi.AnchorBounds(rect, bounds, ((RectTransform)parent).rect.size);
             return rect;
         }
 

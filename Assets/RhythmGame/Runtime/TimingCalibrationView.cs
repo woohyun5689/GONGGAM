@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace Gonggam.Rhythm
@@ -23,7 +24,6 @@ namespace Gonggam.Rhythm
         private Slider slider;
         private Button start, apply, preview, stop, inputTab, audioTab;
         private RectTransform metronome, controlsViewport, controlsContent;
-        private ScrollRect controlsScroll;
         private Vector2 layoutSize;
         private Image judgementLine;
         private readonly Graphic[] beatLights = new Graphic[4];
@@ -127,17 +127,10 @@ namespace Gonggam.Rhythm
 
         private void CreateTouchLayout()
         {
-            metronome = Rect("Metronome artwork", new Rect(0, 0, 610, 600));
-            controlsViewport = Rect("Controls viewport", new Rect(0, 0, 820, 800));
-            controlsViewport.gameObject.AddComponent<Image>().color = Color.clear;
-            controlsViewport.gameObject.AddComponent<RectMask2D>();
-            controlsContent = Rect("Controls content", new Rect(0, 0, 820, 1036), controlsViewport);
-            controlsScroll = controlsViewport.gameObject.AddComponent<ScrollRect>();
-            controlsScroll.viewport = controlsViewport;
-            controlsScroll.content = controlsContent;
-            controlsScroll.horizontal = false;
-            controlsScroll.movementType = ScrollRect.MovementType.Clamped;
-            controlsScroll.scrollSensitivity = 48;
+            metronome = Rect("Metronome artwork", new Rect(0, 98, 610, 546));
+            controlsViewport = Rect("Controls viewport", new Rect(626, 0, 910, 800));
+            controlsContent = Rect("Controls content", new Rect(0, 0, 910, 800), controlsViewport);
+            ResponsiveUi.Fill(controlsContent);
             foreach (string name in new[] { "Beat light 0", "Beat light 1", "Beat light 2", "Beat light 3",
                 "Falling note lane", "Judgement line", "Judgement label" })
             {
@@ -148,14 +141,31 @@ namespace Gonggam.Rhythm
             foreach (string name in new[] { "Timing title", "Input offset tab", "Audio offset tab", "Offset value", "Offset help",
                 "Offset slider", "Offset minus", "Offset reset", "Offset plus", "Calibration start", "Calibration preview",
                 "Calibration stop", "Calibration apply", "Calibration status" })
-                transform.Find(name).SetParent(controlsContent, false);
-            foreach (Text label in controlsContent.GetComponentsInChildren<Text>())
             {
-                label.fontSize = Mathf.Max(28, label.fontSize);
-                label.resizeTextMinSize = 28;
-                label.resizeTextMaxSize = Mathf.Max(28, label.resizeTextMaxSize);
+                var child = (RectTransform)transform.Find(name);
+                var bounds = new Rect(child.anchoredPosition.x - 626, -child.anchoredPosition.y, child.sizeDelta.x, child.sizeDelta.y);
+                child.SetParent(controlsContent, false);
+                ResponsiveUi.AnchorBounds(child, bounds, new Vector2(910, 800));
             }
-            beatLabel.fontSize = feedback.fontSize = 28;
+            foreach (RectTransform child in transform)
+            {
+                if (child == metronome) continue;
+                var bounds = new Rect(child.anchoredPosition.x, -child.anchoredPosition.y, child.sizeDelta.x, child.sizeDelta.y);
+                ResponsiveUi.AnchorBounds(child, bounds, new Vector2(1536, 800));
+            }
+            // The slider track follows the resized control; Slider still owns the moving handle.
+            foreach (string name in new[] { "Track", "Zero mark", "Handle area" })
+            {
+                var child = (RectTransform)slider.transform.Find(name);
+                var bounds = new Rect(child.anchoredPosition.x, -child.anchoredPosition.y, child.sizeDelta.x, child.sizeDelta.y);
+                ResponsiveUi.AnchorBounds(child, bounds, new Vector2(820, 54));
+            }
+            foreach (Text label in GetComponentsInChildren<Text>())
+            {
+                label.resizeTextForBestFit = true;
+                label.resizeTextMinSize = Mathf.Min(20, label.fontSize);
+                label.resizeTextMaxSize = label.fontSize;
+            }
         }
 
         private void AddTapTarget(GameObject target)
@@ -164,7 +174,16 @@ namespace Gonggam.Rhythm
             var down = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
             down.callback.AddListener(data =>
             {
-                if (data is PointerEventData pointer && pointer.button == PointerEventData.InputButton.Left) RegisterTap();
+                if (!(data is PointerEventData pointer) || pointer.button != PointerEventData.InputButton.Left) return;
+                if (pointer is ExtendedPointerEventData input && input.pointerType == UIPointerType.Touch)
+                {
+                    // UI dispatch can be a frame later than the physical touch. Never substitute
+                    // dispatch time for a missing touch sample, or it would bias the recommendation.
+                    if (game.TryConsumeCalibrationTouch(input.device, input.touchId, out double dspTime))
+                        RegisterTapAtDspTime(dspTime);
+                    return;
+                }
+                RegisterTap(); // Mouse and keyboard keep their frame-based gameplay timing.
             });
             trigger.triggers.Add(down);
         }
@@ -245,20 +264,21 @@ namespace Gonggam.Rhythm
                 "현재 판정·오디오 보정값으로 반복 재생합니다.\n노트가 판정선에 닿을 때 누르세요.\n‘판정 자동 측정’으로 추천값을 구할 수 있습니다.";
         }
 
-        public void RegisterTap()
+        public void RegisterTap() => RegisterTapAtDspTime(AudioSettings.dspTime);
+
+        private void RegisterTapAtDspTime(double dspTime)
         {
             if (!CanStart || (!Running && !Previewing)) return;
-            double now = AudioSettings.dspTime;
             double origin = Running ? measurement.StartDsp : previewStart;
             double offset = Running ? 0 : game.InputOffsetMs / 1000.0;
-            int beat = (int)Math.Round((now - origin - offset) / TimingCalibration.BeatSeconds);
+            int beat = (int)Math.Round((dspTime - origin - offset) / TimingCalibration.BeatSeconds);
             if (beat < 0) return;
-            double error = now - origin - beat * TimingCalibration.BeatSeconds - offset;
+            double error = dspTime - origin - beat * TimingCalibration.BeatSeconds - offset;
             if (Math.Abs(error) > TimingCalibration.TapWindow) return;
             if (Running)
             {
                 if (beat >= BeatCount || tapped[beat]) return;
-                if (beat >= TimingCalibration.WarmupBeats && !measurement.Tap(now)) return;
+                if (beat >= TimingCalibration.WarmupBeats && !measurement.Tap(dspTime)) return;
                 tapped[beat] = true;
                 if (beat >= TimingCalibration.WarmupBeats)
                     status.text = "측정 중  " + SampleCount + " / " + TimingCalibration.MeasuredBeats +
@@ -269,7 +289,7 @@ namespace Gonggam.Rhythm
                 if (beat <= lastPreviewTap) return;
                 lastPreviewTap = beat;
             }
-            flashUntil = now + .15;
+            flashUntil = AudioSettings.dspTime + .15;
             feedback.text = Running && beat < TimingCalibration.WarmupBeats ? "준비 박자 · 좋아요" :
                 Math.Abs(error) <= .035 ? "정확해요!" :
                 (error < 0 ? "빠름  " : "늦음  ") + Math.Abs(error * 1000).ToString("0") + " ms";
@@ -330,6 +350,7 @@ namespace Gonggam.Rhythm
 
         public void CancelMeasurement()
         {
+            game?.ClearCalibrationTouches();
             bool interrupted = Running || Previewing;
             bool discardedRecommendation = apply != null && apply.interactable;
             pendingPreview = false; Running = false; Previewing = false; measurement = null;
@@ -362,76 +383,22 @@ namespace Gonggam.Rhythm
             var parent = rect.parent as RectTransform;
             if (parent == null || metronome == null) return;
             parent.ForceUpdateRectTransforms();
-            float scale = ResponsiveUi.PanelScale(GetComponentInParent<Canvas>());
-            Vector2 size = parent.rect.size / scale - new Vector2(32, 32);
+            Vector2 size = Vector2.Scale(parent.rect.size, new Vector2(1536f / 1672, 800f / 941));
             if (size.x <= 0 || size.y <= 0) return;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
+            rect.anchorMin = rect.anchorMax = rect.pivot = ResponsiveUi.Center;
             rect.anchoredPosition = Vector2.zero;
             rect.sizeDelta = size;
-            rect.localScale = Vector3.one * scale;
+            rect.localScale = Vector3.one;
             if (size == layoutSize) return;
             layoutSize = size;
-            float left = Mathf.Min(610, size.x * .40f);
-            float right = size.x - left - 24;
-            SetRootBounds("Calibration background", new Rect(0, 0, left, size.y));
-            SetRootBounds("Calibration controls", new Rect(left + 24, 0, right, size.y));
-            SetRootBounds("Back", new Rect(24, 16, Mathf.Min(260, left - 48), 96));
-            // The rhythm target stays visible while the independent settings pane scrolls.
-            transform.Find("Lane title").gameObject.SetActive(false);
-            SetRootBounds("Beat count", new Rect(24, 120, left - 48, 44));
-            SetRootBounds("Tap feedback", new Rect(24, size.y - 204, left - 48, 80));
-            float artScale = Mathf.Max(.01f, Mathf.Min(left / 610, (size.y - 384) / 546));
-            ResponsiveUi.SetBounds(metronome, new Rect((left - 610 * artScale) / 2, 172, 610, 546));
-            metronome.localScale = Vector3.one * artScale;
-            SetRootBounds("Calibration tap", new Rect(24, size.y - 116, left - 48, 96));
-            ResponsiveUi.SetBounds(controlsViewport, new Rect(left + 48, 24, right - 48, size.y - 48));
-            float width = right - 48, half = (width - 24) / 2, third = (width - 32) / 3;
-            ResponsiveUi.SetBounds(controlsContent, new Rect(0, 0, width, 1036));
-            SetControlBounds("Timing title", new Rect(0, 0, width, 60));
-            SetControlBounds("Input offset tab", new Rect(0, 76, half, 96));
-            SetControlBounds("Audio offset tab", new Rect(half + 24, 76, half, 96));
-            SetControlBounds("Offset value", new Rect(0, 188, width, 60));
-            SetControlBounds("Offset help", new Rect(0, 260, width, 128));
-            SetControlBounds("Offset slider", new Rect(0, 400, width, 96));
-            var track = slider.transform;
-            ResponsiveUi.SetBounds((RectTransform)track.Find("Track"), new Rect(24, 45, width - 48, 6));
-            ResponsiveUi.SetBounds((RectTransform)track.Find("Zero mark"), new Rect(width / 2 - 2, 32, 4, 32));
-            ResponsiveUi.SetBounds((RectTransform)track.Find("Handle area"), new Rect(24, 48, width - 48, 0));
-            slider.handleRect.sizeDelta = new Vector2(36, 80);
-            SetControlBounds("Offset minus", new Rect(0, 512, third, 96));
-            SetControlBounds("Offset reset", new Rect(third + 16, 512, third, 96));
-            SetControlBounds("Offset plus", new Rect((third + 16) * 2, 512, third, 96));
-            SetControlBounds("Calibration start", new Rect(0, 632, half, 96));
-            SetControlBounds("Calibration preview", new Rect(half + 24, 632, half, 96));
-            SetControlBounds("Calibration stop", new Rect(0, 752, third, 96));
-            SetControlBounds("Calibration apply", new Rect(third + 16, 752, width - third - 16, 96));
-            SetControlBounds("Calibration status", new Rect(0, 872, width, 140));
-            if (width < 560)
-            {
-                // Narrow split-screen windows still get full-sized controls; only the
-                // settings column becomes longer. The metronome and tap pad stay put.
-                float y = 0;
-                foreach (string name in new[] { "Timing title", "Input offset tab", "Audio offset tab", "Offset value", "Offset help",
-                    "Offset slider", "Offset minus", "Offset reset", "Offset plus", "Calibration start", "Calibration preview",
-                    "Calibration stop", "Calibration apply", "Calibration status" })
-                {
-                    float height = name == "Offset help" || name == "Calibration status"
-                        ? 140 * Mathf.Ceil(820 / Mathf.Max(96, width)) : 96;
-                    SetControlBounds(name, new Rect(0, y, width, height));
-                    y += height + 16;
-                }
-                controlsContent.sizeDelta = new Vector2(width, y);
-            }
-            controlsScroll.StopMovement();
-            controlsScroll.verticalNormalizedPosition = 1;
+            // Keep the original side-by-side controls visible, with no scrolling or row changes.
+            // Notes retain their authored DSP-to-position mapping inside the resized metronome.
+            Vector2 scale = new Vector2(size.x / 1536, size.y / 800);
+            metronome.anchoredPosition = new Vector2(0, -98 * scale.y);
+            metronome.localScale = new Vector3(scale.x, scale.y, 1);
+            rect.ForceUpdateRectTransforms();
         }
 
-        private void SetRootBounds(string name, Rect bounds) =>
-            ResponsiveUi.SetBounds((RectTransform)transform.Find(name), bounds);
-        private void SetControlBounds(string name, Rect bounds) =>
-            ResponsiveUi.SetBounds((RectTransform)controlsContent.Find(name), bounds);
-
-        private void OnEnable() { if (game != null) pendingPreview = true; }
         private void OnDisable() => CancelMeasurement();
         private void OnApplicationFocus(bool focused) { if (!focused) CancelMeasurement(); }
         private void OnApplicationPause(bool paused) { if (paused) CancelMeasurement(); }

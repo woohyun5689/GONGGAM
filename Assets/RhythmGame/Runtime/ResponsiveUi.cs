@@ -67,22 +67,14 @@ namespace Gonggam.Rhythm
             rect.offsetMin = rect.offsetMax = Vector2.zero;
         }
 
-        // Unfolded landscape displays gain height, not a different composition.
-        // Keep the authored stage centred without scaling text or touch targets down.
-        // Portrait fallback and wider phones retain their existing responsive layout.
-        public static void FitLandscapeComposition(RectTransform rect)
+        // Resize an authored rectangle with its parent while retaining its relative placement.
+        // Text and icons keep their own geometry; the surrounding controls gain the extra space.
+        public static void AnchorBounds(RectTransform rect, Rect bounds, Vector2 referenceSize)
         {
-            var parent = rect.parent as RectTransform;
-            if (parent == null) return;
-            parent.ForceUpdateRectTransforms();
-            Vector2 size = parent.rect.size;
-            float inset = 0;
-            if (size.x >= size.y && size.y > 0)
-                inset = Mathf.Max(0, (1 - size.x / size.y * ReferenceSize.y / ReferenceSize.x) * .5f);
-            rect.anchorMin = new Vector2(0, inset);
-            rect.anchorMax = new Vector2(1, 1 - inset);
+            if (referenceSize.x <= 0 || referenceSize.y <= 0) { SetBounds(rect, bounds); return; }
+            rect.anchorMin = new Vector2(bounds.xMin / referenceSize.x, 1 - bounds.yMax / referenceSize.y);
+            rect.anchorMax = new Vector2(bounds.xMax / referenceSize.x, 1 - bounds.yMin / referenceSize.y);
             rect.offsetMin = rect.offsetMax = Vector2.zero;
-            rect.ForceUpdateRectTransforms();
         }
 
         public static void Place(RectTransform rect, Rect bounds)

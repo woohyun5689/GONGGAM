@@ -1,7 +1,7 @@
 {
   "checked_date": "2026-10-16",
-  "current_revision": 15,
-  "scope": "Both registered songs retain all prior input timestamps and counts. MARINO v14 converts two guitar phrases to centre traces (3 to 5); PPPP v15 converts two added piano phrases (5 to 7). Other nodes and previous special paths remain unchanged.",
+  "current_revision": 16,
+  "scope": "Local PCM timing revision: MARINO v15 and PPPP v16. Preserve unaffected rhythm, paths and layout; omit two quiet PPPP articulations and merge two close lead-ins during onset correction.",
   "registered_songs": [
     "MarinoImSorryMom",
     "TakPppp"
@@ -315,5 +315,187 @@
       "report": "Tools/score-analysis/TakPppp.json",
       "preview": "../output/added-special-phrases/TakPppp-before-after.png"
     }
-  }
+  },
+  "audio_sync_revision_2026_10_16": [
+    {
+      "song": "MarinoImSorryMom",
+      "song_id": "marino-im-sorry-mom-normal-v15-audio-sync",
+      "chart_version": 15,
+      "draft": true,
+      "audio_sha256": "8ea42e543687625dd5d9920551fdba24b8b8d88e98af7e800c961d8647f328d3",
+      "before_asset_sha256": "a249580407dde46195ef232fab0053ba6dc49f72e539e7cef10a3cd49551c897",
+      "before_song_id": "marino-im-sorry-mom-normal-v14-special-phrases",
+      "before_node_count": 283,
+      "note_count": 283,
+      "retimed_node_count": 1,
+      "removed_node_count": 0,
+      "method": "Fresh original stereo PCM inspection: centred 23 ms spectral-flux windows at 1 ms hop, 93 ms frequency/band-energy windows, and 46 ms source-pitch harmonic envelopes for PPPP. Timing is an authored estimate, not sample-exact isolated-instrument ground truth.",
+      "limitations": "Mixed audio cannot isolate each instrument. No manual audition, game playback, Unity, build or test execution. The previous strongest-transient detector also selected releases; its nearest-attack offsets are not applied wholesale.",
+      "edits": [
+        {
+          "lane": 3,
+          "before": 77.793,
+          "after": 77.81,
+          "reason": "Bass/body transition begins around 77.81 s; low-band flux peaks at 77.821655 s. The earlier 77.744018 s mixed attack is high-frequency activity preceding the bass transition. Use the transition edge, not that unrelated earlier attack."
+        }
+      ],
+      "retained": [
+        {
+          "time": 31.293,
+          "reason": "The 31.338939 s detector candidate lies in a bass decay/body change, without a distinct broadband drum attack. Insufficient evidence to move the written drum subdivision."
+        },
+        {
+          "time": 74.918,
+          "reason": "Bass articulation/slur lies within a sustained low-register passage. The 74.963429 s detector candidate is not a separate bass onset. Retain source rhythm rather than snap to it."
+        },
+        {
+          "time": 85.293,
+          "reason": "Low-register continuation and a local body-energy dip/recovery coincide with the current subdivision. The earlier mixed peak does not identify the bass transition."
+        },
+        {
+          "time": 101.293,
+          "reason": "The 101.236807 s detector candidate is part of sustained mixed high-band energy, not an isolated new drum transient. Retain source subdivision; attribution remains uncertain."
+        }
+      ],
+      "evidence_directory": ".verification/sync-review-20261016",
+      "authoring_tool": "Tools/apply_audio_sync_revision.py",
+      "arrangement_plan": "Tools\\chart-arrangements\\audio-sync-20261016.json",
+      "arrangement_sha256": "323248f9dbc061667a1d9fa3cf11068d040c8edc50af5b3a213f76893890dc2a",
+      "after_asset_sha256": "b11559c344e255e1fac6021e77680778622542753abf0c614a83e43e67e26eab",
+      "notes_sha256": "6d955f7ac4c751f43abc128a8e6621556c97f857ad5f63860de181b35b7f4d0e",
+      "release_audio_policy": "Hold and centre note-off tails stay silent. Only centre endpoints explicitly marked endHasAttack play their final musical attack. Independent taps still sound.",
+      "previous_asset": "D:\\NEW_MUSIC_GAME\\.verification\\sync-review-20261016\\before\\GONGGAM\\Assets\\RhythmGame\\Songs\\MarinoImSorryMom\\Song.asset",
+      "bpm": 120,
+      "duration_seconds": 108.92480725623582,
+      "hold_path_count": 0,
+      "special_path_count": 5,
+      "flick_note_count": 5,
+      "chord_event_count": 11,
+      "previous_report": "D:\\NEW_MUSIC_GAME\\.verification\\sync-review-20261016\\before\\GONGGAM\\Tools\\score-analysis\\MarinoImSorryMom.json",
+      "centre_end_attacks": [
+        {
+          "chainId": 1,
+          "time": 19.543,
+          "source_id": "rhythm_guitar:m10:e76"
+        },
+        {
+          "chainId": 4,
+          "time": 47.793,
+          "source_id": "rhythm_guitar:m24:e181"
+        },
+        {
+          "chainId": 2,
+          "time": 53.793,
+          "source_id": "rhythm_guitar:m27:e205"
+        },
+        {
+          "chainId": 5,
+          "time": 61.543,
+          "source_id": "rhythm_guitar:m31:e236"
+        },
+        {
+          "chainId": 3,
+          "time": 103.793,
+          "source_id": "rhythm_guitar:m52:e407"
+        }
+      ],
+      "centre_end_attack_count": 5
+    },
+    {
+      "song": "TakPppp",
+      "song_id": "tak-pppp-normal-v16-audio-sync",
+      "chart_version": 16,
+      "draft": true,
+      "audio_sha256": "a8f5d01aee2a63826f67bb0f42572e61ff1adac13c071fd0d32afad329a659a6",
+      "before_asset_sha256": "29c89f1daf48b802d38223294a6b31d283d43377feed271ed95f33e971484683",
+      "before_song_id": "tak-pppp-normal-v15-special-phrases",
+      "before_node_count": 638,
+      "note_count": 634,
+      "retimed_node_count": 2,
+      "removed_node_count": 4,
+      "method": "Fresh original stereo PCM inspection: centred 23 ms spectral-flux windows at 1 ms hop, 93 ms frequency/band-energy windows, and 46 ms source-pitch harmonic envelopes for PPPP. Timing is an authored estimate, not sample-exact isolated-instrument ground truth.",
+      "limitations": "Mixed audio cannot isolate each instrument. No manual audition, game playback, Unity, build or test execution. The previous strongest-transient detector also selected releases; its nearest-attack offsets are not applied wholesale.",
+      "edits": [
+        {
+          "lane": 1,
+          "before": 30.322829,
+          "after": null,
+          "reason": "Very low mixed and target-pitch energy, falling toward the rest. The next audible attack is already represented by the hold at 30.429737 s. Omit this quiet articulation instead of creating a duplicate attack."
+        },
+        {
+          "lane": 3,
+          "before": 102.954408,
+          "after": null,
+          "reason": "Repeated quiet articulation: target-pitch and mixed envelopes decay into the rest. The next attack is already represented by the hold at 103.061316 s. The old 102.856399 s detector candidate was a release, not a new onset."
+        },
+        {
+          "lane": 3,
+          "before": 113.31625,
+          "after": null,
+          "reason": "Merge this short lead-in with the corrected 113.355 s attack. Keep one representative input for this onset rather than a 39 ms two-note burst after correction; this is an explicit normal-difficulty arrangement reduction."
+        },
+        {
+          "lane": 1,
+          "before": 113.414934,
+          "after": 113.355,
+          "reason": "Target MIDI 71 harmonic envelope rises sharply around 113.35-113.36 s, corroborated by band flux and the new spectral component. The old note was on its decay."
+        },
+        {
+          "lane": 0,
+          "before": 113.710987,
+          "after": null,
+          "reason": "Merge this short lead-in with the corrected 113.745 s attack. Avoid a 34 ms two-note burst; preserve one representative input for the audible onset."
+        },
+        {
+          "lane": 3,
+          "before": 113.809671,
+          "after": 113.745,
+          "reason": "Target MIDI 75 harmonic rise occurs around 113.74 s; low/mid flux peaks near 113.7515 s and energy rises at the same boundary. Use 113.745 s near the attack edge."
+        }
+      ],
+      "retained": [
+        {
+          "time": 38.620526,
+          "reason": "The target MIDI 63 component has a renewed rise near the current note. The 38.542930 s mixed transient is not evidence to move this later pitch articulation."
+        },
+        {
+          "time": 91.013618,
+          "reason": "The target MIDI 79 component rises near 90.99-91.01 s and peaks near 91.006 s. Current time is close to that target articulation; the 90.938757 s mixed attack belongs to the preceding sound."
+        },
+        {
+          "time": 143.719211,
+          "reason": "Target MIDI 72 energy rises near 143.70-143.72 s, supporting the current note. The later mixed detector candidate would move the input into its decay."
+        }
+      ],
+      "evidence_directory": ".verification/sync-review-20261016",
+      "authoring_tool": "Tools/apply_audio_sync_revision.py",
+      "arrangement_plan": "Tools\\chart-arrangements\\audio-sync-20261016.json",
+      "arrangement_sha256": "323248f9dbc061667a1d9fa3cf11068d040c8edc50af5b3a213f76893890dc2a",
+      "after_asset_sha256": "6ffe338bea3ca02efc8028a8f6d66c088c5a42770f28eee30b118c535b8c1dc8",
+      "notes_sha256": "5963e9e043e581ad110e58af5597654385540b5ce934344cf85e5231376b956c",
+      "release_audio_policy": "Hold and centre note-off tails stay silent. Only centre endpoints explicitly marked endHasAttack play their final musical attack. Independent taps still sound.",
+      "previous_asset": "D:\\NEW_MUSIC_GAME\\.verification\\sync-review-20261016\\before\\GONGGAM\\Assets\\RhythmGame\\Songs\\TakPppp\\Song.asset",
+      "bpm": 152,
+      "duration_seconds": 156.0845351473923,
+      "hold_path_count": 45,
+      "special_path_count": 7,
+      "flick_note_count": 12,
+      "chord_event_count": 0,
+      "previous_report": "D:\\NEW_MUSIC_GAME\\.verification\\sync-review-20261016\\before\\GONGGAM\\Tools\\score-analysis\\TakPppp.json",
+      "centre_end_attacks": [
+        {
+          "chainId": 51,
+          "time": 63.020526,
+          "basis": "Final existing piano attack converted to the measure-40 centre phrase."
+        },
+        {
+          "chainId": 52,
+          "time": 149.665263,
+          "basis": "Final existing piano attack converted to the measure-95 centre phrase."
+        }
+      ],
+      "centre_end_attack_count": 2
+    }
+  ],
+  "centre_end_attack_policy": "Explicit endHasAttack flag restores five MARINO and two PPPP attack-based centre endpoints; note times and scoring remain unchanged."
 }

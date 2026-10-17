@@ -217,7 +217,7 @@ namespace Gonggam.Rhythm.Tests
                     Assert.That(game.Session.JudgedNotes, Is.Zero);
                 }
                 typeof(RhythmGameController).GetField("startDsp", BindingFlags.Instance | BindingFlags.NonPublic)
-                    .SetValue(game, AudioSettings.dspTime - songs[index].music.length - 1);
+                    .SetValue(game, AudioSettings.dspTime - songs[index].music.length - 1 - game.AudioOffsetMs / 1000.0);
                 yield return null;
                 Assert.That(game.State, Is.EqualTo(PlayState.Results));
                 Assert.That(root.transform.Find("Rhythm Canvas/Video-first menu").gameObject.activeSelf, Is.True);
@@ -485,7 +485,7 @@ namespace Gonggam.Rhythm.Tests
                 float lane = Mathf.Lerp(start.lane, end.lane, 0.35f);
                 game.Session.Move(7, lane, time);
                 typeof(RhythmGameController).GetField("startDsp", BindingFlags.Instance | BindingFlags.NonPublic)
-                    .SetValue(game, AudioSettings.dspTime - time);
+                    .SetValue(game, AudioSettings.dspTime - time - game.AudioOffsetMs / 1000.0);
                 game.PauseSong();
                 game.Session.ResumeHolds(time);
                 game.Session.Press(8, lane, time);

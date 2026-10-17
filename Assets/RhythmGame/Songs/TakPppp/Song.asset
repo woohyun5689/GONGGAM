@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cda995ec908248c2a0e1e6f2d57839fa, type: 3}
   m_Name: TakPppp
   m_EditorClassIdentifier:
-  songId: tak-pppp-normal-v15-special-phrases
+  songId: tak-pppp-normal-v16-audio-sync
   title: "PPPP"
   artist: TAK
   music: {fileID: 8300000, guid: 214c1903c6134a03b69a350bd04fa381, type: 3}
@@ -763,12 +763,6 @@ MonoBehaviour:
     gesture: 0
   - lane: 0
     time: 30.035000
-    chainId: 0
-    special: 0
-    offset: 0.000000
-    gesture: 0
-  - lane: 1
-    time: 30.322829
     chainId: 0
     special: 0
     offset: 0.000000
@@ -1653,6 +1647,7 @@ MonoBehaviour:
     time: 63.020526
     chainId: 51
     special: 1
+    endHasAttack: 1
     offset: -0.180000
     gesture: 0
   - lane: 3
@@ -2627,12 +2622,6 @@ MonoBehaviour:
     special: 0
     offset: 0.000000
     gesture: 0
-  - lane: 3
-    time: 102.954408
-    chainId: 0
-    special: 0
-    offset: 0.000000
-    gesture: 0
   - lane: 1
     time: 103.061316
     chainId: 31
@@ -2819,14 +2808,8 @@ MonoBehaviour:
     special: 1
     offset: 0.045000
     gesture: 0
-  - lane: 3
-    time: 113.316250
-    chainId: 0
-    special: 0
-    offset: 0.000000
-    gesture: 0
   - lane: 1
-    time: 113.414934
+    time: 113.355000
     chainId: 0
     special: 0
     offset: 0.000000
@@ -2837,14 +2820,8 @@ MonoBehaviour:
     special: 0
     offset: 0.000000
     gesture: 0
-  - lane: 0
-    time: 113.710987
-    chainId: 0
-    special: 0
-    offset: 0.000000
-    gesture: 0
   - lane: 3
-    time: 113.809671
+    time: 113.745000
     chainId: 0
     special: 0
     offset: 0.000000
@@ -3783,6 +3760,7 @@ MonoBehaviour:
     time: 149.665263
     chainId: 52
     special: 1
+    endHasAttack: 1
     offset: -0.060000
     gesture: 0
   - lane: 3

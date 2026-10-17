@@ -45,7 +45,9 @@ namespace Gonggam.Rhythm
         {
             float depth = Mathf.Clamp01(y / PerspectiveLaneGeometry.JudgementY);
             float fade = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(680, 820, y));
-            return new Color(.015f, .021f, .03f, Mathf.Lerp(.05f / .48f, 1, depth) * floorOpacity * fade);
+            // Retain contrast while small notes approach through bright movie frames.
+            // The user's opacity still controls the whole floor, including zero.
+            return new Color(.015f, .021f, .03f, Mathf.Lerp(.55f, 1, depth) * floorOpacity * fade);
         }
 
         private void Rail(VertexHelper mesh, int index, bool edge, Color tint)

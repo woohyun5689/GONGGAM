@@ -46,7 +46,7 @@ namespace Gonggam.Rhythm.Tests
         }
 
         private void SetSongTime(double time) => typeof(RhythmGameController).GetField("startDsp", Private)
-            .SetValue(game, AudioSettings.dspTime - time);
+            .SetValue(game, AudioSettings.dspTime - time - (game.IsTutorial ? 0 : game.AudioOffsetMs / 1000.0));
 
         private void Tick(double time)
         {
