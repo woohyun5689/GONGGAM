@@ -94,6 +94,11 @@ namespace Gonggam.Rhythm.Tests
             var first = game.Session;
             game.PauseSong();
             game.ResumeSong();
+            Assert.That(game.State, Is.EqualTo(PlayState.Paused));
+            Assert.That(game.Session, Is.SameAs(first), "Practice remains frozen during the resume countdown.");
+            double deadline = Time.realtimeSinceStartupAsDouble + 5;
+            while (game.State == PlayState.Paused && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+            Assert.That(game.State, Is.EqualTo(PlayState.Playing));
             Assert.That(game.IsTutorial, Is.True);
             Assert.That(game.Session, Is.Not.SameAs(first));
             Assert.That(game.Session.TotalNotes, Is.EqualTo(1));

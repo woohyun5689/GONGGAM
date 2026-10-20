@@ -60,6 +60,13 @@ namespace Gonggam.Rhythm.Tests
             Assert.That(game.IsTransitioning, Is.False, "A local screen transition must finish.");
         }
 
+        private IEnumerator WaitForResume()
+        {
+            double deadline = Time.realtimeSinceStartupAsDouble + 5;
+            while (game.State == PlayState.Paused && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+            Assert.That(game.State, Is.EqualTo(PlayState.Playing), "Resume must complete its countdown.");
+        }
+
         [UnityTest]
         public IEnumerator ScreenTransitionsShowLoadingAndKeepPauseInstant()
         {
@@ -87,6 +94,7 @@ namespace Gonggam.Rhythm.Tests
             Assert.That(game.State, Is.EqualTo(PlayState.Paused));
             Assert.That(game.IsTransitioning, Is.False);
             game.ResumeSong();
+            yield return WaitForResume();
             Assert.That(game.State, Is.EqualTo(PlayState.Playing));
             Assert.That(game.IsTransitioning, Is.False);
             SetSongTime(36);
@@ -262,9 +270,102 @@ namespace Gonggam.Rhythm.Tests
             Assert.That(game.SongTime, Is.EqualTo(frozen));
             Assert.That(game.Session.JudgedNotes, Is.Zero);
             game.ResumeSong();
+            Assert.That(game.State, Is.EqualTo(PlayState.Paused));
+            var counter = root.transform.Find("Rhythm Canvas/Video-first menu/Safe Area/Content/Page/Resume countdown")
+                .GetComponent<Text>();
+            Assert.That(counter.text, Is.EqualTo("3"));
+            double resumeAt = (double)typeof(RhythmGameController)
+                .GetField("resumeDsp", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(game);
+            Assert.That(resumeAt - AudioSettings.dspTime, Is.InRange(2.8, 3.0));
+            game.ResumeSong(); // A second tap must not restart or bypass the countdown.
+            Assert.That((double)typeof(RhythmGameController)
+                .GetField("resumeDsp", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(game), Is.EqualTo(resumeAt));
+            game.PressLane(0);
+            yield return new WaitForSecondsRealtime(.15f);
+            Assert.That(game.SongTime, Is.EqualTo(frozen));
+            Assert.That(game.Session.JudgedNotes, Is.Zero);
+            yield return WaitForResume();
             Assert.That(game.SongTime, Is.EqualTo(frozen).Within(0.04));
             game.PressLane(0);
             Assert.That(game.Session.Combo, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator LosingFocusDuringResumeReturnsToPauseWithoutAdvancing()
+        {
+            game.StartSong();
+            SetSongTime(2);
+            game.PauseSong();
+            double frozen = game.SongTime;
+            game.ResumeSong();
+            game.SendMessage("OnApplicationFocus", false);
+            yield return null;
+            Assert.That(game.State, Is.EqualTo(PlayState.Paused));
+            Assert.That(game.SongTime, Is.EqualTo(frozen));
+            Assert.That(root.GetComponent<AudioSource>().isPlaying, Is.False);
+            var page = root.transform.Find("Rhythm Canvas/Video-first menu/Safe Area/Content/Page");
+            Assert.That(page.Find("Resume countdown"), Is.Null);
+            Assert.That(page.Find("Primary").GetComponent<Button>().interactable, Is.True);
+            game.SendMessage("OnApplicationFocus", true);
+            Assert.That(game.State, Is.EqualTo(PlayState.Paused));
+            game.ResumeSong();
+            Assert.That(root.transform.Find("Rhythm Canvas/Video-first menu/Safe Area/Content/Page/Resume countdown")
+                .GetComponent<Text>().text, Is.EqualTo("3"));
+            yield return WaitForResume();
+        }
+
+        [UnityTest]
+        public IEnumerator SongProgressUsesMusicLengthAndResetsForRestart()
+        {
+            double length = root.GetComponent<AudioSource>().clip.length;
+            UseChart(new ChartNote(0, (float)length + 10)); // A late chart note must not extend the music bar.
+            typeof(RhythmGameController).GetField("audioOffsetMs", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(game, 300f);
+            typeof(RhythmGameController).GetField("inputOffsetMs", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(game, -150f);
+            var view = (ReferencePlayfieldView)typeof(RhythmGameController)
+                .GetField("view", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(game);
+            var progress = root.GetComponentInChildren<SongProgressGraphic>(true);
+            game.StartSong();
+            SetSongTime(-1);
+            view.RenderNotes(game.Session, game.JudgementTime, 1.8f);
+            Assert.That(progress.Progress, Is.Zero, "Pre-song count-in must not fill the bar.");
+            Assert.That(game.TrackDurationSeconds, Is.EqualTo(length));
+            SetSongTime(length * .5 - .3);
+            view.RenderNotes(game.Session, game.JudgementTime, 1.8f);
+            Assert.That(progress.Progress, Is.EqualTo(.5f).Within(.001f),
+                "Progress follows music time, independently of input offset.");
+            SetSongTime(length + 1);
+            view.RenderNotes(game.Session, game.JudgementTime, 1.8f);
+            Assert.That(progress.Progress, Is.EqualTo(1));
+            Assert.That(root.transform.Find("Rhythm Canvas/Safe Area/Content/Song progress/Remaining")
+                .GetComponent<Text>().text, Is.EqualTo("−0:00"));
+            game.StartSong();
+            Assert.That(progress.Progress, Is.Zero, "A new run must immediately clear the old progress.");
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator SongProgressStaysFrozenDuringPauseAndResumeCountdown()
+        {
+            game.StartSong();
+            SetSongTime(4);
+            game.PauseSong();
+            game.SendMessage("Update");
+            var progress = root.GetComponentInChildren<SongProgressGraphic>(true);
+            float frozen = progress.Progress;
+            var progressRoot = root.transform.Find("Rhythm Canvas/Safe Area/Content/Song progress");
+            Assert.That(progressRoot.Find("Neon frame").GetComponent<RawImage>().texture, Is.Not.Null);
+            foreach (Graphic graphic in progressRoot.GetComponentsInChildren<Graphic>())
+                Assert.That(graphic.raycastTarget, Is.False, "The progress display must never intercept a touch.");
+            yield return new WaitForSecondsRealtime(.15f);
+            Assert.That(progress.Progress, Is.EqualTo(frozen));
+            game.ResumeSong();
+            yield return new WaitForSecondsRealtime(.15f);
+            Assert.That(game.State, Is.EqualTo(PlayState.Paused));
+            Assert.That(progress.Progress, Is.EqualTo(frozen).Within(.0001f));
+            game.StartSong(); // Restarting also cancels the pending resume.
+            Assert.That(progress.Progress, Is.Zero);
         }
 
         [UnityTest]
@@ -453,6 +554,7 @@ namespace Gonggam.Rhythm.Tests
             game.PauseSong();
             Assert.That(hits.isPlaying, Is.False);
             game.ResumeSong();
+            yield return WaitForResume();
             Assert.That(hits.isPlaying, Is.False, "Resume must not replay the previous hit.");
             SetSongTime(2.5);
             game.PressLane(2);
@@ -762,6 +864,7 @@ namespace Gonggam.Rhythm.Tests
                 InputSystem.Update();
                 Assert.That(game.Session.JudgedNotes, Is.Zero, "Menu touches must not hit notes behind the menu.");
                 game.ResumeSong();
+                yield return WaitForResume();
                 SetSongTime(2);
                 QueueTouch(touchscreen, 2, UnityEngine.InputSystem.TouchPhase.Moved, lane + Vector2.up);
                 InputSystem.Update();
@@ -778,6 +881,7 @@ namespace Gonggam.Rhythm.Tests
             double frozen = game.SongTime;
             yield return new WaitForSecondsRealtime(0.1f);
             game.ResumeSong();
+            yield return WaitForResume();
             Assert.That(game.SongTime, Is.EqualTo(frozen).Within(0.04));
             Assert.That(game.SongTime, Is.LessThan(0));
             Assert.That(game.Session.JudgedNotes, Is.Zero);
@@ -1352,6 +1456,7 @@ namespace Gonggam.Rhythm.Tests
                 InputSystem.Update(); // The held key is no longer a fresh press after the pause.
                 game.PauseSong();
                 game.ResumeSong();
+                yield return WaitForResume();
                 SetSongTime(2.25);
                 game.SendMessage("Update");
                 Assert.That(float.IsNaN(game.Session.PointerTarget(-102, game.JudgementTime)), Is.True);
@@ -1544,6 +1649,7 @@ namespace Gonggam.Rhythm.Tests
             game.MovePointer(71, ReferenceScreenPoint(new Vector2(x + 500, 810)));
             Assert.That(game.CenterControlPosition, Is.EqualTo(owned));
             game.ResumeSong();
+            yield return WaitForResume();
             game.MovePointer(71, grab);
             Assert.That(game.IsCenterCharacterHeld, Is.False, "A stale contact cannot grab after resume.");
             game.BeginPointer(73, ReferenceScreenPoint(new Vector2(PerspectiveLaneGeometry.PathX(owned, 885), 810)));

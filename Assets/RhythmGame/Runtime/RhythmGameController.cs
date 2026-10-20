@@ -45,7 +45,7 @@ namespace Gonggam.Rhythm
         private ChartNote[] chart;
         // startDsp is the music transport origin. pausedTime is calibrated chart time.
         private double startDsp, pausedTime;
-        private const double ResumeLeadSeconds = 0.1;
+        private const double ResumeCountdownSeconds = 3;
         private bool resumePending, pausedMusicHasPosition;
         private int pausedMusicSample;
         private double resumeDsp;
@@ -62,6 +62,9 @@ namespace Gonggam.Rhythm
         private UnityEngine.Video.VideoClip defaultBackground;
         private Coroutine pendingStart;
         private PlayState settingsReturnState = PlayState.Title;
+        private bool titleInputArmed;
+        private int titleInputArmedFrame;
+        private double titleInputEpoch;
         private InputAction touchInput;
         private sealed class TouchContact
         {
@@ -107,6 +110,9 @@ namespace Gonggam.Rhythm
         public bool HasChart => chart != null && chart.Length > 0;
         public bool CanPlaySelectedSong => configured;
         public bool IsTransitioning { get; private set; }
+        public bool CanContinueFromTitle => isActiveAndEnabled && !applicationSuspended &&
+            State == PlayState.Title && !IsTransitioning && titleInputArmed &&
+            Time.frameCount > titleInputArmedFrame && menus != null && menus.TitleEntranceComplete;
         public int SelectedBestScore => string.IsNullOrEmpty(bestKey) ? 0 : PlayerPrefs.GetInt(bestKey, 0);
         public float MusicVolume => musicVolume;
         public float HitSoundVolume => hitSoundVolume;
@@ -129,11 +135,15 @@ namespace Gonggam.Rhythm
         public SongChart SongAt(int index) => index >= 0 && index < songLibrary.Length ? songLibrary[index] : null;
 
         public PlayState State { get; private set; } = PlayState.Ready;
-        private bool CanShowTouchFeedback => !applicationSuspended && State != PlayState.Title && State != PlayState.Playing;
+        private bool CanShowTouchFeedback => !applicationSuspended && !resumePending && State != PlayState.Title && State != PlayState.Playing;
         public RhythmSession Session { get; private set; }
         // Apply device calibration to the shared gameplay clock, not just PlayScheduled.
         // Positive audio offset makes a musical beat occur before its displayed note.
         public double SongTime => State == PlayState.Paused ? pausedTime : SongTimeAtDsp(AudioSettings.dspTime);
+        // Song progress follows the music timeline, not input calibration or the
+        // last chart note. SongTime remains frozen throughout pause/resume count-in.
+        public double TrackDurationSeconds => source != null && source.clip != null ? source.clip.length : 0;
+        public double TrackElapsedSeconds => Math.Max(0, Math.Min(TrackDurationSeconds, ChartToMusicTime(SongTime)));
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void DisablePlayerRenderingDebugger()
@@ -179,7 +189,7 @@ namespace Gonggam.Rhythm
             {
                 State = PlayState.Title;
                 backdrop.StopAndClear();
-                menus.ShowTitle();
+                ShowTitle();
             }
             // Each finger reaches gameplay independently of transparent UI graphics and UI update order.
             // Observe the whole contact, including identity and phase. Separate press/position
@@ -348,7 +358,8 @@ namespace Gonggam.Rhythm
                 touchFeedback?.ShowTouch(state.position);
             if (State == PlayState.Title && state.phase == UnityEngine.InputSystem.TouchPhase.Began)
             {
-                ContinueFromTitle(state.position);
+                // Startup/resume can deliver old touches after the title becomes visible.
+                if (context.time >= titleInputEpoch) ContinueFromTitle(state.position);
                 return;
             }
             // A buffered press from before a restart/resume must not grab the new run.
@@ -584,7 +595,6 @@ namespace Gonggam.Rhythm
             view.CreateNotes(lesson);
             Session = new RhythmSession(lesson);
             Session.Judged += OnJudged;
-            Session.InputHinted += OnInputHinted;
             startDsp = AudioSettings.dspTime;
             State = PlayState.Playing;
             BeginInputEpoch();
@@ -697,7 +707,6 @@ namespace Gonggam.Rhythm
             if (Session != null)
             {
                 Session.Judged += OnJudged;
-                Session.InputHinted += OnInputHinted;
             }
             // Keep music scheduling independent of calibration. The shared chart clock
             // applies the audio offset to notes, input events and judgement exactly once.
@@ -718,8 +727,6 @@ namespace Gonggam.Rhythm
                 hitSounds.PlayJudgement(Session, result, song != null ? song.bpm : 120f, hitSoundVolume);
             view.ShowJudgement(result, Session);
         }
-
-        private void OnInputHinted(HitResult result) => view.ShowInputHint(result, Session);
 
         public void ChangeSong(int direction)
         {
@@ -747,13 +754,14 @@ namespace Gonggam.Rhythm
                 backdrop.StopAndClear();
                 showingError = false;
                 State = PlayState.Title;
-                menus.ShowTitle();
+                ShowTitle();
             }, () => menus.BackgroundReady);
         }
 
         public void ContinueFromTitle(Vector2 screenPoint)
         {
-            if (!isActiveAndEnabled || State != PlayState.Title || IsTransitioning) return;
+            if (!CanContinueFromTitle) return;
+            titleInputArmed = false;
             IsTransitioning = true;
             menus.PlayTitleExit(screenPoint);
             pendingStart = StartCoroutine(WaitForTitleExit());
@@ -792,7 +800,40 @@ namespace Gonggam.Rhythm
             menus.CloseMenu();
             State = settingsReturnState;
             if (State == PlayState.Ready) menus.ShowSelection();
-            else menus.ShowTitle();
+            else ShowTitle();
+        }
+
+        private void ShowTitle()
+        {
+            titleInputArmed = false;
+            menus.ShowTitle();
+        }
+
+        private void UpdateTitleInput()
+        {
+            if (State != PlayState.Title || applicationSuspended || IsTransitioning ||
+                menus == null || !menus.TitleEntranceComplete)
+            {
+                titleInputArmed = false;
+                return;
+            }
+            if (titleInputArmed) return;
+            // Wait for every start control to be released. Also reject a quick down/up
+            // in this frame, then allow only a new press after a visible idle frame.
+            foreach (InputDevice device in InputSystem.devices)
+            {
+                if (device is Touchscreen screen)
+                {
+                    foreach (TouchControl touch in screen.touches)
+                        if (touch.press.isPressed || touch.press.wasPressedThisFrame) return;
+                }
+                else if (device is Mouse mouse && (mouse.leftButton.isPressed || mouse.leftButton.wasPressedThisFrame)) return;
+                else if (device is Keyboard keyboard && (keyboard.enterKey.isPressed || keyboard.spaceKey.isPressed ||
+                    keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame)) return;
+            }
+            titleInputEpoch = InputState.currentTime;
+            titleInputArmedFrame = Time.frameCount;
+            titleInputArmed = true;
         }
 
         public void ShowTimingCalibration()
@@ -955,6 +996,7 @@ namespace Gonggam.Rhythm
             RefreshLayout();
             menus?.Tick();
             transition?.Tick();
+            UpdateTitleInput();
             if (applicationSuspended) return;
             TryCompleteScheduledResume();
             Mouse mouse = Mouse.current;
@@ -974,9 +1016,10 @@ namespace Gonggam.Rhythm
             }
             if (State == PlayState.Title)
             {
-                if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+                if (mouse != null && mouse.lastUpdateTime >= titleInputEpoch && mouse.leftButton.wasPressedThisFrame)
                     ContinueFromTitle(mouse.position.ReadValue());
-                else if (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame))
+                else if (keyboard != null && keyboard.lastUpdateTime >= titleInputEpoch &&
+                    (keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame))
                     ContinueFromTitle(new Vector2(Screen.width * .5f, Screen.height * .35f));
                 return;
             }
@@ -1097,7 +1140,7 @@ namespace Gonggam.Rhythm
 
         public void TogglePause()
         {
-            if (State == PlayState.Playing) PauseSong();
+            if (State == PlayState.Playing || resumePending) PauseSong();
             else if (State == PlayState.Paused) ResumeSong();
         }
 
@@ -1108,7 +1151,12 @@ namespace Gonggam.Rhythm
                 // A focus change can arrive after the scheduled audio has started
                 // but before Update has switched the UI back to Playing.
                 if (AudioSettings.dspTime >= resumeDsp) CompleteResume();
-                else { CancelScheduledResume(); return; }
+                else
+                {
+                    CancelScheduledResume();
+                    menus.ShowPause(trackTitle);
+                    return;
+                }
             }
             if (State != PlayState.Playing) return;
             pausedTime = SongTime;
@@ -1141,9 +1189,8 @@ namespace Gonggam.Rhythm
         public void ResumeSong()
         {
             if (State != PlayState.Paused || resumePending || IsTransitioning || applicationSuspended || !isActiveAndEnabled) return;
-            // Restart only the current practice step after focus loss or a pause.
-            if (IsTutorial) { BeginTutorialStep(); return; }
-            if (pausedMusicHasPosition && source.clip != null)
+            resumeDsp = AudioSettings.dspTime + ResumeCountdownSeconds;
+            if (!IsTutorial && pausedMusicHasPosition && source.clip != null)
             {
                 // Seek the saved PCM position and use a future music start boundary
                 // so buffered input and hold recovery resume on the same clock.
@@ -1152,34 +1199,40 @@ namespace Gonggam.Rhythm
                 pausedMusicSample = source.timeSamples;
                 double musicTime = (double)pausedMusicSample / source.clip.frequency;
                 pausedTime = MusicToChartTime(musicTime);
-                resumeDsp = AudioSettings.dspTime + ResumeLeadSeconds;
                 startDsp = resumeDsp - musicTime;
                 source.PlayScheduled(resumeDsp);
-                // Keep input, judgement and visuals paused during scheduling lead.
-                resumePending = true;
-                return;
             }
-            startDsp = AudioSettings.dspTime - ChartToMusicTime(pausedTime);
-            if (!MusicHasStarted(pausedTime))
+            else if (!IsTutorial)
             {
-                source.timeSamples = 0;
-                source.PlayScheduled(MusicStartDsp);
+                startDsp = resumeDsp - ChartToMusicTime(pausedTime);
+                if (!MusicHasStarted(pausedTime) && source.clip != null)
+                {
+                    source.Stop();
+                    source.timeSamples = 0;
+                    source.PlayScheduled(MusicStartDsp);
+                }
             }
-            // If the clip already ended, advance only the remaining judgement
-            // timeline; restarting the source here could replay the song intro.
-            CompleteResume();
+            // Freeze every resume path, including practice and the song's original
+            // count-in, until the same DSP boundary as the visible 3-2-1 countdown.
+            resumePending = true;
+            touchFeedback?.ClearTouches();
+            menus.ShowResumeCountdown((int)ResumeCountdownSeconds);
         }
 
         private void TryCompleteScheduledResume()
         {
-            if (resumePending && !applicationSuspended && isActiveAndEnabled && !IsTransitioning &&
-                AudioSettings.dspTime >= resumeDsp) CompleteResume();
+            if (!resumePending || applicationSuspended || !isActiveAndEnabled || IsTransitioning) return;
+            double remaining = resumeDsp - AudioSettings.dspTime;
+            if (remaining <= 0) CompleteResume();
+            else menus.SetResumeCountdown((int)Math.Ceiling(remaining));
         }
 
         private void CompleteResume()
         {
             double resumedAtDsp = resumePending ? resumeDsp : AudioSettings.dspTime;
             resumePending = false;
+            // Practice still restarts only its current step, after the countdown.
+            if (IsTutorial) { BeginTutorialStep(); return; }
             State = PlayState.Playing;
             BeginInputEpoch(resumedAtDsp);
             // Start recovery at the audio boundary, before consuming buffered
@@ -1251,6 +1304,7 @@ namespace Gonggam.Rhythm
             }
             if (suspended)
             {
+                titleInputArmed = false;
                 touchFeedback?.ClearTouches();
                 PauseSong();
             }

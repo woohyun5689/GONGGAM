@@ -1,14 +1,13 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Gonggam.Rhythm
 {
     /// <summary>The approved illustration stays intact; lighting, dust and touch response are live UI.</summary>
-    public sealed class TitleStageView : MonoBehaviour, IPointerDownHandler
+    public sealed class TitleStageView : MonoBehaviour
     {
+        public const float EntranceDuration = 0.65f;
         public const float ExitDuration = 0.62f;
-        private RhythmGameController game;
         private RectTransform referenceSafeArea, safeArea, composition, artRect;
         private RawImage surround;
         private Image fade;
@@ -24,19 +23,21 @@ namespace Gonggam.Rhythm
         private static readonly int AnimationTime = Shader.PropertyToID("_AnimationTime");
 
         public bool IsExiting => exiting;
+        public bool EntranceComplete => gameObject.activeInHierarchy && elapsed >= EntranceDuration;
         public bool ExitComplete => exiting && exitElapsed >= ExitDuration;
         public float Elapsed => elapsed;
         public RectTransform ArtworkRect => artRect;
         public Text StartPrompt => startPrompt;
 
-        public void Initialize(RhythmGameController controller, RectTransform referenceSafe, Font font)
+        public void Initialize(RectTransform referenceSafe, Font font)
         {
-            game = controller;
             referenceSafeArea = referenceSafe;
             canvas = GetComponentInParent<Canvas>();
             var hitArea = gameObject.AddComponent<Image>();
             hitArea.color = new Color(0.035f, 0.018f, 0.014f, 1);
             hitArea.raycastTarget = true; // Includes the margins of ultra-wide and notched screens.
+            // The controller owns start input and its timestamps. A UI pointer callback
+            // could replay a buffered press that the controller already rejected.
             Texture2D artwork = Resources.Load<Texture2D>("Rhythm/Menu/StageTitle");
             Texture2D cleanArtwork = Resources.Load<Texture2D>("Rhythm/Menu/StageTitleClean");
             Shader shader = Resources.Load<Shader>("Rhythm/TitleStage");
@@ -110,12 +111,6 @@ namespace Gonggam.Rhythm
             Render();
         }
 
-        public void OnPointerDown(PointerEventData eventData)
-        {
-            if (eventData.button == PointerEventData.InputButton.Left)
-                game.ContinueFromTitle(eventData.position);
-        }
-
         public void BeginExit(Vector2 screenPoint)
         {
             if (exiting) return;
@@ -186,7 +181,7 @@ namespace Gonggam.Rhythm
             promptMotion.SetMotion(promptScale, edgeLift, brightness * (1 - leaving));
             effects.SetTime(elapsed, exiting ? exitElapsed : -1);
             float alpha = exiting ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.26f, ExitDuration, exitElapsed))
-                : 1 - Mathf.SmoothStep(0, 1, elapsed / .65f);
+                : 1 - Mathf.SmoothStep(0, 1, elapsed / EntranceDuration);
             fade.color = new Color(.018f, .009f, .006f, alpha);
         }
 

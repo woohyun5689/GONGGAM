@@ -34,7 +34,7 @@ namespace Gonggam.Rhythm
         private bool hasSelection;
         private RectTransform page, loadingIndicator;
         private Vector2 pageAnchor = ResponsiveUi.TopLeft;
-        private Text backgroundCaption;
+        private Text backgroundCaption, resumeCountdown;
         private double videoStart;
         private SongChart previewSong;
         private double previewStart, previewEnd;
@@ -49,6 +49,7 @@ namespace Gonggam.Rhythm
         public bool IsVisible => root.gameObject.activeSelf;
         public bool BackgroundReady => isTitle || background.ReadyToStart;
         public bool TitleExitComplete => titleStage.ExitComplete;
+        public bool TitleEntranceComplete => isTitle && titleStage.EntranceComplete;
         public MenuCharacterView CharactersView => characterView;
 
         public VideoFirstMenuView(RhythmGameController controller, Canvas canvas, RectTransform playContent,
@@ -83,7 +84,7 @@ namespace Gonggam.Rhythm
             content = Stretch("Content", safeArea);
             ResponsiveUi.Fill(content);
             titleStage = Stretch("Stage title", root).gameObject.AddComponent<TitleStageView>();
-            titleStage.Initialize(game, referenceSafeArea, font);
+            titleStage.Initialize(referenceSafeArea, font);
             titleStage.gameObject.SetActive(false);
             menuPanel = new GameMenuPanelView(game, content, font);
             Canvas.preWillRenderCanvases += RefreshLayout;
@@ -154,6 +155,7 @@ namespace Gonggam.Rhythm
             touchButtons.Clear();
             characterView = null;
             backgroundCaption = null;
+            resumeCountdown = null;
             page = Stretch("Page", content);
             pageAnchor = ResponsiveUi.TopLeft;
             if (!pauseOverlay && !isTitle && !resultScreen && !selectionScreen && !isCalibration)
@@ -171,22 +173,45 @@ namespace Gonggam.Rhythm
         {
             Open(false, true);
             pageAnchor = ResponsiveUi.Center;
-            Label("Title", "PAUSE", new Rect(496, 280, 680, 96), 76, true).alignment = TextAnchor.MiddleCenter;
-            var bounds = new Rect(516, 417, 640, 268);
+            Label("Title", "PAUSE", new Rect(496, 242, 680, 96), 76, true).alignment = TextAnchor.MiddleCenter;
+            var bounds = new Rect(324, 392, 1024, 320);
             Panel("Pause panel", bounds, new Color(0.045f, 0.045f, 0.055f, 0.88f), 32);
-            PauseAction("Song select", 548, PauseActionIconGraphic.Symbol.Back, game.ReturnToSelection);
-            PauseAction("Restart", 748, PauseActionIconGraphic.Symbol.Restart, game.StartSong);
-            PauseAction("Primary", 948, PauseActionIconGraphic.Symbol.Play, game.ResumeSong);
+            // Edge-to-edge gaps are 144 and 224 reference units. Keep the resume
+            // action farther from the two actions that discard the current run.
+            PauseAction("Song select", 388, PauseActionIconGraphic.Symbol.Back, game.ReturnToSelection);
+            PauseAction("Restart", 708, PauseActionIconGraphic.Symbol.Restart, game.StartSong);
+            PauseAction("Primary", 1108, PauseActionIconGraphic.Symbol.Play, game.ResumeSong);
             Label("Hint", game.IsTutorial ? "이어하면 현재 연습 단계부터 다시 시작합니다" : "이어하기 버튼을 눌러 계속 플레이하세요",
-                new Rect(496, 710, 680, 44), 24).alignment = TextAnchor.MiddleCenter;
+                new Rect(376, 748, 920, 48), 24).alignment = TextAnchor.MiddleCenter;
         }
 
         private void PauseAction(string name, float x, PauseActionIconGraphic.Symbol symbol, UnityAction action)
         {
-            MenuButtonStyle.Create(Rect(name, page, new Rect(x + 24, 442, 148, 148)), "", font, action,
+            MenuButtonStyle.Create(Rect(name, page, new Rect(x, 424, 176, 176)), "", font, action,
                 symbol, name == "Primary");
             Label(name + " label", name == "Song select" ? "곡 선택" : name == "Restart" ? "다시 시작" : "이어하기",
-                new Rect(x, 611, 196, 44), 24).alignment = TextAnchor.MiddleCenter;
+                new Rect(x - 40, 632, 256, 48), 28).alignment = TextAnchor.MiddleCenter;
+        }
+
+        public void ShowResumeCountdown(int seconds)
+        {
+            // Replace the pause buttons immediately; the full-screen scrim blocks
+            // touches from reaching gameplay or the retired pause controls.
+            Open(false, true);
+            pageAnchor = ResponsiveUi.Center;
+            Label("Title", "잠시 후 이어집니다", new Rect(476, 240, 720, 64), 36, true)
+                .alignment = TextAnchor.MiddleCenter;
+            resumeCountdown = Label("Resume countdown", seconds.ToString(), new Rect(676, 330, 320, 200), 156, true);
+            resumeCountdown.alignment = TextAnchor.MiddleCenter;
+            Label("Hint", "손가락을 플레이 위치로 옮겨주세요", new Rect(376, 568, 920, 56), 28)
+                .alignment = TextAnchor.MiddleCenter;
+        }
+
+        public void SetResumeCountdown(int seconds)
+        {
+            if (resumeCountdown == null) return;
+            string value = Mathf.Clamp(seconds, 1, 3).ToString();
+            if (resumeCountdown.text != value) resumeCountdown.text = value;
         }
 
         public void ShowTitle()
@@ -518,7 +543,8 @@ namespace Gonggam.Rhythm
             menuPanel.Tick(suspended ? 0 : Time.unscaledDeltaTime);
             if (isTitle)
             {
-                titleStage.Tick(!suspended);
+                // A return transition covers the title; its entrance starts once it is visible.
+                titleStage.Tick(!suspended && (!game.IsTransitioning || titleStage.IsExiting));
                 return;
             }
             if (!suspended && !isPauseOverlay)

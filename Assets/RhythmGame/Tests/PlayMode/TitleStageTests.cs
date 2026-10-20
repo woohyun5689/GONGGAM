@@ -37,6 +37,7 @@ namespace Gonggam.Rhythm.Tests
             stage = root.GetComponentInChildren<TitleStageView>();
             yield return null;
             Canvas.ForceUpdateCanvases();
+            yield return WaitForTitleInput();
         }
 
         [UnityTearDown]
@@ -54,6 +55,115 @@ namespace Gonggam.Rhythm.Tests
             while (game.IsTransitioning && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
             Assert.That(game.IsTransitioning, Is.False);
             Assert.That(game.State, Is.EqualTo(PlayState.Ready));
+        }
+
+        private IEnumerator WaitForTitleInput()
+        {
+            double deadline = Time.realtimeSinceStartupAsDouble + 4;
+            while (!game.CanContinueFromTitle && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+            Assert.That(game.State, Is.EqualTo(PlayState.Title));
+            Assert.That(game.CanContinueFromTitle, Is.True);
+        }
+
+        private void QueueTitleTouch(Touchscreen screen, UnityEngine.InputSystem.TouchPhase phase, double time = -1)
+        {
+            InputSystem.QueueStateEvent(screen, new TouchState
+            {
+                touchId = 1, phase = phase, position = new Vector2(Screen.width * .5f, Screen.height * .5f)
+            }, time);
+            InputSystem.Update();
+            // UI processing must not replay a touch rejected by the timestamp/entrance guard.
+            EventSystem.current.GetComponent<InputSystemUIInputModule>().Process();
+        }
+
+        [UnityTest]
+        public IEnumerator TouchDuringEntranceMustBeReleasedBeforeANewTapCanStart()
+        {
+            var screen = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                game.ReturnToTitle();
+                QueueTitleTouch(screen, UnityEngine.InputSystem.TouchPhase.Began);
+                Assert.That(game.IsTransitioning, Is.False);
+                Assert.That(stage.IsExiting, Is.False);
+                yield return new WaitForSecondsRealtime(TitleStageView.EntranceDuration + .15f);
+                Assert.That(game.State, Is.EqualTo(PlayState.Title));
+                Assert.That(game.CanContinueFromTitle, Is.False, "The initial held touch cannot arm the title.");
+                QueueTitleTouch(screen, UnityEngine.InputSystem.TouchPhase.Ended);
+                yield return WaitForTitleInput();
+                QueueTitleTouch(screen, UnityEngine.InputSystem.TouchPhase.Began);
+                Assert.That(stage.IsExiting, Is.True);
+                QueueTitleTouch(screen, UnityEngine.InputSystem.TouchPhase.Ended);
+                yield return FinishTransition();
+            }
+            finally { InputSystem.RemoveDevice(screen); }
+        }
+
+        [UnityTest]
+        public IEnumerator ReturnTransitionDoesNotConsumeTitleEntrance()
+        {
+            game.ReturnToSelection();
+            typeof(RhythmGameController).GetField("sceneTransitionSeconds", Private).SetValue(game, .2f);
+            game.ReturnToTitle();
+            Assert.That(game.IsTransitioning, Is.True);
+            double deadline = Time.realtimeSinceStartupAsDouble + 4;
+            while (game.IsTransitioning && Time.realtimeSinceStartupAsDouble < deadline)
+            {
+                Assert.That(stage.Elapsed, Is.Zero, "The entrance must wait for the transition overlay.");
+                game.ContinueFromTitle(Vector2.zero);
+                Assert.That(stage.IsExiting, Is.False);
+                yield return null;
+            }
+            Assert.That(game.IsTransitioning, Is.False);
+            Assert.That(stage.EntranceComplete, Is.False);
+            game.ContinueFromTitle(Vector2.zero);
+            Assert.That(stage.IsExiting, Is.False);
+            yield return WaitForTitleInput();
+        }
+
+        [UnityTest]
+        public IEnumerator BufferedTouchFromBeforeTitleReadinessCannotSkipTitleThroughUi()
+        {
+            var screen = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                double epoch = (double)typeof(RhythmGameController).GetField("titleInputEpoch", Private).GetValue(game);
+                QueueTitleTouch(screen, UnityEngine.InputSystem.TouchPhase.Began, epoch - .01);
+                Assert.That(game.State, Is.EqualTo(PlayState.Title));
+                Assert.That(game.IsTransitioning, Is.False);
+                Assert.That(stage.IsExiting, Is.False);
+                QueueTitleTouch(screen, UnityEngine.InputSystem.TouchPhase.Ended);
+                yield return null;
+                QueueTitleTouch(screen, UnityEngine.InputSystem.TouchPhase.Began);
+                Assert.That(stage.IsExiting, Is.True);
+                QueueTitleTouch(screen, UnityEngine.InputSystem.TouchPhase.Ended);
+                yield return FinishTransition();
+            }
+            finally { InputSystem.RemoveDevice(screen); }
+        }
+
+        [UnityTest]
+        public IEnumerator FocusRestoreTouchCannotStartUntilReleasedAndPressedAgain()
+        {
+            var screen = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                game.SendMessage("OnApplicationFocus", false);
+                QueueTitleTouch(screen, UnityEngine.InputSystem.TouchPhase.Began);
+                Assert.That(game.IsTransitioning, Is.False);
+                game.SendMessage("OnApplicationFocus", true);
+                yield return null;
+                yield return null;
+                Assert.That(game.CanContinueFromTitle, Is.False);
+                Assert.That(stage.IsExiting, Is.False);
+                QueueTitleTouch(screen, UnityEngine.InputSystem.TouchPhase.Ended);
+                yield return WaitForTitleInput();
+                QueueTitleTouch(screen, UnityEngine.InputSystem.TouchPhase.Began);
+                Assert.That(stage.IsExiting, Is.True);
+                QueueTitleTouch(screen, UnityEngine.InputSystem.TouchPhase.Ended);
+                yield return FinishTransition();
+            }
+            finally { InputSystem.RemoveDevice(screen); }
         }
 
         [UnityTest]
@@ -98,7 +208,7 @@ namespace Gonggam.Rhythm.Tests
                 foreach (Vector2 point in points)
                 {
                     game.ReturnToTitle();
-                    yield return null;
+                    yield return WaitForTitleInput();
                     // The actual UI hit target also spans the entire viewport, not just the baked prompt.
                     var hits = new List<RaycastResult>();
                     EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = point }, hits);
@@ -141,7 +251,7 @@ namespace Gonggam.Rhythm.Tests
                 game.enabled = false;
                 yield return new WaitForSecondsRealtime(.7f);
                 game.enabled = true;
-                yield return null;
+                yield return WaitForTitleInput();
                 Assert.That(game.State, Is.EqualTo(PlayState.Title));
                 Assert.That(game.IsTransitioning, Is.False);
                 Assert.That(stage.IsExiting, Is.False);
@@ -155,7 +265,7 @@ namespace Gonggam.Rhythm.Tests
                     InputSystem.Update();
                     yield return FinishTransition();
                     game.ReturnToTitle();
-                    yield return null;
+                    yield return WaitForTitleInput();
                 }
                 game.ReturnToSelection();
                 var settings = root.transform.Find("Rhythm Canvas/Video-first menu/Safe Area/Content/Page/Settings").GetComponent<Button>();
